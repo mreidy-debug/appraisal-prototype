@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/chassis-ds-beta-019dd049-5996-73dc-865d-5e16374dc8cb/colors_and_type.css">
+<link rel="stylesheet" href="_ds/chassis-ds-beta-019dd049-5996-73dc-865d-5e16374dc8cb/ui_kits/consumer/vdp.css">
+<style>
+  body { margin: 0; background: var(--surface-primary-2); }
+  input, select, button, textarea { font-family: var(--text-family-graphik); letter-spacing: .0125rem; }
+  input::placeholder { color: var(--color-livid-500); }
+  input:focus-visible, button:focus-visible, label:focus-within { outline: none; box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--color-blue-600); }
+  .wa-card { background: var(--surface-primary-1); border: 1px solid var(--stroke-secondary-1); border-radius: 14px; padding: 20px; }
+  .wa-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 1px solid var(--stroke-secondary-2); border-radius: 60px; background: #fff; font-size: 15px; color: var(--text-primary); cursor: pointer; }
+  .wa-chip:hover { background: var(--surface-primary-2); }
+  .wa-item { border: 1px solid var(--stroke-secondary-2); border-radius: 12px; padding: 14px; margin-top: 12px; background: #fff; }
+  .wa-text { flex: 1 1 auto; min-width: 0; height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid var(--color-livid-500, #6b7480); border-radius: 8px; font-size: 16px; color: var(--text-primary); }
+  .wa-cost { width: 120px; height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid var(--color-livid-500, #6b7480); border-radius: 8px; font-size: 16px; text-align: right; color: var(--text-primary); }
+  .wa-photo { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border: 1px dashed var(--color-livid-500, #6b7480); border-radius: 8px; font-size: 15px; color: var(--text-primary); cursor: pointer; background: #fff; }
+  .wa-photo:hover { background: var(--surface-primary-2); }
+  .wa-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .wa-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--stroke-secondary-1); }
+</style>
+</helmet>
+<div style="min-height:100vh;background:var(--surface-primary-2);font-family:var(--text-family-graphik);color:var(--text-primary);padding-bottom:96px">
+
+  <div style="position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:0 16px;height:56px;background:var(--surface-secondary-2);color:#fff">
+    <div style="font-family:var(--text-family-rund-display);font-weight:700;font-size:20px">Car<span style="color:var(--color-red-500)">Gurus</span></div>
+    <div style="flex:1 1 auto;min-width:0;font-size:13px;color:var(--color-livid-400);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Walk-around inspection</div>
+    <span aria-live="polite" style="flex:none;font-size:13px;white-space:nowrap">Recon <strong style="font-size:15px">{{ totalLabel }}</strong></span>
+    <button onClick="{{ backToAppraisal }}" style="flex:none;height:34px;padding:0 14px;border-radius:60px;border:1px solid var(--color-livid-600);background:transparent;color:#fff;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-livid-700)">← Appraisal</button>
+  </div>
+
+  <main style="max-width:760px;margin:0 auto;padding:16px">
+    <div style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap">
+      <div style="flex:1 1 260px;min-width:0">
+        <h1 style="margin:0;font-family:var(--text-family-rund-display);font-weight:600;font-size:22px;line-height:28px">{{ title }}</h1>
+        <div style="font-size:14px;color:var(--text-midtone);margin-top:2px">{{ subLine }}</div>
+      </div>
+      <div style="font-size:12px;color:var(--text-midtone)">{{ savedLine }}</div>
+    </div>
+
+    <nav aria-label="Inspection steps" style="margin-top:16px">
+      <div style="display:flex;align-items:center;justify-content:space-between;font-size:14px"><strong>{{ stepLine }}</strong><span style="color:var(--text-midtone)">{{ checkedLine }}</span></div>
+      <div style="display:flex;gap:4px;margin-top:8px"><sc-for list="{{ dots }}" as="d" hint-placeholder-count="9"><button onClick="{{ d.go }}" aria-label="{{ d.aria }}" aria-current="{{ d.current }}" title="{{ d.label }}" style="{{ d.style }}"></button></sc-for></div>
+    </nav>
+
+    <sc-if value="{{ isStep }}" hint-placeholder-val="{{ true }}">
+    <section class="wa-card" style="margin-top:16px" aria-labelledby="wa-area">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span aria-hidden="true" style="flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:var(--surface-secondary-2);color:#fff;font-weight:600;font-size:15px">{{ stepNo }}</span>
+        <h2 id="wa-area" style="margin:0;font-size:20px;font-weight:600">{{ areaName }}</h2>
+      </div>
+      <div style="font-size:15px;color:var(--text-midtone);margin-top:8px">Check {{ areaHint }}.</div>
+
+      <div style="font-size:14px;font-weight:600;margin-top:18px">Quick add</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
+        <sc-for list="{{ quick }}" as="q" hint-placeholder-count="4"><button class="wa-chip" onClick="{{ q.add }}"><span aria-hidden="true" style="font-size:18px;line-height:1">+</span>{{ q.label }}<span style="font-size:13px;color:var(--text-midtone)">{{ q.cost }}</span></button></sc-for>
+      </div>
+
+      <sc-for list="{{ items }}" as="it" hint-placeholder-count="1">
+        <div class="wa-item">
+          <div style="display:flex;align-items:center;gap:8px">
+            <label for="{{ it.labelId }}" class="wa-sr">Condition</label>
+            <input id="{{ it.labelId }}" class="wa-text" value="{{ it.label }}" onInput="{{ it.onLabel }}" placeholder="Describe the condition">
+            <button onClick="{{ it.remove }}" aria-label="{{ it.removeAria }}" style="flex:none;width:44px;height:44px;border:none;border-radius:8px;background:none;font-size:18px;color:var(--text-midtone);cursor:pointer" style-hover="background:var(--surface-primary-2)">✕</button>
+          </div>
+          <div role="group" aria-label="Severity" style="display:flex;margin-top:10px;border:1px solid var(--stroke-secondary-2);border-radius:8px;overflow:hidden"><sc-for list="{{ it.sevs }}" as="v" hint-placeholder-count="3"><button onClick="{{ v.pick }}" aria-pressed="{{ v.on }}" style="{{ v.style }}">{{ v.label }}</button></sc-for></div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:12px">
+            <label for="{{ it.costId }}" style="font-size:14px">Recon cost</label>
+            <input id="{{ it.costId }}" class="wa-cost" value="{{ it.cost }}" onInput="{{ it.onCost }}" inputmode="numeric" autocomplete="off">
+            <div style="margin-left:auto;display:flex;align-items:center;gap:10px">
+              <sc-if value="{{ it.hasPhoto }}" hint-placeholder-val="{{ false }}">{{ it.img }}<button onClick="{{ it.removePhoto }}" style="border:none;background:none;padding:0;font-size:14px;color:var(--text-action-link);cursor:pointer">Remove photo</button></sc-if>
+              <sc-if value="{{ it.noPhoto }}" hint-placeholder-val="{{ true }}"><label class="wa-photo"><span aria-hidden="true">📷</span>{{ it.photoBtn }}<input type="file" accept="image/*" capture="environment" onChange="{{ it.onPhoto }}" class="wa-sr"></label></sc-if>
+            </div>
+          </div>
+        </div>
+      </sc-for>
+
+      <button onClick="{{ addBlank }}" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:48px;margin-top:12px;border:1px dashed var(--color-livid-500, #6b7480);border-radius:12px;background:none;font-size:15px;font-weight:500;color:var(--text-primary);cursor:pointer" style-hover="background:var(--surface-primary-2)"><span aria-hidden="true" style="font-size:18px">+</span> Add a condition</button>
+
+      <sc-if value="{{ noItems }}" hint-placeholder-val="{{ true }}">
+        <button role="switch" aria-checked="{{ clean }}" onClick="{{ toggleClean }}" style="{{ cleanStyle }}"><span aria-hidden="true" style="{{ cleanBox }}">{{ cleanCheck }}</span>No issues in this area</button>
+      </sc-if>
+      <div style="font-size:14px;color:var(--text-midtone);margin-top:14px">{{ stepTotalLine }}</div>
+    </section>
+    </sc-if>
+
+    <sc-if value="{{ isReview }}" hint-placeholder-val="{{ false }}">
+    <section class="wa-card" style="margin-top:16px" aria-labelledby="wa-review">
+      <h2 id="wa-review" style="margin:0;font-size:20px;font-weight:600">Review inspection</h2>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px">
+        <sc-for list="{{ stats }}" as="st" hint-placeholder-count="3"><div style="padding:12px;border-radius:10px;background:var(--surface-primary-2)"><div style="font-size:13px;color:var(--text-midtone)">{{ st.label }}</div><div style="font-size:22px;font-weight:600;margin-top:2px">{{ st.value }}</div></div></sc-for>
+      </div>
+      <sc-if value="{{ hasUnchecked }}" hint-placeholder-val="{{ false }}"><div role="status" style="margin-top:14px;padding:10px 12px;border-radius:8px;background:var(--color-yellow-100, #fdf6e3);color:var(--color-yellow-900);font-size:14px">{{ uncheckedLine }}</div></sc-if>
+      <div style="margin-top:12px">
+        <sc-for list="{{ groups }}" as="g" hint-placeholder-count="8">
+          <div style="padding:14px 0;border-top:1px solid var(--stroke-secondary-1)">
+            <div style="display:flex;align-items:center;gap:10px"><strong style="font-size:16px">{{ g.name }}</strong><span style="{{ g.statusStyle }}">{{ g.status }}</span><button onClick="{{ g.edit }}" style="margin-left:auto;border:none;background:none;padding:0;font-size:14px;color:var(--text-action-link);cursor:pointer">Edit</button></div>
+            <sc-for list="{{ g.items }}" as="r" hint-placeholder-count="1"><div style="display:flex;align-items:center;gap:10px;margin-top:10px"><sc-if value="{{ r.hasPhoto }}" hint-placeholder-val="{{ false }}">{{ r.img }}</sc-if><span style="flex:1 1 auto;min-width:0;font-size:15px">{{ r.label }}</span><span style="{{ r.sevStyle }}">{{ r.sev }}</span><span style="flex:none;width:80px;text-align:right;font-size:15px;font-weight:600">{{ r.cost }}</span></div></sc-for>
+          </div>
+        </sc-for>
+      </div>
+      <div style="display:flex;align-items:center;padding-top:14px;border-top:2px solid var(--text-primary)"><strong style="font-size:16px">Total recon</strong><strong style="margin-left:auto;font-size:20px">{{ totalLabel }}</strong></div>
+    </section>
+    </sc-if>
+
+    <sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+    <section class="wa-card" style="margin-top:16px;text-align:center;padding:36px 20px" aria-live="polite">
+      <div aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;background:var(--color-green-700);color:#fff;font-size:28px">✓</div>
+      <h2 style="margin:14px 0 0;font-size:22px;font-weight:600">Inspection saved</h2>
+      <div style="font-size:15px;color:var(--text-midtone);margin-top:8px;text-wrap:pretty">{{ doneLine }}</div>
+      <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:22px">
+        <button onClick="{{ reopen }}" style="height:44px;padding:0 20px;border-radius:60px;border:1px solid var(--stroke-secondary-2);background:#fff;font-size:15px;font-weight:500;cursor:pointer">Keep editing</button>
+        <button onClick="{{ backToAppraisal }}" style="height:44px;padding:0 22px;border-radius:60px;border:none;background:var(--surface-action-primary-default);color:#fff;font-size:15px;font-weight:500;cursor:pointer" style-hover="background:var(--surface-action-primary-hover)">Back to appraisal</button>
+      </div>
+    </section>
+    </sc-if>
+
+    <sc-if value="{{ hasWarn }}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--color-red-100, #fdecec);color:var(--color-red-700);font-size:14px">{{ warn }}</div></sc-if>
+  </main>
+
+  <sc-if value="{{ showNav }}" hint-placeholder-val="{{ true }}">
+  <div style="position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface-primary-1);border-top:1px solid var(--stroke-secondary-1);box-shadow:0 -4px 16px rgba(13,23,34,.06)">
+    <div style="max-width:760px;margin:0 auto;padding:12px 16px;display:flex;gap:12px">
+      <button onClick="{{ prev }}" disabled="{{ atFirst }}" style="{{ prevStyle }}">← Back</button>
+      <button onClick="{{ next }}" style="flex:1 1 auto;height:48px;border:none;border-radius:60px;background:var(--surface-action-primary-default);color:#fff;font-size:16px;font-weight:500;cursor:pointer" style-hover="background:var(--surface-action-primary-hover)">{{ nextLabel }}</button>
+    </div>
+  </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:420}}">
+// Walk-around order. [key, name, what to check, quick-add conditions as [label, SAMPLE recon cost, severity]].
+const STEPS = [
+  ["front", "Front", "the bumper, grille, headlights and hood", [["Bumper scratches", 250, "Light"], ["Stone chips on hood", 150, "Light"], ["Cracked headlight", 450, "Moderate"], ["Grille damage", 300, "Moderate"]]],
+  ["driver", "Driver side", "the fenders, doors, mirror and rocker panel", [["Door ding", 125, "Light"], ["Scratch through paint", 300, "Moderate"], ["Mirror damage", 250, "Moderate"], ["Rust on rocker panel", 500, "Severe"]]],
+  ["rear", "Rear", "the bumper, tailgate or trunk, and taillights", [["Rear bumper scuffs", 250, "Light"], ["Cracked taillight", 300, "Moderate"], ["Tailgate or trunk dent", 400, "Moderate"]]],
+  ["passenger", "Passenger side", "the fenders, doors, mirror and rocker panel", [["Door ding", 125, "Light"], ["Scratch through paint", 300, "Moderate"], ["Mirror damage", 250, "Moderate"], ["Rust on rocker panel", 500, "Severe"]]],
+  ["roof", "Roof and glass", "the roof, windshield, windows and sunroof", [["Windshield chip", 100, "Light"], ["Windshield crack", 450, "Severe"], ["Hail damage on roof", 1200, "Severe"]]],
+  ["wheels", "Wheels and tires", "all four wheels, the tread depth and the spare", [["Curb rash on wheel", 150, "Light"], ["Tires below 4/32 in.", 600, "Moderate"], ["Bent wheel", 400, "Severe"]]],
+  ["interior", "Interior", "the seats, carpet, dash, headliner and any odors", [["Seat wear or tear", 250, "Light"], ["Carpet stains", 150, "Light"], ["Smoke odor", 400, "Moderate"], ["Cracked dashboard", 500, "Moderate"]]],
+  ["mechanical", "Under the hood", "fluids, leaks, warning lights and the test drive", [["Check-engine light", 800, "Severe"], ["Oil leak", 500, "Moderate"], ["Brakes need service", 450, "Moderate"], ["Weak battery", 180, "Light"]]]
+];
+const REVIEW = STEPS.length;
+const SEVS = ["Light", "Moderate", "Severe"];
+const SEV_STYLE = { Light: ["var(--color-yellow-300)", "var(--color-yellow-900)"], Moderate: ["#fde3d3", "#9a3b0d"], Severe: ["var(--color-red-300)", "var(--color-red-700)"] };
+// Used when the page is opened on its own, without an appraisal.
+const FALLBACK = { id: "demo", vin: "1FTEW1EP5HFA61203", title: "2017 Ford F-150 XLT SuperCrew", odo: "98,400" };
+const KEY = id => "cg-walkaround:" + id;
+const PHOTO_MAX = 800; // photos are shrunk to this many pixels on the long side so they fit in browser storage
+
+class Component extends DCLogic {
+  state = { v: FALLBACK, step: 0, items: [], clean: {}, visited: { front: true }, completedAt: null, updatedAt: null, warn: "" };
+
+  componentDidMount() {
+    const q = new URLSearchParams(location.search);
+    const v = q.get("id") ? { id: q.get("id"), vin: q.get("vin") || "", title: q.get("title") || "Vehicle", odo: q.get("odo") || "" } : FALLBACK;
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(KEY(v.id)) || "null"); } catch (e) {}
+    this.setState(saved ? { v, items: saved.items || [], clean: saved.clean || {}, visited: saved.visited || { front: true }, completedAt: saved.completedAt || null, updatedAt: saved.updatedAt || null, step: saved.completedAt ? REVIEW + 1 : 0 } : { v });
+  }
+
+  money(n) { return "$" + Math.round(n || 0).toLocaleString("en-US"); }
+  total(items) { return items.reduce((t, i) => t + (i.cost || 0), 0); }
+
+  // Every change goes through here so the inspection is saved on this device as you go.
+  commit(fn) {
+    this.setState(st => {
+      const next = { ...fn(st), updatedAt: Date.now() };
+      const m = { ...st, ...next };
+      try {
+        localStorage.setItem(KEY(m.v.id), JSON.stringify({ vin: m.v.vin, items: m.items, clean: m.clean, visited: m.visited, completedAt: m.completedAt, updatedAt: m.updatedAt, total: this.total(m.items) }));
+        next.warn = "";
+      } catch (e) { next.warn = "This device is out of storage, so the latest change, probably a photo, was not saved. Remove a photo and try again."; }
+      return next;
+    });
+  }
+
+  go(step) {
+    const key = STEPS[step] && STEPS[step][0];
+    this.setState({ step });
+    if (key && !this.state.visited[key]) this.commit(st => ({ visited: { ...st.visited, [key]: true } }));
+    window.scrollTo(0, 0);
+  }
+
+  addItem(area, label, cost, sev) {
+    const id = "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    this.commit(st => ({ items: [...st.items, { id, area, label, cost, sev, photo: null }], clean: { ...st.clean, [area]: false }, completedAt: null }));
+  }
+  patch(id, p) { this.commit(st => ({ items: st.items.map(i => i.id === id ? { ...i, ...p } : i) })); }
+
+  readPhoto(id, file) {
+    if (!file) return;
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, PHOTO_MAX / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      this.patch(id, { photo: c.toDataURL("image/jpeg", 0.72) });
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); this.setState({ warn: "That file couldn't be read as a photo." }); };
+    img.src = url;
+  }
+
+  back() {
+    if (window.opener && !window.opener.closed) { window.opener.focus(); window.close(); return; }
+    location.href = "Appraisals List.dc.html" + (this.state.v.id !== "demo" ? "?open=" + encodeURIComponent(this.state.v.id) : "");
+  }
+
+  renderVals() {
+    const s = this.state, step = s.step;
+    const isStep = step < REVIEW, isReview = step === REVIEW, isDone = step > REVIEW;
+    const total = this.total(s.items);
+    const num = raw => { const n = parseInt(String(raw).replace(/[^0-9]/g, ""), 10); return isNaN(n) ? 0 : n; };
+    const status = k => s.items.some(i => i.area === k) ? "issues" : s.clean[k] ? "clean" : s.visited[k] ? "visited" : "todo";
+    const checked = STEPS.filter(([k]) => status(k) === "issues" || status(k) === "clean").length;
+    const unchecked = STEPS.filter(([k]) => status(k) === "visited" || status(k) === "todo");
+    const sevPill = sev => "flex:none;display:inline-block;padding:2px 8px;border-radius:60px;font-size:12px;font-weight:600;background:" + SEV_STYLE[sev][0] + ";color:" + SEV_STYLE[sev][1];
+    const cur = STEPS[step] || STEPS[0], area = cur[0];
+    const here = s.items.filter(i => i.area === area);
+    const updated = s.updatedAt ? new Date(s.updatedAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : "";
+    const isClean = !!s.clean[area];
+    // Built here rather than as <img src="{{ }}"> in the markup, so the browser never requests the unfilled placeholder.
+    const thumb = (it, w, h) => it.photo ? React.createElement("img", { src: it.photo, alt: "Photo of " + (it.label || "condition"), style: { flex: "none", width: w, height: h, objectFit: "cover", borderRadius: 5, display: "block" } }) : null;
+
+    return {
+      title: s.v.title, subLine: [s.v.vin, s.v.odo ? s.v.odo + " mi" : ""].filter(Boolean).join(" • "),
+      savedLine: updated ? "Saved on this device at " + updated : "Saves on this device as you go",
+      totalLabel: this.money(total),
+      stepLine: isDone ? "Inspection complete" : isReview ? "Review" : "Step " + (step + 1) + " of " + STEPS.length + " · " + cur[1],
+      checkedLine: checked + " of " + STEPS.length + " areas checked",
+      dots: [...STEPS.map(([k, name], i) => ({ label: name, st: status(k), i })), { label: "Review", st: "review", i: REVIEW }].map(d => ({
+        label: d.label, go: () => this.go(d.i), current: d.i === step || (d.i === REVIEW && isDone) ? "step" : "false",
+        aria: d.label + (d.st === "issues" ? ", conditions logged" : d.st === "clean" ? ", no issues" : d.st === "review" ? "" : ", not checked yet"),
+        style: "flex:1 1 0;height:8px;padding:0;border:none;border-radius:60px;cursor:pointer;outline-offset:2px;" +
+          "background:" + (d.st === "issues" ? "#ef8a62" : d.st === "clean" ? "var(--color-green-700)" : (d.i === step ? "var(--surface-secondary-2)" : "var(--color-livid-300, #c5cad1)")) +
+          (d.i === step ? ";box-shadow:0 0 0 2px #fff,0 0 0 4px var(--surface-secondary-2)" : "")
+      })),
+
+      isStep, isReview, isDone, showNav: !isDone,
+      stepNo: step + 1, areaName: cur[1], areaHint: cur[2],
+      quick: cur[3].map(([label, cost, sev]) => ({ label, cost: this.money(cost), add: () => this.addItem(area, label, cost, sev) })),
+      items: here.map(it => ({
+        labelId: "wl-" + it.id, costId: "wc-" + it.id, label: it.label, cost: this.money(it.cost),
+        onLabel: e => this.patch(it.id, { label: e.target.value }),
+        onCost: e => this.patch(it.id, { cost: num(e.target.value) }),
+        remove: () => this.commit(st => ({ items: st.items.filter(i => i.id !== it.id) })),
+        removeAria: "Remove " + (it.label || "condition"),
+        sevs: SEVS.map(v => ({ label: v, on: it.sev === v, pick: () => this.patch(it.id, { sev: v }),
+          style: "flex:1 1 0;height:40px;border:none;font-size:14px;font-weight:500;cursor:pointer;" + (it.sev === v ? "background:" + SEV_STYLE[v][0] + ";color:" + SEV_STYLE[v][1] + ";font-weight:600" : "background:#fff;color:var(--text-primary)") })),
+        hasPhoto: !!it.photo, noPhoto: !it.photo, img: thumb(it, 64, 48),
+        photoBtn: "Add photo", onPhoto: e => { this.readPhoto(it.id, e.target.files && e.target.files[0]); e.target.value = ""; },
+        removePhoto: () => this.patch(it.id, { photo: null })
+      })),
+      addBlank: () => this.addItem(area, "", 0, "Light"),
+      noItems: here.length === 0, clean: isClean,
+      toggleClean: () => this.commit(st => ({ clean: { ...st.clean, [area]: !st.clean[area] } })),
+      cleanStyle: "display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin-top:12px;padding:0 14px;border-radius:12px;font-size:15px;font-weight:500;cursor:pointer;text-align:left;border:1px solid " + (isClean ? "var(--color-green-700)" : "var(--stroke-secondary-2)") + ";background:" + (isClean ? "var(--color-green-100, #eaf6ee)" : "#fff") + ";color:var(--text-primary)",
+      cleanBox: "flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:5px;font-size:14px;font-weight:700;color:#fff;border:1.5px solid " + (isClean ? "var(--color-green-700)" : "var(--color-livid-500)") + ";background:" + (isClean ? "var(--color-green-700)" : "#fff"),
+      cleanCheck: isClean ? "✓" : "",
+      stepTotalLine: here.length ? here.length + (here.length === 1 ? " condition" : " conditions") + " here · " + this.money(this.total(here)) + " recon" : isClean ? "Marked as no issues." : "Log anything you find, or mark this area as having no issues.",
+
+      stats: [{ label: "Conditions", value: String(s.items.length) }, { label: "Photos", value: String(s.items.filter(i => i.photo).length) }, { label: "Total recon", value: this.money(total) }],
+      hasUnchecked: unchecked.length > 0,
+      uncheckedLine: "Not checked yet: " + unchecked.map(x => x[1]).join(", ") + ". You can still finish; those areas will show as not checked.",
+      groups: STEPS.map(([k, name], i) => {
+        const st = status(k), list = s.items.filter(it => it.area === k);
+        return { name, edit: () => this.go(i),
+          status: st === "issues" ? list.length + (list.length === 1 ? " condition" : " conditions") : st === "clean" ? "No issues" : "Not checked",
+          statusStyle: "font-size:13px;color:" + (st === "issues" ? "var(--text-midtone)" : st === "clean" ? "var(--color-green-700)" : "var(--color-yellow-900)"),
+          items: list.map(it => ({ label: it.label || "Untitled condition", sev: it.sev, sevStyle: sevPill(it.sev), cost: this.money(it.cost), hasPhoto: !!it.photo, img: thumb(it, 48, 36) })) };
+      }),
+      doneLine: s.items.length + (s.items.length === 1 ? " condition" : " conditions") + " and " + this.money(total) + " in recon are on the appraisal. The calculator uses this as the reconditioning cost unless you type your own.",
+      reopen: () => this.go(REVIEW),
+
+      atFirst: step === 0,
+      prevStyle: "flex:none;height:48px;padding:0 20px;border-radius:60px;border:1px solid var(--stroke-secondary-2);background:#fff;font-size:16px;font-weight:500;cursor:" + (step === 0 ? "default" : "pointer") + ";color:" + (step === 0 ? "var(--color-livid-400)" : "var(--text-primary)"),
+      prev: () => { if (step > 0) this.go(step - 1); },
+      nextLabel: isReview ? "Finish inspection" : step >= REVIEW - 1 ? "Review" : "Next: " + STEPS[step + 1][1],
+      next: () => { if (isReview) { this.commit(() => ({ completedAt: Date.now() })); this.setState({ step: REVIEW + 1 }); window.scrollTo(0, 0); } else this.go(step + 1); },
+      backToAppraisal: () => this.back(),
+      hasWarn: !!s.warn, warn: s.warn
+    };
+  }
+}
+</script>
+</body>
+</html>
