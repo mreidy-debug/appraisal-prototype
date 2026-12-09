@@ -64,6 +64,14 @@
   .bc-row label { flex: 1 1 auto; min-width: 0; cursor: default; }
   .bc-in { flex: none; width: 100px; height: 36px; box-sizing: border-box; padding: 0 10px; border: 1px solid var(--color-livid-500, #6b7480); border-radius: 5px; font-size: 16px; text-align: right; color: var(--text-primary); background: #fff; }
   .bc-big { display: block; width: 100%; height: 48px; box-sizing: border-box; margin-top: 8px; padding: 0 14px; border: 1px solid var(--color-livid-500, #6b7480); border-radius: 5px; font-size: 18px; background: #fff; color: var(--text-primary); }
+  .bc-in:disabled, .bc-big:disabled { background: var(--surface-primary-2); color: var(--text-primary); border-color: var(--stroke-secondary-2); cursor: default; }
+  .sp-btn { flex: none; display: inline-flex; align-items: center; height: 38px; padding: 0 18px; border-radius: 60px; font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+  .sp-btn-pri { border: none; background: var(--surface-action-primary-default); color: #fff; }
+  .sp-btn-pri:disabled { background: var(--color-livid-200, #e6e8eb); color: var(--text-midtone); cursor: not-allowed; }
+  .sp-btn-sec { border: 1px solid var(--stroke-secondary-2); background: #fff; color: var(--text-primary); }
+  .sp-btn-sec:disabled { background: var(--surface-primary-2); color: var(--text-midtone); cursor: not-allowed; }
+  .sp-btn-danger { border: none; background: var(--color-red-700, #b42b2b); color: #fff; }
+  .sp-btn-ghost { border: none; background: none; color: var(--text-primary); padding: 0 12px; }
   .cp-pg { width: 36px; height: 36px; border: none; border-radius: 6px; background: none; font-size: 18px; color: var(--text-primary); cursor: pointer; }
   .cp-pg:disabled { color: var(--color-livid-400); cursor: default; }
   .sp-in { width: 110px; height: 32px; box-sizing: border-box; padding: 0 8px; border: 1px solid var(--stroke-secondary-2); border-radius: 6px; font-size: 14px; text-align: right; }
@@ -96,10 +104,6 @@
         </div>
       </div>
       <div>
-        <label for="al-status" style="display:block;font-size:12px;color:var(--text-midtone);margin-bottom:4px">Status</label>
-        <select id="al-status" onChange="{{ onStatus }}" value="{{ status }}" style="height:40px;padding:0 12px;border:1px solid var(--stroke-secondary-2);border-radius:8px;background:#fff;font-size:14px;color:var(--text-primary)"><sc-for list="{{ statusOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.value }}" selected="{{ o.selected }}">{{ o.label }}</option></sc-for></select>
-      </div>
-      <div>
         <label for="al-source" style="display:block;font-size:12px;color:var(--text-midtone);margin-bottom:4px">Source</label>
         <select id="al-source" onChange="{{ onSource }}" value="{{ source }}" style="height:40px;padding:0 12px;border:1px solid var(--stroke-secondary-2);border-radius:8px;background:#fff;font-size:14px;color:var(--text-primary)"><sc-for list="{{ sourceOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.value }}" selected="{{ o.selected }}">{{ o.label }}</option></sc-for></select>
       </div>
@@ -107,9 +111,18 @@
         <label for="al-sort" style="display:block;font-size:12px;color:var(--text-midtone);margin-bottom:4px">Sort by</label>
         <select id="al-sort" onChange="{{ onSort }}" value="{{ sortKey }}" style="height:40px;padding:0 12px;border:1px solid var(--stroke-secondary-2);border-radius:8px;background:#fff;font-size:14px;color:var(--text-primary)"><sc-for list="{{ sortOpts }}" as="o" hint-placeholder-count="5"><option value="{{ o.value }}" selected="{{ o.selected }}">{{ o.label }}</option></sc-for></select>
       </div>
+      <button onClick="{{ flipSort }}" aria-label="{{ dirAria }}" title="Reverse the sort order" style="display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px;border:1px solid var(--stroke-secondary-2);border-radius:8px;background:#fff;font-size:14px;color:var(--text-primary);cursor:pointer;white-space:nowrap" style-hover="background:var(--surface-primary-2)"><span aria-hidden="true">⇅</span>{{ dirLabel }}</button>
       <button role="switch" aria-checked="{{ last30 }}" onClick="{{ toggle30 }}" style="{{ last30Style }}"><span aria-hidden="true" style="{{ last30Dot }}"></span>Last 30 days only</button>
+      <button role="switch" aria-checked="{{ bookmarkedOnly }}" onClick="{{ toggleBm }}" style="{{ bmStyle }}"><span aria-hidden="true" style="{{ bmDot }}"></span>{{ bmLabel }}</button>
       <sc-if value="{{ filtersActive }}" hint-placeholder-val="{{ false }}"><button onClick="{{ resetAll }}" style="height:40px;padding:0 4px;border:none;background:none;font-size:13px;font-weight:500;color:var(--text-action-link);cursor:pointer">Reset filters</button></sc-if>
     </div>
+
+    <sc-if value="{{ hasNotice }}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 16px;border-radius:10px;border:1px solid var(--color-yellow-500);background:#fdf6e3;color:#4d3800;font-size:14px">
+        <span aria-hidden="true">🗑</span><span style="flex:1 1 300px;min-width:0">{{ noticeText }}</span>
+        <button onClick="{{ dismissNotice }}" style="height:32px;padding:0 14px;border:1px solid #c9a227;border-radius:60px;background:#fff;font-size:13px;font-weight:500;cursor:pointer">Got it</button>
+      </div>
+    </sc-if>
 
     <div style="display:flex;flex-wrap:wrap;gap:8px" role="group" aria-label="Status counts">
       <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4"><button onClick="{{ t.pick }}" aria-pressed="{{ t.on }}" style="{{ t.style }}">{{ t.label }} <span style="{{ t.countStyle }}">{{ t.count }}</span></button></sc-for>
@@ -145,7 +158,7 @@
       </sc-if>
     </div>
 
-    <div style="font-size:12px;color:var(--text-midtone);text-wrap:pretty">Drafts are deleted automatically 14 days after they were last saved. Open a draft and save it to keep it. Sample data only.</div>
+    <div style="font-size:12px;color:var(--text-midtone);text-wrap:pretty">Drafts are deleted automatically 14 days after the last saved change. Any saved change (details, calculator, notes or the walk-around) restarts the clock. Sample data, saved in this browser only.</div>
   </main>
 
   <sc-if value="{{ panelOpen }}" hint-placeholder-val="{{ false }}">
@@ -157,13 +170,40 @@
         <div style="font-size:16px;font-weight:600;line-height:20px">{{ p.title }}</div>
         <div style="font-size:14px;color:var(--text-midtone);margin-top:6px">{{ p.sub }}</div>
       </div>
-      <button class="sp-circle" onClick="{{ p.toggleSave }}" aria-pressed="{{ p.saved }}" aria-label="Save appraisal"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M2 1.5h10v13l-5-3.5-5 3.5z" fill="{{ p.saveFill }}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
+      <button class="sp-circle" onClick="{{ p.toggleSave }}" aria-pressed="{{ p.saved }}" aria-label="Bookmark" title="{{ p.saveTip }}"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M2 1.5h10v13l-5-3.5-5 3.5z" fill="{{ p.saveFill }}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
       <button class="sp-circle" onClick="{{ closePanel }}" aria-label="Close panel"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
     </div>
 
+    <div class="sp-card" style="{{ p.stCardStyle }}">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px">
+        <div style="flex:1 1 220px;min-width:0">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px"><span style="{{ p.stPill }}">{{ p.stLabel }}</span><span style="{{ p.stMetaStyle }}">{{ p.stMeta }}</span></div>
+          <div style="font-size:14px;margin-top:6px;color:var(--text-midtone);text-wrap:pretty">{{ p.stLine }}</div>
+        </div>
+        <sc-if value="{{ p.stIsNew }}" hint-placeholder-val="{{ false }}"><button onClick="{{ p.startAppraisal }}" class="sp-btn sp-btn-pri">Start appraisal</button></sc-if>
+        <sc-if value="{{ p.stIsDraft }}" hint-placeholder-val="{{ false }}"><button onClick="{{ p.askDelete }}" class="sp-btn sp-btn-ghost" style-hover="text-decoration:underline">Delete draft</button><button onClick="{{ p.askComplete }}" class="sp-btn sp-btn-pri">Complete appraisal</button></sc-if>
+        <sc-if value="{{ p.stIsDone }}" hint-placeholder-val="{{ false }}"><button onClick="{{ p.reopen }}" class="sp-btn sp-btn-sec" style-hover="background:var(--surface-primary-2)">Reopen</button></sc-if>
+      </div>
+      <sc-if value="{{ p.confirmComplete }}" hint-placeholder-val="{{ false }}">
+        <div role="alertdialog" aria-labelledby="cf-c-h" style="margin-top:14px;padding:14px 16px;border-radius:10px;background:var(--surface-primary-2)">
+          <div id="cf-c-h" style="font-size:15px;font-weight:600">{{ p.cfTitle }}</div>
+          <div style="font-size:14px;color:var(--text-midtone);margin-top:4px;text-wrap:pretty">{{ p.cfBody }}</div>
+          <sc-if value="{{ p.cfWarn }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:var(--color-red-700);font-weight:500;margin-top:6px">{{ p.cfWarnText }}</div></sc-if>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button onClick="{{ p.cancelConfirm }}" class="sp-btn sp-btn-ghost">Cancel</button><button onClick="{{ p.doComplete }}" disabled="{{ p.cfBlocked }}" class="sp-btn sp-btn-pri">{{ p.cfCta }}</button></div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ p.confirmDelete }}" hint-placeholder-val="{{ false }}">
+        <div role="alertdialog" aria-labelledby="cf-d-h" style="margin-top:14px;padding:14px 16px;border-radius:10px;background:var(--color-red-100, #fdecec)">
+          <div id="cf-d-h" style="font-size:15px;font-weight:600">Delete this draft?</div>
+          <div style="font-size:14px;color:var(--text-primary);margin-top:4px;text-wrap:pretty">Its notes, calculator values and walk-around inspection are deleted too. This can't be undone.</div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button onClick="{{ p.cancelConfirm }}" class="sp-btn sp-btn-ghost">Cancel</button><button onClick="{{ p.doDelete }}" class="sp-btn sp-btn-danger">Delete draft</button></div>
+        </div>
+      </sc-if>
+    </div>
+
     <sc-if value="{{ p.notEditing }}" hint-placeholder-val="{{ true }}">
-    <div class="sp-card" style="margin-top:24px">
-      <div style="display:flex;align-items:center"><div style="font-size:15px;font-weight:600">Vehicle details</div><button onClick="{{ p.startEdit }}" style="margin-left:auto;padding:0;border:none;background:none;font-size:13px;color:var(--text-primary);cursor:pointer" style-hover="text-decoration:underline">Edit details</button></div>
+    <div class="sp-card" style="margin-top:16px">
+      <div style="display:flex;align-items:center"><div style="font-size:15px;font-weight:600">Vehicle details</div><sc-if value="{{ p.canEdit }}" hint-placeholder-val="{{ true }}"><button onClick="{{ p.startEdit }}" style="margin-left:auto;padding:0;border:none;background:none;font-size:13px;color:var(--text-primary);cursor:pointer" style-hover="text-decoration:underline">Edit details</button></sc-if></div>
       <div class="sp-grid">
         <sc-for list="{{ p.details }}" as="d" hint-placeholder-count="8"><div><div class="sp-lbl">{{ d.label }}</div><div style="{{ d.style }}">{{ d.value }}</div></div></sc-for>
       </div>
@@ -194,6 +234,12 @@
           </div>
         </sc-if>
       </div>
+      <sc-if value="{{ p.custEditable }}" hint-placeholder-val="{{ true }}">
+      <div style="margin-top:18px">
+        <label for="sp-cust" class="sp-flbl">Customer name (optional)</label>
+        <input id="sp-cust" class="sp-sel" style="background-image:none;padding-right:16px;cursor:text" value="{{ p.fCust }}" onInput="{{ p.onCust }}" maxlength="60" autocomplete="off" placeholder="Shown on the customer summary">
+      </div>
+      </sc-if>
       <div style="margin-top:18px">
         <label for="sp-type" class="sp-flbl">Appraisal type (optional)</label>
         <select id="sp-type" class="sp-sel" value="{{ p.fType }}" onChange="{{ p.onType }}"><sc-for list="{{ p.typeOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.value }}" selected="{{ o.selected }}">{{ o.label }}</option></sc-for></select>
@@ -218,8 +264,8 @@
 
     <div class="sp-card" style="margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px">
       <span aria-hidden="true" style="flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:var(--surface-primary-2);font-size:19px">📄</span>
-      <div style="flex:1 1 220px;min-width:0"><div style="font-size:15px;font-weight:600">Customer summary</div><div style="font-size:13px;margin-top:2px;color:var(--text-midtone)">{{ p.csLine }}</div></div>
-      <button onClick="{{ p.openSummary }}" aria-label="View customer summary (opens in a new tab)" style="flex:none;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 18px;border-radius:60px;border:1px solid var(--stroke-secondary-2);background:#fff;color:var(--text-primary);font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap" style-hover="background:var(--surface-primary-2)">View customer summary <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 1.5h6v6M10.5 1.5 4 8M8.5 7.5v3h-7v-7h3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div style="flex:1 1 220px;min-width:0"><div style="font-size:15px;font-weight:600">Customer summary</div><div style="{{ p.csLineStyle }}">{{ p.csLine }}</div></div>
+      <button onClick="{{ p.openSummary }}" disabled="{{ p.csBlocked }}" aria-label="View customer summary (opens in a new tab)" class="sp-btn sp-btn-sec" style="gap:6px" style-hover="background:var(--surface-primary-2)">View customer summary <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 1.5h6v6M10.5 1.5 4 8M8.5 7.5v3h-7v-7h3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
 
     <sc-if value="{{ p.isSmc }}" hint-placeholder-val="{{ false }}">
@@ -236,6 +282,9 @@
         <div><div style="font-size:13px;color:var(--text-midtone)">{{ p.smcFinalLabel }}</div><div style="font-family:var(--text-family-rund-display);font-weight:600;font-size:24px;margin-top:2px">{{ p.smcFinal }}</div><div style="font-size:12px;color:var(--text-midtone);margin-top:2px">{{ p.smcFinalSub }}</div></div>
       </div>
       <div style="padding:0 16px"><span role="status" style="{{ p.smcChangeStyle }}">{{ p.smcChange }}</span></div>
+      <sc-if value="{{ p.smcCanResend }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 16px 0;padding:10px 12px;border-radius:8px;background:var(--color-red-100, #fdecec);font-size:13px;color:var(--color-red-700)"><span style="flex:1 1 220px">The customer's instant offer has expired. Resend it to give them another {{ p.smcDays }} days.</span><button onClick="{{ p.smcResend }}" class="sp-btn sp-btn-sec" style="height:32px;font-size:13px">Resend offer</button></div>
+      </sc-if>
 
       <div role="table" aria-label="What changed since the initial offer" style="margin:14px 16px 0;font-size:13px">
         <div role="row" class="smc-row" style="font-weight:600;color:var(--text-midtone);border-top:none"><span role="columnheader">What changed</span><span role="columnheader">Initial offer</span><span role="columnheader">Now</span><span role="columnheader" style="text-align:right">Change</span></div>
@@ -392,17 +441,19 @@
         <div class="bc-body">
           <div class="bc-left">
             <label for="bc-bid" style="display:block;font-size:16px">{{ p.bcBidLabel }}</label>
-            <input id="bc-bid" class="bc-big" value="{{ p.bcBid }}" onInput="{{ p.bcOnBid }}" inputmode="numeric" autocomplete="off" style="{{ p.bcBidStyle }}">
+            <input id="bc-bid" class="bc-big" value="{{ p.bcBid }}" onInput="{{ p.bcOnBid }}" disabled="{{ p.bcLocked }}" inputmode="numeric" autocomplete="off" style="{{ p.bcBidStyle }}">
             <label for="bc-profit" style="display:block;font-size:16px;margin-top:56px">Projected profit</label>
-            <input id="bc-profit" class="bc-big" value="{{ p.bcProfit }}" onInput="{{ p.bcOnProfit }}" inputmode="numeric" autocomplete="off" style="{{ p.bcProfitStyle }}">
+            <input id="bc-profit" class="bc-big" value="{{ p.bcProfit }}" onInput="{{ p.bcOnProfit }}" disabled="{{ p.bcLocked }}" inputmode="numeric" autocomplete="off" style="{{ p.bcProfitStyle }}">
             <div style="font-size:12px;color:var(--text-midtone);margin-top:10px;line-height:17px;text-wrap:pretty">{{ p.bcHint }}</div>
           </div>
           <div class="bc-right">
-            <sc-for list="{{ p.bcRows }}" as="r" hint-placeholder-count="6"><div class="bc-row"><label for="{{ r.id }}" title="{{ r.tip }}" style="{{ r.labelStyle }}">{{ r.label }}</label><input id="{{ r.id }}" class="bc-in" value="{{ r.value }}" onInput="{{ r.onInput }}" inputmode="numeric" autocomplete="off"></div></sc-for>
+            <sc-for list="{{ p.bcRows }}" as="r" hint-placeholder-count="7"><div class="bc-row"><div style="flex:1 1 auto;min-width:0"><label for="{{ r.id }}" title="{{ r.tip }}" style="{{ r.labelStyle }}">{{ r.label }}</label><sc-if value="{{ r.hasNote }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:var(--text-midtone);margin-top:2px;line-height:16px">{{ r.note }} <sc-if value="{{ r.hasUse }}" hint-placeholder-val="{{ false }}"><button onClick="{{ r.use }}" class="sp-link" style="font-size:12px;color:var(--text-action-link)">Use walk-around total</button></sc-if></div></sc-if></div><input id="{{ r.id }}" class="bc-in" value="{{ r.value }}" onInput="{{ r.onInput }}" disabled="{{ r.locked }}" inputmode="decimal" autocomplete="off"></div></sc-for>
+            <sc-if value="{{ p.bcEditable }}" hint-placeholder-val="{{ true }}">
             <div style="display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:14px">
               <span style="font-size:13px;color:var(--color-green-700)">{{ p.bcSavedMsg }}</span>
               <button onClick="{{ p.bcSave }}" disabled="{{ p.bcClean }}" style="{{ p.bcSaveStyle }}">Save</button>
             </div>
+            </sc-if>
           </div>
         </div>
         </sc-if>
@@ -424,15 +475,18 @@
 
     <div style="margin-top:20px;padding-top:24px;border-top:1px solid var(--stroke-secondary-1)">
       <label for="sp-notes" style="display:block;font-size:15px;font-weight:600">Notes</label>
-      <textarea id="sp-notes" value="{{ p.noteDraft }}" onInput="{{ p.onNote }}" maxlength="2000" rows="1" placeholder="Add a note for your team" style="display:block;width:100%;box-sizing:border-box;margin-top:10px;min-height:44px;padding:11px 12px;border:1px solid var(--stroke-secondary-2);border-radius:8px;font-size:15px;color:var(--text-primary);resize:vertical"></textarea>
+      <textarea id="sp-notes" value="{{ p.noteDraft }}" onInput="{{ p.onNote }}" maxlength="2000" rows="1" placeholder="Add a note for your team. Notes save automatically." aria-describedby="sp-notes-st" style="display:block;width:100%;box-sizing:border-box;margin-top:10px;min-height:44px;padding:11px 12px;border:1px solid var(--stroke-secondary-2);border-radius:8px;font-size:15px;color:var(--text-primary);resize:vertical"></textarea>
       <div style="display:flex;align-items:center;gap:10px;margin-top:8px">
         <span style="font-size:13px;color:var(--text-midtone)">{{ p.noteCount }}</span>
-        <span style="font-size:13px;color:var(--color-green-700)">{{ p.noteSaved }}</span>
-        <button onClick="{{ p.saveNote }}" disabled="{{ p.noteClean }}" style="{{ p.saveStyle }}">Save</button>
+        <span id="sp-notes-st" role="status" style="margin-left:auto;font-size:13px;color:var(--color-green-700)">{{ p.noteSaved }}</span>
       </div>
     </div>
     <div style="margin-top:20px;border-top:1px solid var(--stroke-secondary-1)"></div>
   </aside>
+  </sc-if>
+
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:14px;padding:12px 18px;border-radius:10px;background:#0d1722;color:#fff;font-size:14px;box-shadow:0 8px 24px rgba(13,23,34,.3)">{{ toast }}<button onClick="{{ hideToast }}" aria-label="Dismiss" style="border:none;background:none;color:#fff;font-size:14px;cursor:pointer;padding:0">✕</button></div>
   </sc-if>
 
   <sc-if value="{{ nvOpen }}" hint-placeholder-val="{{ false }}">
@@ -456,6 +510,8 @@
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px">
             <div><label for="nv-odo" class="sp-flbl">Mileage (optional)</label><input id="nv-odo" class="sp-sel" style="background-image:none;padding-right:16px;cursor:text" value="{{ nvOdo }}" onInput="{{ nvOnOdo }}" inputmode="numeric" autocomplete="off" placeholder="We'll use the last AutoCheck reading"></div>
             <div><label for="nv-type" class="sp-flbl">Appraisal type (optional)</label><select id="nv-type" class="sp-sel" value="{{ nvType }}" onChange="{{ nvOnType }}"><sc-for list="{{ nvTypeOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.value }}" selected="{{ o.selected }}">{{ o.label }}</option></sc-for></select></div>
+            <div><label for="nv-cust" class="sp-flbl">Customer name (optional)</label><input id="nv-cust" class="sp-sel" style="background-image:none;padding-right:16px;cursor:text" value="{{ nvCust }}" onInput="{{ nvOnCust }}" maxlength="60" autocomplete="off" placeholder="Shown on the customer summary"></div>
+            <div><label for="nv-src" class="sp-flbl">Source</label><select id="nv-src" class="sp-sel" value="{{ nvSrc }}" onChange="{{ nvOnSrc }}"><sc-for list="{{ nvSrcOpts }}" as="o" hint-placeholder-count="2"><option value="{{ o.value }}" selected="{{ o.selected }}">{{ o.label }}</option></sc-for></select><div style="font-size:12px;color:var(--text-midtone);margin-top:6px">SMC appraisals start from won leads in the list.</div></div>
           </div>
         </div>
         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:18px 28px;border-top:1px solid var(--stroke-secondary-1)">
@@ -557,7 +613,7 @@ const SMC_ORIGINAL = {
   3:  { sent: 1,  odo: 33000,  trim: "XLE Premium", imv: 29300, marginPct: 12, costs: 1300, cond: [["Accidents or damage", "None reported", 0], ["Exterior", "Like new", 0], ["Interior", "Like new", 0], ["Warning lights", "None", 0], ["Tires", "Good tread", 0], ["Keys", "2 keys", 0]] },
   6:  { sent: 2,  odo: 18500,  trim: "Long Range",  imv: 30900, marginPct: 13, costs: 1100, cond: [["Accidents or damage", "None reported", 0], ["Exterior", "Curb rash on one wheel", -150], ["Interior", "Good, no rips or stains", 0], ["Warning lights", "None", 0], ["Tires", "Good tread", 0], ["Keys", "2 key cards", 0]] },
   7:  { sent: 14, odo: 105000, trim: "LT",          imv: 23600, marginPct: 12, costs: 1500, cond: [["Accidents or damage", "None reported", 0], ["Exterior", "Normal wear", 0], ["Interior", "Some wear on the driver seat", -100], ["Warning lights", "None", 0], ["Tires", "Will need replacing soon", -300], ["Keys", "1 key", -150]] },
-  11: { sent: 4,  odo: 64000,  trim: "SV",          imv: 16300, marginPct: 12, costs: 1100, cond: [["Accidents or damage", "One minor accident", -400], ["Exterior", "Normal wear", 0], ["Interior", "Good, no rips or stains", 0], ["Warning lights", "None", 0], ["Tires", "Good tread", 0], ["Keys", "2 keys", 0]] },
+  11: { sent: 9,  odo: 64000,  trim: "SV",          imv: 16300, marginPct: 12, costs: 1100, cond: [["Accidents or damage", "One minor accident", -400], ["Exterior", "Normal wear", 0], ["Interior", "Good, no rips or stains", 0], ["Warning lights", "None", 0], ["Tires", "Good tread", 0], ["Keys", "2 keys", 0]] },
   12: { sent: 45, odo: 101000, trim: "Base",        imv: 18400, marginPct: 12, costs: 1300, cond: [["Accidents or damage", "None reported", 0], ["Exterior", "Dent on the rear bumper", -200], ["Interior", "Normal wear", 0], ["Warning lights", "Tire-pressure light is on", -100], ["Tires", "Good tread", 0], ["Keys", "2 keys", 0]] }
 };
 const SMC_VALID_DAYS = 7;
@@ -611,10 +667,13 @@ const CHOICES = {
   "Hyundai Tucson":    { trims: [["SE", -1200], ["SEL", 0], ["N Line", 900], ["Limited", 2400]], engines: [["2.5L 4-Cylinder", 0], ["1.6L 4-Cylinder Hybrid", 1500]], options: [["Panoramic sunroof", 500], ["Heated seats", 200], ["Navigation", 300]] },
   "Dodge Charger":     { trims: [["SXT", 0], ["GT", 1200], ["R/T", 3500]], engines: [["3.6L V6", 0], ["5.7L V8", 3000]], options: [["Moonroof", 400], ["Navigation", 300], ["Premium audio", 250]] }
 };
-// SAMPLE store defaults for the bid calculator. Max bid = retail − costs − target profit.
+// SAMPLE store defaults for the bid calculator. Max bid = retail − costs − target profit, where target profit is a margin
+// (% of retail) unless a dollar profit is typed in. SMC appraisals start from the margin their instant offer used.
 const CALC_COSTS = [["recon", "Reconditioning"], ["cert", "Certification"], ["auction", "Auction"], ["transport", "Transportation"], ["other", "Other"]];
-const CALC_DEFAULTS = { recon: 600, cert: 600, auction: 300, transport: 150, other: 0, profit: 950 };
+const CALC_DEFAULTS = { recon: 600, cert: 600, auction: 300, transport: 150, other: 0, margin: 12 };
 const APPRAISAL_TYPES =["Not specified", "Trade-in", "Purchase", "Lease return"];
+const MAX_ODO = 500000; // anything higher is almost certainly a typo
+const VALUE_FLOOR = 500; // SAMPLE: market values never drop below scrap value, however extreme the edits
 const MILE_RATE = 0.06; // SAMPLE: dollars of value per mile of difference from the AutoCheck reading
 const r100 = n => Math.round(n / 100) * 100;
 const choicesOf = a => CHOICES[a.make + " " + a.model] || { trims: [[a.trim, 0]], engines: [[a.eng, 0]], options: [] };
@@ -634,6 +693,9 @@ const vinHash = v => [...v].reduce((h, c, i) => (h * 31 + c.charCodeAt(0) * (i +
 // the same VIN always behaves the same way. The VIN from the design mock always needs details, so the second step is easy to demo.
 const DEMO_NEEDS_DETAILS = "1FTEW1E44KFB31275";
 const needsDetails = v => v === DEMO_NEEDS_DETAILS || vinHash(v) % 4 === 0;
+const STATE_KEY = "cg-list-state"; // everything else the dealer changes on this page, kept on this device
+const PERSIST = ["notes", "edits", "calc", "ratings", "bookmarks", "calcDefaults", "rowPatch", "deleted", "smcResent", "noticeSeen"];
+const loadSaved = () => { try { const o = JSON.parse(localStorage.getItem(STATE_KEY) || "{}"); return PERSIST.reduce((m, k) => (o[k] != null ? { ...m, [k]: o[k] } : m), {}); } catch (e) { return {}; } };
 const ADDED_KEY = "cg-new-appraisals"; // appraisals started in the prototype, kept on this device so they survive a refresh
 const loadAdded = () => { try { return JSON.parse(localStorage.getItem(ADDED_KEY) || "[]"); } catch (e) { return []; } };
 const APPRAISER_ME = "Dana Mercer";
@@ -646,15 +708,54 @@ class Component extends DCLogic {
     edits: {}, editing: false, form: null, optOpen: false, justSaved: null,
     cf: null, cSort: { key: "lot", dir: 1 }, cPage: 0, cPer: 5,
     calcDraft: null, calcSavedId: null, calcDefaults: { ...CALC_DEFAULTS }, defaultsOpen: false, defaultsDraft: null,
-    added: loadAdded(), nv: null };
+    added: loadAdded(), nv: null, rowPatch: {}, deleted: {}, smcResent: {}, noticeSeen: {}, expiring: false, bookmarkedOnly: false, confirm: null, toast: null,
+    ...loadSaved() };
 
   // Every appraisal: ones started in this session first, then the sample rows.
   // Added rows use their creation time as the id, so their age is worked out from it.
-  rowsAll() { return [...this.state.added.map(a => ({ ...a, saved: Math.max(0, Math.floor((Date.now() - a.id) / DAY)) })), ...SEED]; }
+  // Each row's status, offer, appraiser and customer can be changed here (rowPatch); "saved" is days since the last activity:
+  // a save in the panel, a walk-around change, or (for new rows) when it was added.
+  rowsAll() {
+    const st = this.state, now = Date.now();
+    const daysSince = t => Math.max(0, Math.floor((now - t) / DAY));
+    return [...st.added.map(a => ({ ...a, saved: daysSince(a.id) })), ...SEED].filter(a => !st.deleted[a.id]).map(a => {
+      const pt = st.rowPatch[a.id] || {}, insp = this.readInsp(a.id);
+      const last = Math.max(pt.touchedAt || 0, insp && insp.updatedAt ? new Date(insp.updatedAt).getTime() : 0);
+      const { touchedAt, ...rest } = pt;
+      return { ...a, ...rest, saved: last ? Math.min(a.saved, daysSince(last)) : a.saved };
+    });
+  }
+  // Rows the 14-day rule removes. Computed before the rule hides them, so the list can say what happened.
+  expiredDrafts() { return this.rowsAll().filter(a => a.status === "draft" && a.saved >= DRAFT_TTL_DAYS); }
+  patchRow(id, patch) { this.setState(st => ({ rowPatch: { ...st.rowPatch, [id]: { ...(st.rowPatch[id] || {}), ...patch } } })); }
+  // Any save counts as activity: it restarts a draft's 14-day clock, and a Not yet started lead becomes a draft that's yours.
+  touch(id) {
+    this.setState(st => {
+      const row = this.rowsAll().find(a => a.id === id), pt = st.rowPatch[id] || {};
+      const start = row && row.status === "new" ? { status: "draft", appraiser: row.appraiser || APPRAISERS[id] || APPRAISER_ME } : {};
+      return { rowPatch: { ...st.rowPatch, [id]: { ...pt, ...start, touchedAt: Date.now() } } };
+    });
+  }
+  // The page framework doesn't pass the previous state here, so compare with the last snapshot written.
+  componentDidUpdate() {
+    const st = this.state;
+    const snap = JSON.stringify(PERSIST.reduce((m, k) => ({ ...m, [k]: st[k] }), {}));
+    if (snap !== this._snap) { this._snap = snap; try { localStorage.setItem(STATE_KEY, snap); } catch (e) {} }
+    // Keep an open customer summary tab current: rewrite its payload when this appraisal's saved values change.
+    if (st.open != null) {
+      const key = "cg-customer-offer:" + st.open, row = this.rowsAll().find(a => a.id === st.open);
+      try {
+        if (row && localStorage.getItem(key) != null) {
+          const next = JSON.stringify(this.summaryPayload(row, this.eff(row)));
+          if (localStorage.getItem(key) !== next) localStorage.setItem(key, next);
+        }
+      } catch (e) {}
+    }
+  }
 
   // ---------- Start new appraisal: VIN step, then (sometimes) a confirm-details step ----------
   setNv(patch) { this.setState(st => st.nv ? { nv: { ...st.nv, ...(typeof patch === "function" ? patch(st.nv) : patch) } } : {}); }
-  startNew() { this.setState({ nv: { step: 1, vin: "", odo: "", type: "Not specified", err: "", dupId: null, loading: false, uploadNote: false } }); }
+  startNew() { this.setState({ nv: { step: 1, vin: "", odo: "", type: "Not specified", customer: "", source: "Walk-in", err: "", dupId: null, loading: false, uploadNote: false } }); }
   closeNv() { clearTimeout(this.nvTimer); this.setState({ nv: null }); }
 
   // SAMPLE decode. Returns { err } or the decoded vehicle.
@@ -688,7 +789,7 @@ class Component extends DCLogic {
     const odo = nv.odo ? parseInt(nv.odo, 10) : null;
     const d = this.decodeVin(vin);
     if (d.err) return this.setNv({ err: d.err, dupId: null });
-    if (odo != null && odo > 999999) return this.setNv({ err: "", dupId: null, odoErr: "Mileage looks too high. Check it and try again." });
+    if (odo != null && (odo > MAX_ODO || odo < 1)) return this.setNv({ err: "", dupId: null, odoErr: odo < 1 ? "Mileage must be more than 0." : "Mileage is over " + MAX_ODO.toLocaleString("en-US") + ". Check the odometer reading." });
     const dup = this.rowsAll().find(a => a.vin === vin && !(a.status === "draft" && a.saved >= DRAFT_TTL_DAYS));
     if (dup) return this.setNv({ err: "This VIN already has an appraisal.", dupId: dup.id });
     this.setNv({ err: "", dupId: null, odoErr: "", loading: true });
@@ -697,7 +798,7 @@ class Component extends DCLogic {
       if (!d.needs) {
         // Fully decoded: the VIN pins down the trim and engine, so add it straight away.
         const trim = (d.ch.trims.find(t => t[1] === 0) || d.ch.trims[0])[0], eng = (d.ch.engines.find(t => t[1] === 0) || d.ch.engines[0])[0];
-        return this.addVehicle(d, { trim, eng, odo: odo != null ? odo : d.autoOdo, type: nv.type, options: [] });
+        return this.addVehicle(d, { trim, eng, odo: odo != null ? odo : d.autoOdo, type: nv.type, options: [], customer: nv.customer, source: nv.source });
       }
       this.setNv(cur => ({ loading: false, step: 2, d,
         trim: cur.d && cur.d.vin === vin ? cur.trim : (d.trims.length === 1 ? d.trims[0][0] : ""),
@@ -714,8 +815,8 @@ class Component extends DCLogic {
       + (deltaOf(ch.trims, pick.trim) - deltaOf(ch.trims, s0.trim)) + (deltaOf(ch.engines, pick.eng) - deltaOf(ch.engines, s0.eng)) + optSum;
     const floor = n => Math.max(2500, r100(n));
     const id = Date.now();
-    const row = { id, status: "draft", source: "Walk-in", year: d.year, make: d.make, model: d.model, trim: pick.trim, odo: pick.odo, vin: d.vin,
-      customer: null, offer: null, saved: 0, eng: pick.eng, trans: s0.trans, drive: s0.drive,
+    const row = { id, status: "draft", source: pick.source === "SV" ? "SV" : "Walk-in", year: d.year, make: d.make, model: d.model, trim: pick.trim, odo: pick.odo, vin: d.vin,
+      customer: (pick.customer || "").trim() || null, offer: null, saved: 0, eng: pick.eng, trans: s0.trans, drive: s0.drive,
       imv: floor(s0.imv + diff), bb: floor(s0.bb + diff * 0.85), mmr: floor(s0.mmr + diff * 0.85),
       mds: s0.mds, mdsD: s0.mdsD, rec: s0.rec, why: s0.why, owners: 1 + (d.h % 3), acc: d.h % 5 === 0 ? 1 : 0, fleet: false,
       appraiser: APPRAISER_ME, initOpts: pick.options, initType: pick.type, autoOdo: d.autoOdo, checkDate: d.checkDate, isNew: true };
@@ -738,6 +839,9 @@ class Component extends DCLogic {
       // A VIN that decodes without needing more details, for demoing the direct path.
       const SAMPLE_FULL = "5YJ3E1EB0NF112840";
       return { ...common, nvTitle: "Add a single VIN",
+        nvCust: nv.customer || "", nvOnCust: e => this.setNv({ customer: e.target.value }),
+        nvSrc: nv.source, nvOnSrc: e => this.setNv({ source: e.target.value }),
+        nvSrcOpts: [["Walk-in", "Walk-in"], ["SV", "SV (Sell Vehicle)"]].map(([value, label]) => ({ value, label, selected: nv.source === value })),
         nvVin: nv.vin, nvOnVin: e => this.setNv({ vin: e.target.value.toUpperCase(), err: "", dupId: null }),
         nvOdo: nv.odo ? parseInt(nv.odo, 10).toLocaleString("en-US") : "", nvOnOdo: e => this.setNv({ odo: e.target.value.replace(/\D/g, "").slice(0, 7), odoErr: "" }),
         nvHasErr: bad, nvMsg: msg, nvHasDup: nv.dupId != null,
@@ -756,7 +860,7 @@ class Component extends DCLogic {
     const needTrim = d.trims.length > 1, needEng = d.engines.length > 1;
     const missing = (needTrim && !nv.trim ? 1 : 0) + (needEng && !nv.eng ? 1 : 0);
     const odoNum = nv.cOdo ? parseInt(nv.cOdo, 10) : NaN;
-    const odoBad = !nv.cOdo || odoNum > 999999;
+    const odoBad = !nv.cOdo || !(odoNum >= 1 && odoNum <= MAX_ODO);
     const canAdd = !missing && !odoBad;
     const selOpts = (list, cur, noun) => [{ value: "", label: "Select " + noun + " · " + list.length + " options", selected: !cur, disabled: true },
       ...list.map(([n]) => ({ value: n, label: n, selected: cur === n, disabled: false }))];
@@ -779,7 +883,7 @@ class Component extends DCLogic {
       nvEng: nv.eng, nvEngOpts: selOpts(d.engines, nv.eng, "engine"), nvOnEng: e => this.setNv({ eng: e.target.value }), nvEngStyle: selStyle(nv.eng),
       nvCOdo: nv.cOdo ? parseInt(nv.cOdo, 10).toLocaleString("en-US") : "", nvOnCOdo: e => this.setNv({ cOdo: e.target.value.replace(/\D/g, "").slice(0, 7) }),
       nvOdoBad: odoBad,
-      nvOdoHelp: !nv.cOdo ? "Enter the odometer reading." : odoNum > 999999 ? "Mileage looks too high. Check it and try again."
+      nvOdoHelp: !nv.cOdo ? "Enter the odometer reading." : odoNum > MAX_ODO ? "That's over " + MAX_ODO.toLocaleString("en-US") + " miles. Check the odometer reading." : odoNum < 1 ? "Enter the odometer reading."
         : nv.odoMine ? "Entered by you" : odoChanged ? "Changed from the last AutoCheck reading of " + d.autoOdo.toLocaleString("en-US") : "Last AutoCheck reading, " + d.checkDate,
       nvOdoHelpStyle: "font-size:13px;margin-top:6px;" + (odoBad ? "color:var(--color-red-700);font-weight:500" : "color:var(--text-midtone)"),
       nvOptOpen: !!nv.optOpen, nvToggleOpts: () => this.setNv(c => ({ optOpen: !c.optOpen })), nvOptItems: optItems,
@@ -788,7 +892,7 @@ class Component extends DCLogic {
       nvBack: () => this.setNv({ step: 1, optOpen: false, err: "", dupId: null }),
       nvAddHint: missing ? "Choose " + [needTrim && !nv.trim ? "trim" : "", needEng && !nv.eng ? "engine" : ""].filter(Boolean).join(" and ") + " to add" : odoBad ? "Check the mileage to add" : "",
       nvCantAdd: !canAdd,
-      nvAdd: () => { if (canAdd) this.addVehicle(d, { trim: nv.trim, eng: nv.eng, odo: odoNum, type: nv.type, options: nv.options }); },
+      nvAdd: () => { if (canAdd) this.addVehicle(d, { trim: nv.trim, eng: nv.eng, odo: odoNum, type: nv.type, options: nv.options, customer: nv.customer, source: nv.source }); },
       nvAddStyle: "height:44px;padding:0 24px;border:none;border-radius:60px;font-size:16px;font-weight:500;" + (canAdd ? "background:var(--surface-action-primary-default);color:#fff;cursor:pointer" : "background:var(--surface-primary-2, #eef0f3);color:var(--text-midtone);cursor:not-allowed")
     };
   }
@@ -799,7 +903,8 @@ class Component extends DCLogic {
       if (e.key !== "Escape") return;
       if (this.state.nv) { if (this.state.nv.optOpen) this.setNv({ optOpen: false }); else this.setState({ nv: null }); return; }
       if (this.state.open == null) return;
-      if (this.state.optOpen) this.setState({ optOpen: false });
+      if (this.state.confirm) this.setState({ confirm: null });
+      else if (this.state.optOpen) this.setState({ optOpen: false });
       else if (this.state.editing) this.setState({ editing: false, form: null });
       else this.closePanel();
     };
@@ -819,9 +924,10 @@ class Component extends DCLogic {
   }
   readInsp(id) { try { return JSON.parse(localStorage.getItem("cg-walkaround:" + id) || "null"); } catch (e) { return null; } }
 
-  money(n) { return n == null ? "—" : "$" + (Math.round(n) || 0).toLocaleString("en-US"); } // `|| 0` turns −0 into 0 so it never prints "$-0"
+  // Negative amounts print as "−$1,200", never "$-1,200"; `|| 0` turns −0 into 0.
+  money(n) { if (n == null) return "—"; const r = Math.round(n) || 0; return (r < 0 ? "−$" : "$") + Math.abs(r).toLocaleString("en-US"); }
   age(d) { return d === 0 ? "Today" : d === 1 ? "Yesterday" : d + " days ago"; }
-  panelReset() { return { tab: "overview", imvTable: false, noteDraft: null, noteSavedId: null, editing: false, form: null, optOpen: false, justSaved: null, cf: null, cSort: { key: "lot", dir: 1 }, cPage: 0, calcDraft: null, calcSavedId: null, defaultsOpen: false, defaultsDraft: null, smcOpen: false }; }
+  panelReset() { return { confirm: null, tab: "overview", imvTable: false, noteDraft: null, noteSavedId: null, editing: false, form: null, optOpen: false, justSaved: null, cf: null, cSort: { key: "lot", dir: 1 }, cPage: 0, calcDraft: null, calcSavedId: null, defaultsOpen: false, defaultsDraft: null, smcOpen: false }; }
   openPanel(id) { this.setState(st => st.open === id ? {} : { open: id, ...this.panelReset() }); }
   closePanel() { this.setState({ open: null, ...this.panelReset() }); }
 
@@ -833,7 +939,8 @@ class Component extends DCLogic {
     const optSum = list => list.reduce((t, n) => t + deltaOf(ch.options, n), 0);
     const adj = (deltaOf(ch.trims, trim) - deltaOf(ch.trims, a.trim)) + (deltaOf(ch.engines, eng) - deltaOf(ch.engines, a.eng))
       + (optSum(options) - optSum(defaultOpts(a))) + r100((a.odo - odo) * MILE_RATE);
-    return { ...a, trim, eng, odo, options, type, adj, imv: a.imv + adj, bb: a.bb + r100(adj * 0.85), mmr: a.mmr + r100(adj * 0.85) };
+    const fl = n => Math.max(VALUE_FLOOR, n);
+    return { ...a, trim, eng, odo, options, type, adj, imv: fl(a.imv + adj), bb: fl(a.bb + r100(adj * 0.85)), mmr: fl(a.mmr + r100(adj * 0.85)) };
   }
 
   // SAMPLE comparable listings, generated once per vehicle from a fixed seed so they stay put between renders.
@@ -968,7 +1075,9 @@ class Component extends DCLogic {
     const o = base.source === "SMC" ? SMC_ORIGINAL[base.id] : null;
     if (!o) return { isSmc: false };
     const s = this.state, fmtD = d => d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-    const sentDate = new Date(Date.now() - o.sent * DAY), validTo = new Date(sentDate.getTime() + SMC_VALID_DAYS * DAY);
+    // An expired offer can be resent as-is, which restarts its 7-day window. The math keeps the original IMV date.
+    const sentDate = new Date(Date.now() - o.sent * DAY), resent = s.smcResent[base.id] ? new Date(s.smcResent[base.id]) : null;
+    const validTo = new Date((resent || sentDate).getTime() + SMC_VALID_DAYS * DAY);
     const expired = validTo.getTime() < Date.now();
     const marginAmt = Math.round(o.imv * o.marginPct / 100);
     const condAdj = o.cond.reduce((t, c) => t + c[2], 0);
@@ -992,7 +1101,9 @@ class Component extends DCLogic {
     ];
     return {
       isSmc: true,
-      smcSent: "Sent " + fmtD(sentDate) + " · " + (expired ? "Expired " + fmtD(validTo) : "Valid through " + fmtD(validTo)),
+      smcSent: "Sent " + fmtD(sentDate) + (resent ? " · Resent " + fmtD(resent) : "") + " · " + (expired ? "Expired " + fmtD(validTo) : "Valid through " + fmtD(validTo)),
+      smcCanResend: expired && base.status !== "completed", smcDays: SMC_VALID_DAYS,
+      smcResend: () => { this.setState(st => ({ smcResent: { ...st.smcResent, [base.id]: Date.now() } })); clearTimeout(this.toastT); this.setState({ toast: "Initial offer resent to " + base.customer + " · valid for " + SMC_VALID_DAYS + " days" }); this.toastT = setTimeout(() => this.setState({ toast: null }), 4000); },
       smcInitial: this.money(initial),
       smcFinalLabel: isFinal ? "Final offer" : "Current max offer",
       smcFinalSub: isFinal ? "Recorded when the appraisal was completed" : base.status === "new" ? "Estimate from the Calculator · appraisal not started" : "From the Calculator · not final yet",
@@ -1023,7 +1134,8 @@ class Component extends DCLogic {
   // What the customer offer sheet shows for this appraisal. Options, history and walk-around conditions come from the
   // appraisal; warning-light codes stay the sheet's samples (the prototype has no scan data).
   summaryPayload(base, a) {
-    const calc = this.calcState(base, a), ch = choicesOf(a);
+    // Saved values only: unsaved calculator changes never reach the customer.
+    const calc = this.calcState(base, a, false), ch = choicesOf(a);
     const offer = base.status === "completed" && base.offer != null ? base.offer : r100(calc.bid);
     const who = base.appraiser || APPRAISERS[base.id] || APPRAISER_ME, [first, ...rest] = who.split(" ");
     const typical = Math.max(0, 2026 - a.year) * 12000;
@@ -1038,6 +1150,8 @@ class Component extends DCLogic {
     const initial = o ? r100(o.imv - Math.round(o.imv * o.marginPct / 100) + o.cond.reduce((t, c) => t + c[2], 0) - o.costs) : null;
     return {
       mode: base.source === "SV" ? "sv" : base.source === "SMC" ? "smc" : "walkin",
+      // Until the appraisal is completed, the sheet says this is an estimate, not a final offer.
+      estimate: base.status !== "completed",
       customerFirst: base.customer ? base.customer.split(" ")[0] : "", dealerName: "Prime Motors", appraiser: first[0] + ". " + rest.join(" "),
       vin: a.vin, year: String(a.year), make: a.make, model: a.model, trim: a.trim, odo: a.odo.toLocaleString("en-US"),
       engine: a.eng, trans: a.trans, body: "", color: "", img: a.img || null,
@@ -1055,55 +1169,126 @@ class Component extends DCLogic {
     };
   }
 
-  calcState(base, a) {
+  // Values come from: unsaved edits (calcDraft, unless withDraft is false) over this appraisal's saved values over
+  // the walk-around total (recon only) over the SMC offer's margin (SMC only) over store defaults.
+  calcState(base, a, withDraft = true) {
     const s = this.state;
-    const saved = s.calc[base.id] || {}, draft = s.open === base.id ? (s.calcDraft || {}) : {};
+    const saved = s.calc[base.id] || {}, draft = withDraft && s.open === base.id ? (s.calcDraft || {}) : {};
+    const { profit: _oldFlatProfit, ...defaults } = { ...CALC_DEFAULTS, ...s.calcDefaults };
+    const o = base.source === "SMC" ? SMC_ORIGINAL[base.id] : null, smcSeed = o ? { margin: o.marginPct } : {};
     // A walk-around inspection's total replaces the default reconditioning cost (but not one typed in here).
     const insp = this.readInsp(base.id), inspRecon = insp && insp.total > 0 ? { recon: insp.total } : {};
-    const v = { ...s.calcDefaults, ...inspRecon, solve: "bid", ...saved, ...draft };
+    const below = { ...defaults, ...smcSeed, ...inspRecon, solve: "bid" };
+    const v = { ...below, ...saved, ...draft };
     const retail = v.retail != null ? v.retail : a.imv;
     const costs = CALC_COSTS.reduce((t, [k]) => t + (v[k] || 0), 0);
-    const bid = v.solve === "bid" ? retail - costs - v.profit : v.bid;
-    const profit = v.solve === "bid" ? v.profit : retail - costs - v.bid;
-    return { saved, draft, insp, inspRecon, v, retail, costs, bid, profit };
+    const target = v.profit != null ? v.profit : Math.round(retail * (v.margin || 0) / 100 / 10) * 10;
+    const bid = v.solve === "bid" ? retail - costs - target : v.bid;
+    const profit = v.solve === "bid" ? target : retail - costs - v.bid;
+    return { saved, draft, insp, inspRecon, below, v, retail, costs, bid, profit, target, smcSeed };
   }
 
   calcVals(base, a) {
     const s = this.state;
-    const { saved, draft, inspRecon, v, retail, costs, bid, profit } = this.calcState(base, a);
+    const { saved, draft, insp, inspRecon, below, v, retail, costs, bid, profit, smcSeed } = this.calcState(base, a);
+    const locked = base.status === "completed";
     const num = raw => { const s2 = String(raw), n = parseInt(s2.replace(/[^0-9]/g, ""), 10); return isNaN(n) ? 0 : (/^\s*[-−]/.test(s2) ? -n : n); };
-    const fmt = n => (n < 0 ? "−" : "") + this.money(Math.abs(n));
-    const setDraft = patch => this.setState(st => ({ calcDraft: { ...(st.calcDraft || {}), ...patch }, calcSavedId: null }));
-    const savedV = { ...s.calcDefaults, ...inspRecon, solve: "bid", ...saved, retail: saved.retail != null ? saved.retail : a.imv };
-    const dirty = Object.keys(draft).some(k => draft[k] !== savedV[k]);
+    const pct = raw => { const n = parseFloat(String(raw).replace(/[^0-9.]/g, "")); return isNaN(n) ? 0 : Math.min(60, n); };
+    const fmt = n => this.money(n);
+    const setDraft = patch => { if (!locked) this.setState(st => ({ calcDraft: { ...(st.calcDraft || {}), ...patch }, calcSavedId: null })); };
+    const savedV = { ...below, ...saved, retail: saved.retail != null ? saved.retail : a.imv };
+    const dirty = Object.keys(draft).some(k => (draft[k] ?? null) !== (savedV[k] ?? null));
     // SV appraisals are bids at auction; SMC and walk-in appraisals are offers to a customer.
     const bidWord = base.source === "SV" ? "Max bid" : "Max offer";
-    const defs = { ...s.calcDefaults, ...(s.defaultsDraft || {}) };
+    const defs = { ...CALC_DEFAULTS, ...s.calcDefaults, ...(s.defaultsDraft || {}) };
     const tipRetail = v.retail != null ? "Typed in for this appraisal" : "Follows this vehicle's IMV (" + this.money(a.imv) + ")";
+    // Where the reconditioning number comes from, shown under the field rather than in a tooltip.
+    const inspTotal = insp && insp.total > 0 ? insp.total : null, reconTyped = draft.recon != null || saved.recon != null;
+    const reconNote = reconTyped ? (inspTotal != null && v.recon !== inspTotal ? "Typed in. The walk-around total is " + this.money(inspTotal) + "." : inspTotal != null ? "Matches the walk-around total" : "Typed in for this appraisal")
+      : inspRecon.recon != null ? "From the walk-around inspection" : "Store default";
+    const marginNote = v.profit != null ? "Not used: a dollar profit was typed in" : smcSeed.margin != null && saved.margin == null && draft.margin == null ? "From the SMC offer's margin" : saved.margin != null || draft.margin != null ? "Set for this appraisal" : "Store default";
+    const row = (id, label, value, onInput, note, extra) => ({ id: "bc-" + id, label, value, onInput, note: note || "", hasNote: !!note, hasUse: false, use: () => {}, tip: id === "retail" ? tipRetail : "", locked,
+      labelStyle: "font-size:16px;font-weight:600" + (id === "retail" ? ";text-decoration:underline dashed var(--text-midtone);text-underline-offset:5px" : ""), ...(extra || {}) });
     return {
-      bcBidLabel: bidWord,
+      bcBidLabel: bidWord, bcLocked: locked, bcEditable: !locked,
       bcSolving: "Solving for: " + (v.solve === "bid" ? bidWord : "Projected profit"),
       bcBid: fmt(bid), bcProfit: fmt(profit),
       bcOnBid: e => setDraft({ bid: Math.max(0, num(e.target.value)), solve: "profit" }),
       bcOnProfit: e => setDraft({ profit: num(e.target.value), solve: "bid" }),
       bcBidStyle: bid < 0 ? "color:var(--color-red-700);border-color:var(--color-red-500)" : "",
       bcProfitStyle: profit < 0 ? "color:var(--color-red-700);border-color:var(--color-red-500)" : "",
-      bcHint: v.solve === "bid" ? "Type a " + bidWord.toLowerCase() + " to see the profit it leaves instead." : "Type a projected profit to solve for " + bidWord.toLowerCase() + " instead.",
-      bcRows: [["retail", "Retail"], ...CALC_COSTS].map(([k, l]) => ({ id: "bc-" + k, label: l,
-        value: this.money(k === "retail" ? retail : v[k] || 0),
-        onInput: e => setDraft({ [k]: num(e.target.value) }),
-        tip: k === "retail" ? tipRetail : k === "recon" && inspRecon.recon != null && saved.recon == null && draft.recon == null ? "From the walk-around inspection" : "",
-        labelStyle: "font-size:16px;font-weight:600" + (k === "retail" ? ";text-decoration:underline dashed var(--text-midtone);text-underline-offset:5px" : "") })),
+      bcHint: locked ? "This appraisal is completed, so the calculator is read-only. Reopen it to make changes."
+        : bid <= 0 ? "Costs and target profit are more than the retail value, so there's no positive " + bidWord.toLowerCase() + ". Lower the costs or the margin."
+        : v.solve === "bid" ? (v.profit != null ? "Using the profit you typed. " : "Profit target is " + (v.margin || 0) + "% of retail. ") + "Type a " + bidWord.toLowerCase() + " to see the profit it leaves instead."
+        : "Type a projected profit to solve for " + bidWord.toLowerCase() + " instead.",
+      bcRows: [
+        row("retail", "Retail", this.money(retail), e => setDraft({ retail: num(e.target.value) })),
+        ...CALC_COSTS.map(([k, l]) => row(k, l, this.money(v[k] || 0), e => setDraft({ [k]: num(e.target.value) }), k === "recon" ? reconNote : "",
+          k === "recon" && reconTyped && inspTotal != null && v.recon !== inspTotal && !locked ? { hasUse: true, use: () => setDraft({ recon: inspTotal }) } : null)),
+        row("margin", "Target margin", (v.margin || 0) + "%", e => setDraft({ margin: pct(e.target.value), profit: null, solve: "bid" }), marginNote)
+      ],
       bcClean: !dirty, bcSavedMsg: s.calcSavedId === base.id && !dirty ? "Saved" : "",
-      bcSave: () => { if (!dirty) return; this.setState(st => ({ calc: { ...st.calc, [base.id]: { ...(st.calc[base.id] || {}), ...st.calcDraft } }, calcDraft: null, calcSavedId: base.id })); },
+      bcSave: () => { if (!dirty || locked) return; this.setState(st => ({ calc: { ...st.calc, [base.id]: { ...(st.calc[base.id] || {}), ...st.calcDraft } }, calcDraft: null, calcSavedId: base.id })); this.touch(base.id); },
       bcSaveStyle: "height:38px;padding:0 20px;border:none;border-radius:60px;font-size:15px;font-weight:500;cursor:" + (dirty ? "pointer" : "default") + ";background:" + (dirty ? "var(--surface-action-primary-default)" : "var(--color-livid-200, #e6e8eb)") + ";color:" + (dirty ? "#fff" : "var(--text-midtone)"),
 
       bcDefaultsOpen: s.defaultsOpen, bcNotDefaults: !s.defaultsOpen,
       bcDefaultsLink: s.defaultsOpen ? "Back to calculator" : "Adjust default values",
       bcToggleDefaults: () => this.setState(st => ({ defaultsOpen: !st.defaultsOpen, defaultsDraft: null })),
-      bcDefRows: [...CALC_COSTS, ["profit", "Target profit"]].map(([k, l]) => ({ id: "bcd-" + k, label: l, value: this.money(defs[k]),
-        onInput: e => { const n = num(e.target.value); this.setState(st => ({ defaultsDraft: { ...(st.defaultsDraft || {}), [k]: n } })); } })),
-      bcSaveDefaults: () => this.setState(st => ({ calcDefaults: { ...st.calcDefaults, ...(st.defaultsDraft || {}) }, defaultsDraft: null, defaultsOpen: false }))
+      bcDefRows: [...CALC_COSTS, ["margin", "Target margin (% of retail)"]].map(([k, l]) => ({ id: "bcd-" + k, label: l, value: k === "margin" ? defs[k] + "%" : this.money(defs[k]),
+        onInput: e => { const n = k === "margin" ? pct(e.target.value) : num(e.target.value); this.setState(st => ({ defaultsDraft: { ...(st.defaultsDraft || {}), [k]: n } })); } })),
+      bcSaveDefaults: () => this.setState(st => ({ calcDefaults: { ...CALC_DEFAULTS, ...st.calcDefaults, ...(st.defaultsDraft || {}) }, defaultsDraft: null, defaultsOpen: false }))
+    };
+  }
+
+  // The status card at the top of the panel: start a lead, complete or delete a draft, reopen a completed appraisal.
+  lifecycleVals(base, a) {
+    const s = this.state, id = base.id, fmtD = t => new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    const saved = this.calcState(base, a, false), live = this.calcState(base, a);
+    const finalOffer = r100(saved.bid), unsaved = Object.keys(live.draft).length > 0 && live.bid !== saved.bid;
+    const word = base.source === "SV" ? "bid" : "offer";
+    const st = STATUS[base.status], left = DRAFT_TTL_DAYS - base.saved;
+    const who = base.appraiser || APPRAISERS[id];
+    const pill = "display:inline-block;padding:3px 10px;border-radius:60px;font-size:12px;font-weight:600;background:" + st.bg + ";color:" + st.fg;
+    const meta = base.status === "draft" ? (left <= 1 ? "Auto-deletes tomorrow" : "Auto-deletes in " + left + " days")
+      : base.status === "completed" ? "Completed " + (base.completedAt ? fmtD(base.completedAt) : this.age(base.saved).toLowerCase())
+      : "Lead won " + this.age(base.saved).toLowerCase();
+    const line = base.status === "draft"
+      ? (who ? "Started by " + who + ". " : "") + (base.reopenedFrom != null ? "Reopened. The last final " + word + " was " + this.money(base.reopenedFrom) + ". " : "") + "Any change you save restarts the 14-day clock."
+      : base.status === "completed" ? "Final " + word + " " + this.money(base.offer) + (who ? " · completed by " + who : "") + ". Details and the calculator are read-only."
+      : "No one has started this appraisal. Starting it assigns it to you (" + APPRAISER_ME + ").";
+    const close = () => this.setState({ confirm: null });
+    const toast = msg => { clearTimeout(this.toastT); this.setState({ toast: msg }); this.toastT = setTimeout(() => this.setState({ toast: null }), 4000); };
+    return {
+      stLabel: st.label, stPill: pill, stMeta: meta,
+      stMetaStyle: "font-size:13px;" + (base.status === "draft" && left <= 3 ? "font-weight:600;color:var(--color-red-700)" : "color:var(--text-midtone)"),
+      stLine: line, stCardStyle: "margin-top:20px;" + (base.status === "draft" && left <= 3 ? "border-color:var(--color-red-500)" : ""),
+      stIsNew: base.status === "new", stIsDraft: base.status === "draft", stIsDone: base.status === "completed",
+      startAppraisal: () => { this.touch(id); toast("Appraisal started and assigned to you"); },
+      askComplete: () => this.setState({ confirm: "complete" }), askDelete: () => this.setState({ confirm: "delete" }), cancelConfirm: close,
+      confirmComplete: s.confirm === "complete", confirmDelete: s.confirm === "delete",
+      cfTitle: finalOffer > 0 ? "Complete with a final " + word + " of " + this.money(finalOffer) + "?" : "This appraisal can't be completed yet",
+      cfBody: finalOffer > 0 ? "The " + word + " comes from the saved calculator values. Completing locks the vehicle details and calculator; you can reopen it later."
+        : "The saved calculator gives a " + word + " of " + this.money(finalOffer) + ". Lower the costs or the target margin in the Calculator tab, then save.",
+      cfWarn: unsaved, cfWarnText: "You have unsaved calculator changes. They aren't included. Save them first to use them.",
+      cfBlocked: finalOffer <= 0, cfCta: "Complete appraisal",
+      doComplete: () => {
+        if (finalOffer <= 0) return;
+        this.patchRow(id, { status: "completed", offer: finalOffer, completedAt: Date.now(), appraiser: who || APPRAISER_ME, touchedAt: Date.now() });
+        this.setState({ confirm: null, calcDraft: null, editing: false, form: null });
+        toast("Appraisal completed · final " + word + " " + this.money(finalOffer));
+      },
+      reopen: () => { this.patchRow(id, { status: "draft", offer: null, reopenedFrom: base.offer, completedAt: null, touchedAt: Date.now() }); toast("Appraisal reopened as a draft"); },
+      doDelete: () => {
+        try { ["cg-walkaround:", "cg-customer-offer:"].forEach(k => localStorage.removeItem(k + id)); } catch (e) {}
+        const isAdded = this.state.added.some(r => r.id === id);
+        this.setState(st => {
+          const added = st.added.filter(r => r.id !== id);
+          if (isAdded) { try { localStorage.setItem(ADDED_KEY, JSON.stringify(added)); } catch (e) {} }
+          const drop = obj => { const o = { ...obj }; delete o[id]; return o; };
+          return { added, deleted: isAdded ? st.deleted : { ...st.deleted, [id]: true }, notes: drop(st.notes), calc: drop(st.calc), edits: drop(st.edits), rowPatch: drop(st.rowPatch), open: null, ...this.panelReset() };
+        });
+        toast("Draft deleted");
+      }
     };
   }
 
@@ -1115,13 +1300,11 @@ class Component extends DCLogic {
     const rec = REC[a.rec], rating = s.ratings[a.id] || 0;
     const thumbBtn = (on) => "display:inline-flex;padding:2px;border:none;background:none;cursor:pointer;color:" + (on ? "var(--text-primary)" : "var(--text-midtone)");
     const checkDate = new Date(Date.now() - 42 * DAY).toLocaleDateString("en-US");
-    const savedNote = s.notes[a.id] || "";
-    const draft = s.noteDraft != null ? s.noteDraft : savedNote;
-    const dirty = draft.trim() !== savedNote.trim();
+    const draft = s.notes[a.id] || ""; // notes save as you type
     // --- edit vehicle details ---
     const f = s.form || {};
     const fOdoNum = parseInt(String(f.odo || "").replace(/[^0-9]/g, ""), 10);
-    const odoOk = fOdoNum > 0 && fOdoNum < 1000000;
+    const odoOk = fOdoNum > 0 && fOdoNum <= MAX_ODO;
     const withCur = (list, cur) => list.some(x => x[0] === cur) ? list : [[cur, 0], ...list];
     const selOpts = (names, cur) => names.map(n => ({ value: n, label: n, selected: n === cur }));
     const setForm = patch => this.setState(st => ({ form: { ...st.form, ...patch } }));
@@ -1131,23 +1314,26 @@ class Component extends DCLogic {
       : "Details saved. IMV went from " + this.money(afterSave.before) + " to " + this.money(a.imv) + " (" + (a.imv > afterSave.before ? "+" : "−") + this.money(Math.abs(a.imv - afterSave.before)) + ").";
     const editVals = {
       editing: s.editing, notEditing: !s.editing,
-      startEdit: () => this.setState({ editing: true, optOpen: false, justSaved: null, form: { trim: a.trim, eng: a.eng, odo: a.odo.toLocaleString("en-US"), options: [...a.options], type: a.type } }),
+      startEdit: () => this.setState({ editing: true, optOpen: false, justSaved: null, form: { trim: a.trim, eng: a.eng, odo: a.odo.toLocaleString("en-US"), options: [...a.options], type: a.type, customer: base.customer || "" } }),
       cancelEdit: () => this.setState({ editing: false, form: null, optOpen: false }),
       saveEdit: () => {
         if (!odoOk) return;
         const before = a.imv;
         this.setState(st => ({ edits: { ...st.edits, [base.id]: { trim: f.trim, eng: f.eng, odo: fOdoNum, options: fOpts, type: f.type } },
           editing: false, form: null, optOpen: false, justSaved: { id: base.id, before } }));
+        if (base.source !== "SMC") this.patchRow(base.id, { customer: (f.customer || "").trim() || null });
+        this.touch(base.id);
       },
       vinLine: [base.year, base.make, base.model].join(" ") + " · " + base.trans + " · " + base.drive,
-      fTrim: f.trim, fEng: f.eng, fOdo: f.odo || "", fType: f.type,
+      fTrim: f.trim, fEng: f.eng, fOdo: f.odo || "", fType: f.type, fCust: f.customer || "", onCust: e => setForm({ customer: e.target.value }),
+      custEditable: base.source !== "SMC", canEdit: base.status !== "completed",
       trimOpts: selOpts(withCur(ch.trims, f.trim).map(x => x[0]), f.trim), engOpts: selOpts(withCur(ch.engines, f.eng).map(x => x[0]), f.eng),
       typeOpts: selOpts(APPRAISAL_TYPES, f.type),
       onTrim: e => setForm({ trim: e.target.value }), onEng: e => setForm({ eng: e.target.value }), onType: e => setForm({ type: e.target.value }),
       onOdo: e => setForm({ odo: e.target.value }),
       onOdoBlur: () => { if (odoOk) setForm({ odo: fOdoNum.toLocaleString("en-US") }); },
       odoInvalid: !odoOk,
-      mileHelp: !odoOk ? "Enter the odometer reading in miles." : fOdoNum !== base.odo ? "Changed from " + base.odo.toLocaleString("en-US") + " (AutoCheck, " + checkDate + ")" : "From AutoCheck (" + checkDate + ")",
+      mileHelp: fOdoNum > MAX_ODO ? "That's over " + MAX_ODO.toLocaleString("en-US") + " miles. Check the odometer reading." : !odoOk ? "Enter the odometer reading in miles." : fOdoNum !== base.odo ? "Changed from " + base.odo.toLocaleString("en-US") + " (AutoCheck, " + checkDate + ")" : "From AutoCheck (" + checkDate + ")",
       mileHelpStyle: "font-size:14px;margin-top:6px;color:" + (odoOk ? "var(--text-midtone)" : "var(--color-red-700)"),
       optOpen: s.optOpen, toggleOpts: () => this.setState(st => ({ optOpen: !st.optOpen })),
       optSummary: fOpts.length ? fOpts.join(", ") : "None added",
@@ -1175,9 +1361,13 @@ class Component extends DCLogic {
     };
     // --- customer summary: the consumer-facing offer sheet, opened in a new tab ---
     const cs = this.summaryPayload(base, a);
+    const csBlocked = base.status === "new" ? "Start the appraisal to share a summary with the customer."
+      : cs.offer <= 0 ? "The saved offer is " + this.money(cs.offer) + ". Fix the calculator before sharing a summary." : "";
     const csVals = {
-      csLine: "Offer " + this.money(cs.offer) + (base.status === "completed" ? "" : " (current max)") + " · Opens in a new tab to print or share",
+      csLine: csBlocked || (base.status === "completed" ? "Final offer " + this.money(cs.offer) : "Draft estimate " + this.money(cs.offer) + ", from saved calculator values") + " · Opens in a new tab",
+      csBlocked: !!csBlocked, csLineStyle: "font-size:13px;margin-top:2px;color:" + (csBlocked && base.status !== "new" ? "var(--color-red-700)" : "var(--text-midtone)"),
       openSummary: () => {
+        if (csBlocked) return;
         try { localStorage.setItem("cg-customer-offer:" + base.id, JSON.stringify(this.summaryPayload(base, a))); } catch (e) {}
         window.open("Customer Offer Sheet.dc.html?id=" + encodeURIComponent(base.id), "_blank");
       }
@@ -1190,11 +1380,13 @@ class Component extends DCLogic {
       thumb: a.img ? E("img", { src: a.img, alt: "", style: { width: "100%", height: "100%", objectFit: "cover", display: "block" } }) : null,
       saved: !!s.bookmarks[a.id], saveFill: s.bookmarks[a.id] ? "currentColor" : "none",
       toggleSave: () => this.setState(st => ({ bookmarks: { ...st.bookmarks, [a.id]: !st.bookmarks[a.id] } })),
+      saveTip: s.bookmarks[a.id] ? "Bookmarked. Use the Bookmarked filter to find it." : "Bookmark to find it with the Bookmarked filter",
       details: [
         ["Year / make / model", [a.year, a.make, a.model].join(" ")], ["Trim", a.trim], ["Engine", a.eng], ["Transmission", a.trans],
         ["Drivetrain", a.drive], ["Mileage", a.odo.toLocaleString("en-US") + " mi"],
         ["Options", a.options.length ? a.options.join(", ") : "Not added", !a.options.length],
-        ["Appraisal type", a.type, a.type === "Not specified"]
+        ["Appraisal type", a.type, a.type === "Not specified"],
+        ["Customer", base.customer || "Not added", !base.customer]
       ].map(([label, value, muted]) => ({ label, value, style: "font-size:15px;margin-top:3px;color:" + (muted ? "var(--text-midtone)" : "var(--text-primary)") })),
       // New appraisals remember the AutoCheck reading, in case the appraiser typed a different mileage when adding the VIN.
       mileNote: a.odo !== (base.autoOdo != null ? base.autoOdo : base.odo)
@@ -1241,10 +1433,9 @@ class Component extends DCLogic {
       ...this.calcVals(base, a),
 
       noteDraft: draft, noteCount: draft.length.toLocaleString("en-US") + " / 2,000",
-      onNote: e => this.setState({ noteDraft: e.target.value, noteSavedId: null }),
-      noteClean: !dirty, noteSaved: s.noteSavedId === a.id && !dirty ? "Saved" : "",
-      saveNote: () => { if (!dirty) return; this.setState(st => ({ notes: { ...st.notes, [a.id]: draft.trim() }, noteDraft: null, noteSavedId: a.id })); },
-      saveStyle: "margin-left:auto;height:34px;padding:0 18px;border:none;border-radius:60px;font-size:15px;font-weight:500;cursor:" + (dirty ? "pointer" : "default") + ";background:" + (dirty ? "var(--surface-action-primary-default)" : "var(--color-livid-200, #e6e8eb)") + ";color:" + (dirty ? "#fff" : "var(--text-midtone)")
+      onNote: e => { const v = e.target.value; this.setState(st => ({ notes: { ...st.notes, [a.id]: v }, noteSavedId: a.id })); this.touch(base.id); },
+      noteSaved: s.noteSavedId === a.id ? "Saved automatically" : "",
+      ...this.lifecycleVals(base, a)
     };
   }
 
@@ -1253,13 +1444,16 @@ class Component extends DCLogic {
     const now = Date.now();
 
     // Auto-delete: a draft that has not been saved for 14 days is removed.
+    const expired = this.expiredDrafts(), unseen = expired.filter(a => !s.noticeSeen[a.id]);
     const all = this.rowsAll().filter(a => !(a.status === "draft" && a.saved >= DRAFT_TTL_DAYS)).map(a => ({
       ...this.eff(a), appraiser: a.appraiser || APPRAISERS[a.id] || null, vehicleName: [a.year, a.make, a.model].join(" "), date: now - a.saved * DAY
     }));
 
     const q = s.q.replace(/\s+/g, "").toUpperCase();
-    const base = all.filter(a => (!q || a.vin.includes(q)) && (s.source === "all" || a.source === s.source) && (!s.last30 || a.saved <= 30));
-    const list = base.filter(a => s.status === "all" || a.status === s.status);
+    const expiringSoon = a => a.status === "draft" && DRAFT_TTL_DAYS - a.saved <= 3;
+    const base = all.filter(a => (!q || a.vin.includes(q)) && (s.source === "all" || a.source === s.source) && (!s.last30 || a.saved <= 30) && (!s.bookmarkedOnly || s.bookmarks[a.id]));
+    const inTab = (a, k) => k === "all" || (k === "expiring" ? expiringSoon(a) : a.status === k);
+    const list = base.filter(a => inTab(a, s.status));
 
     const dir = s.sortDir === "asc" ? 1 : -1;
     const cmp = {
@@ -1301,14 +1495,17 @@ class Component extends DCLogic {
       };
     });
 
-    const tabDefs = [["all", "All"], ["draft", "Draft"], ["completed", "Completed"], ["new", "Not yet started"]];
-    const count = k => k === "all" ? base.length : base.filter(a => a.status === k).length;
+    const tabDefs = [["all", "All"], ["draft", "Draft"], ["expiring", "Expiring soon"], ["completed", "Completed"], ["new", "Not yet started"]];
+    const count = k => base.filter(a => inTab(a, k)).length;
     const tabs = tabDefs.map(([k, l]) => { const on = s.status === k; return { label: l, count: count(k), on, pick: () => this.setState({ status: k }),
       style: "display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:60px;font-size:14px;font-weight:500;cursor:pointer;border:1px solid " + (on ? "var(--surface-action-primary-default)" : "var(--stroke-secondary-2)") + ";background:" + (on ? "var(--surface-action-primary-default)" : "#fff") + ";color:" + (on ? "#fff" : "var(--text-primary)"),
       countStyle: "font-size:12px;font-weight:600;padding:1px 7px;border-radius:60px;background:" + (on ? "rgba(255,255,255,.25)" : "var(--surface-primary-2)") }; });
 
     const opts = (defs, cur) => defs.map(([v, l]) => ({ value: v, label: l, selected: cur === v }));
-    const filtersActive = !!(q || s.status !== "all" || s.source !== "all" || s.last30);
+    const filtersActive = !!(q || s.status !== "all" || s.source !== "all" || s.last30 || s.bookmarkedOnly);
+    const toggleStyle = on => "display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap;border:1px solid " + (on ? "var(--surface-action-primary-default)" : "var(--stroke-secondary-2)") + ";background:" + (on ? "var(--surface-action-primary-default)" : "#fff") + ";color:" + (on ? "#fff" : "var(--text-primary)");
+    const dirWords = { saved: ["Newest first", "Oldest first"], vehicle: ["A to Z", "Z to A"], appraiser: ["A to Z", "Z to A"], source: ["A to Z", "Z to A"], offer: ["Low to high", "High to low"], status: ["Draft first", "Completed first"], vin: ["A to Z", "Z to A"] }[s.sortKey] || ["Ascending", "Descending"];
+    const dirLabel = dirWords[s.sortDir === "asc" ? 0 : 1];
     const nDraft = all.filter(a => a.status === "draft").length, nNew = all.filter(a => a.status === "new").length;
     // The panel works from the seed row and applies edits itself.
     const openRow = all.some(a => a.id === s.open) ? this.rowsAll().find(a => a.id === s.open) : null;
@@ -1316,8 +1513,6 @@ class Component extends DCLogic {
     return {
       summaryLine: all.length + " appraisals · " + nDraft + " in draft · " + nNew + " not yet started",
       query: s.q, hasQuery: !!s.q, onQuery: e => this.setState({ q: e.target.value }), clearQuery: () => this.setState({ q: "" }),
-      status: s.status, statusOpts: opts([["all", "All statuses"], ["draft", "Draft"], ["completed", "Completed"], ["new", "Not yet started"]], s.status),
-      onStatus: e => this.setState({ status: e.target.value }),
       source: s.source, sourceOpts: opts([["all", "All sources"], ["SMC", "SMC"], ["SV", "SV"], ["Walk-in", "Walk-in"]], s.source),
       onSource: e => this.setState({ source: e.target.value }),
       sortKey: s.sortKey, sortOpts: opts(SORTS, s.sortKey),
@@ -1325,7 +1520,16 @@ class Component extends DCLogic {
       last30: s.last30, toggle30: () => this.setState(st => ({ last30: !st.last30 })),
       last30Style: "display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap;border:1px solid " + (s.last30 ? "var(--surface-action-primary-default)" : "var(--stroke-secondary-2)") + ";background:" + (s.last30 ? "var(--surface-action-primary-default)" : "#fff") + ";color:" + (s.last30 ? "#fff" : "var(--text-primary)"),
       last30Dot: "width:8px;height:8px;border-radius:50%;background:" + (s.last30 ? "#fff" : "var(--color-livid-400)"),
-      filtersActive, resetAll: () => this.setState({ q: "", status: "all", source: "all", last30: false }),
+      filtersActive, resetAll: () => this.setState({ q: "", status: "all", source: "all", last30: false, bookmarkedOnly: false }),
+      flipSort: () => this.setState(st => ({ sortDir: st.sortDir === "asc" ? "desc" : "asc" })), dirLabel, dirAria: "Sort order: " + dirLabel + ". Click to reverse.",
+      bookmarkedOnly: !!s.bookmarkedOnly, toggleBm: () => this.setState(st => ({ bookmarkedOnly: !st.bookmarkedOnly })), bmStyle: toggleStyle(!!s.bookmarkedOnly),
+      bmDot: "width:8px;height:8px;border-radius:50%;background:" + (s.bookmarkedOnly ? "#fff" : "var(--color-livid-400)"), bmLabel: "Bookmarked (" + all.filter(a => s.bookmarks[a.id]).length + ")",
+      hasNotice: unseen.length > 0,
+      noticeText: unseen.length === 1
+        ? "A draft was deleted automatically because no changes were saved for " + DRAFT_TTL_DAYS + " days: " + [unseen[0].year, unseen[0].make, unseen[0].model].join(" ") + " (VIN " + unseen[0].vin + ")."
+        : unseen.length + " drafts were deleted automatically because no changes were saved for " + DRAFT_TTL_DAYS + " days: " + unseen.map(a => [a.year, a.make, a.model].join(" ")).join(", ") + ".",
+      dismissNotice: () => this.setState(st => ({ noticeSeen: { ...st.noticeSeen, ...unseen.reduce((m, a) => ({ ...m, [a.id]: true }), {}) } })),
+      hasToast: !!s.toast, toast: s.toast || "", hideToast: () => this.setState({ toast: null }),
       tabs,
       cols: COLS.map(([k, l, sortable]) => ({ label: l, sortable: sortable, plain: !sortable, arrow: sortable ? arrowFor(k) : "", pick: () => setSort(k),
         aria: s.sortKey === k ? (s.sortDir === "asc" ? (k === "saved" ? "descending" : "ascending") : (k === "saved" ? "ascending" : "descending")) : "none" })),
