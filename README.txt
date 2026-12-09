@@ -3,8 +3,9 @@ Appraisal Workspace v6 - static prototype
 Host this whole folder as-is on any static web server (S3, Netlify, GitHub Pages, internal web server, etc.).
 Keep the folder structure; the page loads files by relative path.
 
-  index.html                         -> redirects to the prototype
+  index.html                         -> landing page with links to the appraisals list and the workspace
   Appraisal Workspace v6.dc.html     -> the prototype page
+  Appraisals List.dc.html            -> table of appraisals (Draft / Completed / Not yet started); open it directly
   Customer Offer Sheet.dc.html       -> consumer-facing offer sheet (opened by "View customer offer")
   support.js, image-slot.js          -> page runtime
   _ds/                               -> CarGurus design system CSS, fonts, bundle
