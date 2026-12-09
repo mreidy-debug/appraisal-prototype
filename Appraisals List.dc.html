@@ -15,7 +15,7 @@
   input, select, button, textarea { font-family: var(--text-family-graphik); letter-spacing: .0125rem; }
   input::placeholder, textarea::placeholder { color: var(--color-livid-500); text-transform: none; }
   input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible, textarea:focus-visible { outline: none; box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--color-blue-600); }
-  .al-row { display: grid; grid-template-columns: minmax(220px, 2.2fr) minmax(170px, 1.4fr) minmax(110px, 1fr) 96px 120px minmax(110px, .9fr) minmax(130px, 1fr) 96px; align-items: center; gap: 0 16px; padding: 0 20px; }
+  .al-row { display: grid; grid-template-columns: minmax(220px, 2.2fr) minmax(170px, 1.4fr) minmax(120px, 1fr) 96px 120px minmax(110px, .9fr) minmax(130px, 1fr) 96px; align-items: center; gap: 0 16px; padding: 0 20px; }
   .al-body .al-row { min-height: 64px; border-top: 1px solid var(--stroke-secondary-1); cursor: pointer; }
   .al-body .al-row:hover { background: var(--surface-primary-2); }
   .al-body .al-row.al-sel { background: var(--alpha-dark-4, #eef0f2); }
@@ -48,6 +48,12 @@
   .cp-stats > div { padding: 0 12px; border-left: 1px solid var(--stroke-secondary-1); white-space: nowrap; min-width: 0; }
   .cp-stats > div:first-child { padding-left: 0; border-left: none; }
   .cp-row { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, .8fr) minmax(0, .6fr) minmax(0, 1fr); gap: 0 10px; align-items: center; }
+  .nv-dlg { width: 640px; max-width: 100%; max-height: calc(100vh - 32px); overflow-y: auto; background: #fff; border-radius: 22px; box-shadow: 0 20px 60px rgba(13,23,34,.3); }
+  .nv-vin { background-image: none !important; padding-right: 16px !important; cursor: text !important; text-transform: uppercase; letter-spacing: .04rem; }
+  .nv-vin::placeholder { text-transform: none; letter-spacing: .0125rem; }
+  @media (max-width: 560px) { .nv-dlg [style*="grid-template-columns:1fr 1fr"], .nv-dlg [style*="repeat(3"] { grid-template-columns: 1fr !important; } }
+  .smc-row { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, .8fr); gap: 0 10px; padding: 8px 0; border-top: 1px solid var(--stroke-secondary-1); }
+  .smc-h4 { font-size: 13px; font-weight: 600; letter-spacing: .03rem; text-transform: uppercase; color: var(--text-midtone); margin: 18px 0 8px; }
   .bc { margin-top: 16px; border: 1px solid var(--stroke-secondary-1); border-radius: 14px; overflow: hidden; background: #fff; }
   .bc-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 16px 20px; border-bottom: 1px solid var(--stroke-secondary-1); }
   .bc-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
@@ -77,7 +83,7 @@
         <h1 style="margin:0;font-family:var(--text-family-rund-display);font-weight:600;font-size:28px;line-height:34px">Appraisals</h1>
         <div style="font-size:13px;color:var(--text-midtone);margin-top:2px">{{ summaryLine }}</div>
       </div>
-      <a href="Appraisal Workspace v6.dc.html" style="display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 24px;border-radius:60px;background:var(--surface-action-primary-default);color:#fff;font-size:15px;font-weight:500;text-decoration:none;white-space:nowrap" style-hover="background:var(--surface-action-primary-hover)"><span aria-hidden="true" style="font-size:20px;line-height:1">+</span> Start new appraisal</a>
+      <button onClick="{{ startNew }}" aria-haspopup="dialog" style="display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 24px;border:none;border-radius:60px;background:var(--surface-action-primary-default);color:#fff;font-size:15px;font-weight:500;cursor:pointer;white-space:nowrap" style-hover="background:var(--surface-action-primary-hover)"><span aria-hidden="true" style="font-size:20px;line-height:1">+</span> Start new appraisal</button>
     </div>
 
     <div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 16px;padding:16px 20px;background:var(--surface-primary-1);border:1px solid var(--stroke-secondary-1);border-radius:12px">
@@ -119,7 +125,7 @@
             <div class="{{ r.rowClass }}" role="row" onClick="{{ r.open }}">
               <div role="cell" style="min-width:0;padding:10px 0"><div style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.vehicle }}</div><div style="font-size:12px;color:var(--text-midtone);margin-top:2px">{{ r.sub }}</div></div>
               <div role="cell" style="font-size:13px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:0">{{ r.vin }}</div>
-              <div role="cell" style="font-size:14px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.customer }}</div>
+              <div role="cell" title="{{ r.appraiserTip }}" style="{{ r.appraiserStyle }}">{{ r.appraiser }}</div>
               <div role="cell"><span title="{{ r.sourceFull }}" style="{{ r.sourceStyle }}">{{ r.source }}</span></div>
               <div role="cell"><span style="{{ r.statusStyle }}">{{ r.statusLabel }}</span></div>
               <div role="cell" style="font-size:14px;font-weight:600">{{ r.offer }}</div>
@@ -209,6 +215,50 @@
       <div style="flex:1 1 220px;min-width:0"><div style="font-size:15px;font-weight:600">Walk-around inspection</div><div style="{{ p.waLineStyle }}">{{ p.waLine }}</div></div>
       <a href="{{ p.waHref }}" target="_blank" rel="opener" style="{{ p.waBtnStyle }}" style-hover="filter:brightness(.95)">{{ p.waCta }}</a>
     </div>
+
+    <sc-if value="{{ p.isSmc }}" hint-placeholder-val="{{ false }}">
+    <section class="sp-card" aria-labelledby="smc-h" style="margin-top:20px;padding:0;overflow:hidden">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--stroke-secondary-1)">
+        <h3 id="smc-h" style="margin:0;font-size:15px;font-weight:600">Original SMC offer</h3>
+        <span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;padding:3px 8px;border-radius:4px;background:var(--surface-primary-2);color:var(--text-midtone);border:1px solid var(--stroke-secondary-1)"><span aria-hidden="true">🔒</span>Locked</span>
+        <span style="margin-left:auto;font-size:12px;color:var(--text-midtone)">{{ p.smcSent }}</span>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:16px">
+        <div><div style="font-size:13px;color:var(--text-midtone)">Initial offer</div><div style="font-family:var(--text-family-rund-display);font-weight:600;font-size:24px;margin-top:2px">{{ p.smcInitial }}</div><div style="font-size:12px;color:var(--text-midtone);margin-top:2px">Sent to {{ p.smcCustomer }}</div></div>
+        <span aria-hidden="true" style="font-size:20px;color:var(--text-midtone)">→</span>
+        <div><div style="font-size:13px;color:var(--text-midtone)">{{ p.smcFinalLabel }}</div><div style="font-family:var(--text-family-rund-display);font-weight:600;font-size:24px;margin-top:2px">{{ p.smcFinal }}</div><div style="font-size:12px;color:var(--text-midtone);margin-top:2px">{{ p.smcFinalSub }}</div></div>
+      </div>
+      <div style="padding:0 16px"><span role="status" style="{{ p.smcChangeStyle }}">{{ p.smcChange }}</span></div>
+
+      <div role="table" aria-label="What changed since the initial offer" style="margin:14px 16px 0;font-size:13px">
+        <div role="row" class="smc-row" style="font-weight:600;color:var(--text-midtone);border-top:none"><span role="columnheader">What changed</span><span role="columnheader">Initial offer</span><span role="columnheader">Now</span><span role="columnheader" style="text-align:right">Change</span></div>
+        <sc-for list="{{ p.smcRows }}" as="r" hint-placeholder-count="5"><div role="row" class="smc-row"><span role="cell" style="font-weight:500">{{ r.label }}</span><span role="cell">{{ r.then }}</span><span role="cell">{{ r.now }}</span><span role="cell" style="{{ r.changeStyle }}">{{ r.change }}</span></div></sc-for>
+      </div>
+
+      <div style="padding:12px 16px 14px"><button onClick="{{ p.smcToggle }}" aria-expanded="{{ p.smcOpen }}" aria-controls="smc-detail" class="sp-link">{{ p.smcToggleLabel }}</button></div>
+
+      <sc-if value="{{ p.smcOpen }}" hint-placeholder-val="{{ false }}">
+      <div id="smc-detail" style="padding:0 16px 16px;border-top:1px solid var(--stroke-secondary-1)">
+        <div class="smc-h4">Customer</div>
+        <div style="font-size:15px">{{ p.smcCustomer }}</div>
+        <div style="font-size:13px;color:var(--text-midtone);margin-top:2px">Requested an offer on Sell My Car · {{ p.smcSent }}</div>
+
+        <div class="smc-h4">Vehicle, as the customer reported it</div>
+        <div class="sp-grid" style="margin-top:0"><sc-for list="{{ p.smcVehicle }}" as="d" hint-placeholder-count="4"><div><div class="sp-lbl">{{ d.label }}</div><div class="sp-val" style="word-break:break-all">{{ d.value }}</div></div></sc-for></div>
+
+        <div class="smc-h4">Condition, as the customer reported it</div>
+        <sc-for list="{{ p.smcCond }}" as="c" hint-placeholder-count="6"><div style="display:flex;align-items:baseline;gap:12px;padding:7px 0;border-bottom:1px solid var(--stroke-secondary-1);font-size:14px"><span style="flex:none;width:150px;color:var(--text-midtone)">{{ c.q }}</span><span style="flex:1 1 auto;min-width:0">{{ c.ans }}</span><span style="{{ c.adjStyle }}">{{ c.adj }}</span></div></sc-for>
+
+        <div class="smc-h4">Offer math</div>
+        <sc-for list="{{ p.smcMath }}" as="m" hint-placeholder-count="5"><div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--stroke-secondary-1);font-size:14px"><span style="color:var(--text-midtone)">{{ m.label }}</span><span style="{{ m.valStyle }}">{{ m.value }}</span></div></sc-for>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding-top:8px"><span style="font-weight:600">Initial offer</span><span style="font-family:var(--text-family-rund-display);font-weight:600;font-size:18px">{{ p.smcInitial }}</span></div>
+
+        <div style="font-size:12px;color:var(--text-midtone);margin-top:12px;text-wrap:pretty">Read-only. This is exactly what the customer was offered and can't be changed. Your changes in the appraisal only affect the final offer.</div>
+      </div>
+      </sc-if>
+    </section>
+    </sc-if>
 
     <div style="display:flex;align-items:flex-start;gap:16px;margin-top:22px">
       <span style="{{ p.recStyle }}">{{ p.rec }}</span>
@@ -378,6 +428,73 @@
     <div style="margin-top:20px;border-top:1px solid var(--stroke-secondary-1)"></div>
   </aside>
   </sc-if>
+
+  <sc-if value="{{ nvOpen }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ nvBackdrop }}" style="position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(13,23,34,.45)">
+    <div role="dialog" aria-modal="true" aria-labelledby="nv-title" onClick="{{ nvStop }}" class="nv-dlg">
+      <div style="display:flex;align-items:center;padding:22px 28px;border-bottom:1px solid var(--stroke-secondary-1)">
+        <h2 id="nv-title" style="margin:0;font-size:19px;font-weight:600">{{ nvTitle }}</h2>
+        <button onClick="{{ nvClose }}" aria-label="Close" style="margin-left:auto;width:36px;height:36px;border:none;border-radius:50%;background:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center" style-hover="background:var(--surface-primary-2)"><svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+      </div>
+
+      <sc-if value="{{ nvIsVin }}" hint-placeholder-val="{{ true }}">
+      <form onSubmit="{{ nvSubmit }}" novalidate>
+        <div style="padding:24px 28px 26px">
+          <label for="nv-vin" style="display:block;font-size:16px;margin-bottom:8px">VIN</label>
+          <input id="nv-vin" class="sp-sel nv-vin" value="{{ nvVin }}" onInput="{{ nvOnVin }}" placeholder="Enter the 17-character VIN" maxlength="20" spellcheck="false" autocomplete="off" autoFocus aria-invalid="{{ nvHasErr }}" aria-describedby="nv-vin-msg">
+          <div id="nv-vin-msg" role="status" style="{{ nvMsgStyle }}">{{ nvMsg }}<sc-if value="{{ nvHasDup }}" hint-placeholder-val="{{ false }}"> <button type="button" onClick="{{ nvOpenDup }}" class="sp-link" style="font-size:14px;color:var(--text-action-link)">Open it</button></sc-if></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px">
+            <div><label for="nv-odo" class="sp-flbl">Mileage (optional)</label><input id="nv-odo" class="sp-sel" style="background-image:none;padding-right:16px;cursor:text" value="{{ nvOdo }}" onInput="{{ nvOnOdo }}" inputmode="numeric" autocomplete="off" placeholder="We'll use the last AutoCheck reading"></div>
+            <div><label for="nv-type" class="sp-flbl">Appraisal type (optional)</label><select id="nv-type" class="sp-sel" value="{{ nvType }}" onChange="{{ nvOnType }}"><sc-for list="{{ nvTypeOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.value }}" selected="{{ o.selected }}">{{ o.label }}</option></sc-for></select></div>
+          </div>
+          <div style="font-size:12px;color:var(--text-midtone);margin-top:14px">Prototype samples: <button type="button" onClick="{{ nvSampleA }}" class="sp-link" style="font-size:12px">{{ nvSampleALabel }}</button> needs details · <button type="button" onClick="{{ nvSampleB }}" class="sp-link" style="font-size:12px">{{ nvSampleBLabel }}</button> decodes fully</div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:18px 28px;border-top:1px solid var(--stroke-secondary-1)">
+          <button type="button" onClick="{{ nvUpload }}" class="sp-link" style="font-size:16px;color:var(--text-primary)">Have a list? Upload a file instead</button>
+          <span style="font-size:13px;color:var(--text-midtone)">{{ nvUploadNote }}</span>
+          <button type="button" onClick="{{ nvClose }}" style="margin-left:auto;height:44px;padding:0 16px;border:none;border-radius:60px;background:none;font-size:16px;font-weight:600;cursor:pointer" style-hover="background:var(--surface-primary-2)">Cancel</button>
+          <button type="submit" disabled="{{ nvBusy }}" style="height:44px;padding:0 24px;border:none;border-radius:60px;background:var(--surface-action-primary-default);color:#fff;font-size:16px;font-weight:500;cursor:pointer" style-hover="background:var(--surface-action-primary-hover)">{{ nvLookLabel }}</button>
+        </div>
+      </form>
+      </sc-if>
+
+      <sc-if value="{{ nvIsConfirm }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:22px 28px 24px">
+          <div style="display:flex;align-items:flex-start;gap:12px">
+            <div style="flex:1 1 auto;min-width:0"><div style="font-size:17px;font-weight:600">{{ nvCarTitle }}</div><div style="font-size:14px;color:var(--text-midtone);margin-top:4px">VIN {{ nvVinShown }}</div></div>
+            <span role="status" style="{{ nvNeedStyle }}">{{ nvNeed }}</span>
+          </div>
+          <div class="smc-h4" style="margin-top:22px">From the VIN</div>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 20px"><sc-for list="{{ nvFromVin }}" as="d" hint-placeholder-count="5"><div><div class="sp-lbl">{{ d.label }}</div><div style="font-size:16px;margin-top:3px">{{ d.value }}</div></div></sc-for></div>
+          <div style="border-top:1px solid var(--stroke-secondary-1);margin-top:20px"></div>
+          <div class="smc-h4" style="margin-top:20px">Confirm</div>
+          <div style="font-size:14px;color:var(--text-midtone);text-wrap:pretty">{{ nvConfirmNote }}</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px">
+            <div><label for="nv-trim" class="sp-flbl">Trim</label><select id="nv-trim" class="sp-sel" value="{{ nvTrim }}" onChange="{{ nvOnTrim }}" style="{{ nvTrimStyle }}"><sc-for list="{{ nvTrimOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.value }}" selected="{{ o.selected }}" disabled="{{ o.disabled }}">{{ o.label }}</option></sc-for></select></div>
+            <div><label for="nv-eng" class="sp-flbl">Engine</label><select id="nv-eng" class="sp-sel" value="{{ nvEng }}" onChange="{{ nvOnEng }}" style="{{ nvEngStyle }}"><sc-for list="{{ nvEngOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.value }}" selected="{{ o.selected }}" disabled="{{ o.disabled }}">{{ o.label }}</option></sc-for></select></div>
+            <div><label for="nv-codo" class="sp-flbl">Mileage</label><input id="nv-codo" class="sp-sel" style="background-image:none;padding-right:16px;cursor:text" value="{{ nvCOdo }}" onInput="{{ nvOnCOdo }}" inputmode="numeric" autocomplete="off" aria-describedby="nv-codo-help" aria-invalid="{{ nvOdoBad }}"><div id="nv-codo-help" style="{{ nvOdoHelpStyle }}">{{ nvOdoHelp }}</div></div>
+            <div><label for="nv-ctype" class="sp-flbl">Appraisal type (optional)</label><select id="nv-ctype" class="sp-sel" value="{{ nvType }}" onChange="{{ nvOnType }}"><sc-for list="{{ nvTypeOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.value }}" selected="{{ o.selected }}">{{ o.label }}</option></sc-for></select></div>
+          </div>
+          <div style="margin-top:18px;position:relative">
+            <div id="nv-opt-lbl" class="sp-flbl">Options (optional)</div>
+            <button class="sp-sel" onClick="{{ nvToggleOpts }}" aria-haspopup="true" aria-expanded="{{ nvOptOpen }}" aria-labelledby="nv-opt-lbl" style="{{ nvOptBtnStyle }}">{{ nvOptSummary }}</button>
+            <sc-if value="{{ nvOptOpen }}" hint-placeholder-val="{{ false }}">
+              <div role="group" aria-labelledby="nv-opt-lbl" style="position:absolute;left:0;right:0;bottom:100%;z-index:5;margin-bottom:4px;padding:6px;background:#fff;border:1px solid var(--stroke-secondary-2);border-radius:10px;box-shadow:0 8px 24px rgba(13,23,34,.16)">
+                <sc-for list="{{ nvOptItems }}" as="o" hint-placeholder-count="4"><button role="checkbox" aria-checked="{{ o.on }}" onClick="{{ o.toggle }}" style="display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:none;border-radius:6px;background:none;font-size:15px;color:var(--text-primary);cursor:pointer;text-align:left" style-hover="background:var(--surface-primary-2)"><span aria-hidden="true" style="{{ o.boxStyle }}">{{ o.check }}</span><span style="flex:1 1 auto">{{ o.label }}</span><span style="font-size:13px;color:var(--text-midtone)">{{ o.price }}</span></button></sc-for>
+                <div style="display:flex;justify-content:flex-end;padding:6px 4px 2px;border-top:1px solid var(--stroke-secondary-1);margin-top:4px"><button onClick="{{ nvToggleOpts }}" style="height:30px;padding:0 14px;border:none;border-radius:60px;background:var(--surface-primary-2);font-size:13px;font-weight:500;cursor:pointer">Done</button></div>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:18px 28px;border-top:1px solid var(--stroke-secondary-1)">
+          <button onClick="{{ nvBack }}" style="height:44px;padding:0 14px;margin-left:-14px;border:none;border-radius:60px;background:none;font-size:17px;font-weight:600;cursor:pointer" style-hover="background:var(--surface-primary-2)">Change VIN</button>
+          <span style="margin-left:auto;font-size:14px;color:var(--text-midtone)">{{ nvAddHint }}</span>
+          <button onClick="{{ nvAdd }}" disabled="{{ nvCantAdd }}" style="{{ nvAddStyle }}">Add vehicle</button>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+  </sc-if>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440}}">
@@ -418,6 +535,24 @@ const SEED = [
     eng: "3.6L V6", trans: "8-speed Automatic", drive: "RWD", imv: 11900, bb: 9800, mmr: 9500, mds: 27, mdsD: 0, rec: "Pass", why: ["slow predicted turn time", "low inventory fit", "thin margin potential"], owners: 4, acc: 2, fleet: false }
 ];
 
+// SAMPLE: who at the dealership did each appraisal, by seed id. Drafts show who started them;
+// Not yet started leads have no appraiser yet. Fictional staff; Dana Mercer is the "D. Mercer" on the workspace page.
+const APPRAISERS = { 1: "Dana Mercer", 2: "Luis Ortega", 4: "Ben Carter", 5: "Priya Shah", 7: "Luis Ortega", 8: "Dana Mercer", 9: "Ben Carter", 10: "Dana Mercer", 12: "Priya Shah", 13: "Luis Ortega", 14: "Ben Carter" };
+
+// SAMPLE: the instant offer each Sell My Car (SMC) customer was sent, by seed id. Locked once sent.
+// sent = days ago; odo/trim = what the customer reported; imv = CarGurus IMV at the time; cond = the customer's
+// condition answers as [question, answer, $ adjustment]; costs = estimated costs at the time of the offer.
+// Initial offer = IMV − margin preset − condition adjustments − costs, rounded to the nearest $100 (same math as the workspace's "Initial offer to consumer").
+const SMC_ORIGINAL = {
+  2:  { sent: 5,  odo: 58000,  trim: "EX-L",        imv: 21800, marginPct: 12, costs: 1200, cond: [["Accidents or damage", "None reported", 0], ["Exterior", "A few small scratches", -150], ["Interior", "Good, no rips or stains", 0], ["Warning lights", "None", 0], ["Tires", "Good tread", 0], ["Keys", "2 keys", 0]] },
+  3:  { sent: 1,  odo: 33000,  trim: "XLE Premium", imv: 29300, marginPct: 12, costs: 1300, cond: [["Accidents or damage", "None reported", 0], ["Exterior", "Like new", 0], ["Interior", "Like new", 0], ["Warning lights", "None", 0], ["Tires", "Good tread", 0], ["Keys", "2 keys", 0]] },
+  6:  { sent: 2,  odo: 18500,  trim: "Long Range",  imv: 30900, marginPct: 13, costs: 1100, cond: [["Accidents or damage", "None reported", 0], ["Exterior", "Curb rash on one wheel", -150], ["Interior", "Good, no rips or stains", 0], ["Warning lights", "None", 0], ["Tires", "Good tread", 0], ["Keys", "2 key cards", 0]] },
+  7:  { sent: 14, odo: 105000, trim: "LT",          imv: 23600, marginPct: 12, costs: 1500, cond: [["Accidents or damage", "None reported", 0], ["Exterior", "Normal wear", 0], ["Interior", "Some wear on the driver seat", -100], ["Warning lights", "None", 0], ["Tires", "Will need replacing soon", -300], ["Keys", "1 key", -150]] },
+  11: { sent: 4,  odo: 64000,  trim: "SV",          imv: 16300, marginPct: 12, costs: 1100, cond: [["Accidents or damage", "One minor accident", -400], ["Exterior", "Normal wear", 0], ["Interior", "Good, no rips or stains", 0], ["Warning lights", "None", 0], ["Tires", "Good tread", 0], ["Keys", "2 keys", 0]] },
+  12: { sent: 45, odo: 101000, trim: "Base",        imv: 18400, marginPct: 12, costs: 1300, cond: [["Accidents or damage", "None reported", 0], ["Exterior", "Dent on the rear bumper", -200], ["Interior", "Normal wear", 0], ["Warning lights", "Tire-pressure light is on", -100], ["Tires", "Good tread", 0], ["Keys", "2 keys", 0]] }
+};
+const SMC_VALID_DAYS = 7;
+
 const STATUS = {
   draft:     { label: "Draft",           bg: "var(--color-yellow-300)", fg: "var(--color-yellow-900)" },
   completed: { label: "Completed",       bg: "var(--color-green-300)",  fg: "var(--color-green-700)" },
@@ -437,10 +572,10 @@ const REC = {
 const DEAL_BANDS = [["Great Deal", "#3b8a2c"], ["Good Deal", "#5cb946"], ["Fair Deal", "#f5c95c"], ["High Priced", "#ef8a62"], ["Overpriced", "#b42b2b"]];
 const DEAL_CUTS = [0.925, 0.98, 1.04, 1.10];
 const COLS = [
-  ["vehicle", "Vehicle", true], ["vin", "VIN", true], ["customer", "Customer", true], ["source", "Source", true],
+  ["vehicle", "Vehicle", true], ["vin", "VIN", true], ["appraiser", "Appraiser", true], ["source", "Source", true],
   ["status", "Status", true], ["offer", "Offer", true], ["saved", "Last updated", true], ["action", "", false]
 ];
-const SORTS = [["saved", "Last updated"], ["vehicle", "Vehicle"], ["customer", "Customer"], ["offer", "Offer"], ["status", "Status"], ["source", "Source"]];
+const SORTS = [["saved", "Last updated"], ["vehicle", "Vehicle"], ["appraiser", "Appraiser"], ["offer", "Offer"], ["status", "Status"], ["source", "Source"]];
 const STATUS_ORDER = { draft: 0, new: 1, completed: 2 };
 // Fictional dealerships for the sample comps.
 const DEALERS = [["Harbor Point Auto", "Quincy, MA"], ["Granite State Motors", "Nashua, NH"], ["Riverside Auto Sales", "Lowell, MA"], ["Summit Car Co.", "Worcester, MA"],
@@ -476,20 +611,179 @@ const r100 = n => Math.round(n / 100) * 100;
 const choicesOf = a => CHOICES[a.make + " " + a.model] || { trims: [[a.trim, 0]], engines: [[a.eng, 0]], options: [] };
 const deltaOf = (list, name) => (list.find(x => x[0] === name) || [name, 0])[1];
 // Completed appraisals start with their first two options added; everything else starts with none.
-const defaultOpts = a => a.status === "completed" ? choicesOf(a).options.slice(0, 2).map(o => o[0]) : [];
-const defaultType = a => a.status === "completed" ? "Trade-in" : "Not specified";
+const defaultOpts = a => a.initOpts || (a.status === "completed" ? choicesOf(a).options.slice(0, 2).map(o => o[0]) : []);
+const defaultType = a => a.initType || (a.status === "completed" ? "Trade-in" : "Not specified");
+
+// --- SAMPLE VIN decoding for the "Start new appraisal" flow ---
+// The first 3 characters (the manufacturer code) pick a make/model we have choices for; the 10th character is the model year.
+const VIN_MAKERS = { "5UX": ["BMW", "X5"], "1HG": ["Honda", "Accord"], "2T3": ["Toyota", "RAV4"], "1FT": ["Ford", "F-150"], "4S4": ["Subaru", "Outback"],
+  "5YJ": ["Tesla", "Model 3"], "3GC": ["Chevrolet", "Silverado 1500"], "JM3": ["Mazda", "CX-5"], "1C4": ["Jeep", "Wrangler"], "WA1": ["Audi", "Q5"],
+  "5N1": ["Nissan", "Rogue"], "2T2": ["Lexus", "RX 350"], "5NM": ["Hyundai", "Tucson"], "2C3": ["Dodge", "Charger"] };
+const VIN_YEARS = { D: 2013, E: 2014, F: 2015, G: 2016, H: 2017, J: 2018, K: 2019, L: 2020, M: 2021, N: 2022, P: 2023, R: 2024, S: 2025, T: 2026 };
+const vinHash = v => [...v].reduce((h, c, i) => (h * 31 + c.charCodeAt(0) * (i + 1)) % 100003, 7);
+// About 1 in 4 VINs can't pin down the trim or engine on their own. For the prototype this is decided by the VIN itself, so
+// the same VIN always behaves the same way. The VIN from the design mock always needs details, so the second step is easy to demo.
+const DEMO_NEEDS_DETAILS = "1FTEW1E44KFB31275";
+const needsDetails = v => v === DEMO_NEEDS_DETAILS || vinHash(v) % 4 === 0;
+const ADDED_KEY = "cg-new-appraisals"; // appraisals started in the prototype, kept on this device so they survive a refresh
+const loadAdded = () => { try { return JSON.parse(localStorage.getItem(ADDED_KEY) || "[]"); } catch (e) { return []; } };
+const APPRAISER_ME = "Dana Mercer"; // the signed-in appraiser in this prototype (the workspace's "D. Mercer")
 
 class Component extends DCLogic {
   state = { q: "", status: "all", source: "all", last30: false, sortKey: "saved", sortDir: "asc",
     open: null, tab: "overview", imvTable: false, bookmarks: {}, ratings: {}, notes: {}, noteDraft: null, noteSavedId: null, calc: {},
     edits: {}, editing: false, form: null, optOpen: false, justSaved: null,
     cf: null, cSort: { key: "lot", dir: 1 }, cPage: 0, cPer: 5,
-    calcDraft: null, calcSavedId: null, calcDefaults: { ...CALC_DEFAULTS }, defaultsOpen: false, defaultsDraft: null };
+    calcDraft: null, calcSavedId: null, calcDefaults: { ...CALC_DEFAULTS }, defaultsOpen: false, defaultsDraft: null,
+    added: loadAdded(), nv: null };
+
+  // Every appraisal: ones started in this session first, then the sample rows.
+  // Added rows use their creation time as the id, so their age is worked out from it.
+  rowsAll() { return [...this.state.added.map(a => ({ ...a, saved: Math.max(0, Math.floor((Date.now() - a.id) / DAY)) })), ...SEED]; }
+
+  // ---------- Start new appraisal: VIN step, then (sometimes) a confirm-details step ----------
+  setNv(patch) { this.setState(st => st.nv ? { nv: { ...st.nv, ...(typeof patch === "function" ? patch(st.nv) : patch) } } : {}); }
+  startNew() { this.setState({ nv: { step: 1, vin: "", odo: "", type: "Not specified", err: "", dupId: null, loading: false, uploadNote: false } }); }
+  closeNv() { clearTimeout(this.nvTimer); this.setState({ nv: null }); }
+
+  // SAMPLE decode. Returns { err } or the decoded vehicle.
+  decodeVin(vin) {
+    if (vin.length !== 17) return { err: "A VIN has 17 characters. You've entered " + vin.length + "." };
+    if (/[IOQ]/.test(vin)) return { err: "VINs don't use the letters I, O or Q." };
+    if (!/^[A-Z0-9]+$/.test(vin)) return { err: "A VIN only has letters and numbers." };
+    const maker = VIN_MAKERS[vin.slice(0, 3)], year = VIN_YEARS[vin[9]];
+    if (!maker || !year) return { err: "We couldn't decode this VIN. Check it and try again." };
+    const [make, model] = maker, h = vinHash(vin);
+    const seed = SEED.find(a => a.make === make && a.model === model) || SEED[0];
+    const ch = CHOICES[make + " " + model];
+    // A VIN usually narrows things to a few candidates: a window of up to 3 trims and engines.
+    const win = (list, start) => list.length <= 3 ? list : list.slice(start % (list.length - 2), start % (list.length - 2) + 3);
+    const demo = vin === DEMO_NEEDS_DETAILS;
+    const trims = demo ? ch.trims.slice(2, 5) : win(ch.trims, h);
+    const engines = demo ? ch.engines.slice(1, 4) : win(ch.engines, h >> 3);
+    const autoOdo = demo ? 68420 : Math.max(1500, Math.round(((2026 - year) * 12000 + (h % 9000) - 4500) / 10) * 10);
+    const checked = new Date(demo ? 2026 : 2026, demo ? 9 : 10, demo ? 28 : 1 + (h % 28));
+    const body = make === "Ford" && model === "F-150" && vin[4] === "W" ? " SuperCrew" : "";
+    return { vin, year, make, model, seed, ch, trims, engines, autoOdo, checkDate: checked.toLocaleDateString("en-US"),
+      title: year + " " + make + " " + model + body, trans: seed.trans, drive: seed.drive, needs: needsDetails(vin), h };
+  }
+
+  lookUp(e) {
+    if (e) e.preventDefault();
+    const nv = this.state.nv;
+    if (!nv || nv.loading) return;
+    const vin = nv.vin.replace(/\s+/g, "").toUpperCase();
+    if (!vin) return this.setNv({ err: "Enter a VIN to look up.", dupId: null });
+    const odo = nv.odo ? parseInt(nv.odo, 10) : null;
+    const d = this.decodeVin(vin);
+    if (d.err) return this.setNv({ err: d.err, dupId: null });
+    if (odo != null && odo > 999999) return this.setNv({ err: "", dupId: null, odoErr: "Mileage looks too high. Check it and try again." });
+    const dup = this.rowsAll().find(a => a.vin === vin && !(a.status === "draft" && a.saved >= DRAFT_TTL_DAYS));
+    if (dup) return this.setNv({ err: "This VIN already has an appraisal.", dupId: dup.id });
+    this.setNv({ err: "", dupId: null, odoErr: "", loading: true });
+    this.nvTimer = setTimeout(() => {
+      if (!this.state.nv) return;
+      if (!d.needs) {
+        // Fully decoded: the VIN pins down the trim and engine, so add it straight away.
+        const trim = (d.ch.trims.find(t => t[1] === 0) || d.ch.trims[0])[0], eng = (d.ch.engines.find(t => t[1] === 0) || d.ch.engines[0])[0];
+        return this.addVehicle(d, { trim, eng, odo: odo != null ? odo : d.autoOdo, type: nv.type, options: [] });
+      }
+      this.setNv(cur => ({ loading: false, step: 2, d,
+        trim: cur.d && cur.d.vin === vin ? cur.trim : (d.trims.length === 1 ? d.trims[0][0] : ""),
+        eng: cur.d && cur.d.vin === vin ? cur.eng : (d.engines.length === 1 ? d.engines[0][0] : ""),
+        cOdo: String(odo != null ? odo : d.autoOdo), odoMine: odo != null,
+        options: cur.d && cur.d.vin === vin ? cur.options : [], optOpen: false }));
+    }, 550);
+  }
+
+  addVehicle(d, pick) {
+    const s0 = d.seed, ch = d.ch;
+    const optSum = pick.options.reduce((t, n) => t + deltaOf(ch.options, n), 0);
+    const diff = (d.year - s0.year) * 1800 + r100((s0.odo - pick.odo) * MILE_RATE)
+      + (deltaOf(ch.trims, pick.trim) - deltaOf(ch.trims, s0.trim)) + (deltaOf(ch.engines, pick.eng) - deltaOf(ch.engines, s0.eng)) + optSum;
+    const floor = n => Math.max(2500, r100(n));
+    const id = Date.now();
+    const row = { id, status: "draft", source: "Walk-in", year: d.year, make: d.make, model: d.model, trim: pick.trim, odo: pick.odo, vin: d.vin,
+      customer: null, offer: null, saved: 0, eng: pick.eng, trans: s0.trans, drive: s0.drive,
+      imv: floor(s0.imv + diff), bb: floor(s0.bb + diff * 0.85), mmr: floor(s0.mmr + diff * 0.85),
+      mds: s0.mds, mdsD: s0.mdsD, rec: s0.rec, why: s0.why, owners: 1 + (d.h % 3), acc: d.h % 5 === 0 ? 1 : 0, fleet: false,
+      appraiser: APPRAISER_ME, initOpts: pick.options, initType: pick.type, autoOdo: d.autoOdo, checkDate: d.checkDate, isNew: true };
+    const added = [row, ...this.state.added];
+    try { localStorage.setItem(ADDED_KEY, JSON.stringify(added)); } catch (e) {}
+    this.setState({ added, nv: null, q: "", status: "all", source: "all", last30: false, sortKey: "saved", sortDir: "asc", open: id, ...this.panelReset() });
+  }
+
+  nvVals(all) {
+    const nv = this.state.nv;
+    if (!nv) return { nvOpen: false };
+    const close = () => this.closeNv();
+    const typeOpts = APPRAISAL_TYPES.map(t => ({ value: t, label: t, selected: nv.type === t }));
+    const common = { nvOpen: true, nvClose: close, nvBackdrop: e => { if (e.target === e.currentTarget) close(); }, nvStop: e => e.stopPropagation(),
+      nvType: nv.type, nvTypeOpts: typeOpts, nvOnType: e => this.setNv({ type: e.target.value }), nvIsVin: nv.step === 1, nvIsConfirm: nv.step === 2 };
+    if (nv.step === 1) {
+      const msg = nv.err || nv.odoErr || (nv.vin ? nv.vin.replace(/\s+/g, "").length + " of 17 characters" : "");
+      const bad = !!(nv.err || nv.odoErr);
+      const sample = v => () => this.setNv({ vin: v, err: "", dupId: null });
+      // A VIN that decodes without needing more details, for demoing the direct path.
+      const SAMPLE_FULL = "5YJ3E1EB0NF112840";
+      return { ...common, nvTitle: "Add a single VIN",
+        nvVin: nv.vin, nvOnVin: e => this.setNv({ vin: e.target.value.toUpperCase(), err: "", dupId: null }),
+        nvOdo: nv.odo ? parseInt(nv.odo, 10).toLocaleString("en-US") : "", nvOnOdo: e => this.setNv({ odo: e.target.value.replace(/\D/g, "").slice(0, 7), odoErr: "" }),
+        nvHasErr: bad, nvMsg: msg, nvHasDup: nv.dupId != null,
+        nvMsgStyle: "min-height:20px;margin-top:6px;font-size:14px;" + (bad ? "color:var(--color-red-700);font-weight:500" : "color:var(--text-midtone)"),
+        nvOpenDup: () => { const id = nv.dupId; this.setState({ nv: null, q: "", status: "all", source: "all", last30: false }); this.openPanel(id); },
+        nvSubmit: e => this.lookUp(e), nvBusy: nv.loading, nvLookLabel: nv.loading ? "Looking up…" : "Look up",
+        nvUpload: () => this.setNv({ uploadNote: !nv.uploadNote }), nvUploadNote: nv.uploadNote ? "Bulk upload isn't part of this prototype." : "",
+        nvSampleA: sample(DEMO_NEEDS_DETAILS), nvSampleALabel: DEMO_NEEDS_DETAILS, nvSampleB: sample(SAMPLE_FULL), nvSampleBLabel: SAMPLE_FULL };
+    }
+    // Step 2: confirm what the VIN couldn't pin down.
+    const d = nv.d, ch = d.ch;
+    const needTrim = d.trims.length > 1, needEng = d.engines.length > 1;
+    const missing = (needTrim && !nv.trim ? 1 : 0) + (needEng && !nv.eng ? 1 : 0);
+    const odoNum = nv.cOdo ? parseInt(nv.cOdo, 10) : NaN;
+    const odoBad = !nv.cOdo || odoNum > 999999;
+    const canAdd = !missing && !odoBad;
+    const selOpts = (list, cur, noun) => [{ value: "", label: "Select " + noun + " · " + list.length + " options", selected: !cur, disabled: true },
+      ...list.map(([n]) => ({ value: n, label: n, selected: cur === n, disabled: false }))];
+    const selStyle = v => v ? "" : "color:var(--text-midtone)";
+    const fromVin = [["Year", d.year], ["Make", d.make], ["Model", d.model], ["Transmission", d.trans], ["Drivetrain", d.drive]];
+    if (!needEng) fromVin.push(["Engine", d.engines[0][0]]);
+    if (!needTrim) fromVin.push(["Trim", d.trims[0][0]]);
+    const what = needTrim && needEng ? "trim and engine" : needTrim ? "trim" : "engine";
+    const optItems = ch.options.map(([n, v]) => { const on = nv.options.includes(n); return { label: n, price: "+" + this.money(v), on, check: on ? "✓" : "",
+      toggle: () => this.setNv(c => ({ options: c.options.includes(n) ? c.options.filter(x => x !== n) : [...c.options, n] })),
+      boxStyle: "display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:20px;height:20px;border-radius:5px;font-size:13px;font-weight:700;color:#fff;border:1.5px solid " + (on ? "var(--surface-action-primary-default)" : "var(--color-livid-500, #6b7480)") + ";background:" + (on ? "var(--surface-action-primary-default)" : "#fff") }; });
+    const odoChanged = !nv.odoMine && odoNum !== d.autoOdo;
+    return { ...common, nvTitle: "Confirm vehicle details",
+      nvCarTitle: d.title, nvVinShown: d.vin,
+      nvNeed: missing ? missing + (missing === 1 ? " detail needed" : " details needed") : "Ready to add",
+      nvNeedStyle: "flex:0 0 auto;display:inline-block;padding:5px 12px;border-radius:60px;font-size:13px;font-weight:600;white-space:nowrap;" + (missing ? "background:#fdf0c4;color:#6b4e00" : "background:var(--color-green-100, #eaf6ee);color:var(--color-green-700)"),
+      nvFromVin: fromVin.map(([label, value]) => ({ label, value })),
+      nvConfirmNote: "This VIN matches more than one " + what + ". Check the window sticker or the vehicle's badging.",
+      nvTrim: nv.trim, nvTrimOpts: selOpts(d.trims, nv.trim, "trim"), nvOnTrim: e => this.setNv({ trim: e.target.value }), nvTrimStyle: selStyle(nv.trim),
+      nvEng: nv.eng, nvEngOpts: selOpts(d.engines, nv.eng, "engine"), nvOnEng: e => this.setNv({ eng: e.target.value }), nvEngStyle: selStyle(nv.eng),
+      nvCOdo: nv.cOdo ? parseInt(nv.cOdo, 10).toLocaleString("en-US") : "", nvOnCOdo: e => this.setNv({ cOdo: e.target.value.replace(/\D/g, "").slice(0, 7) }),
+      nvOdoBad: odoBad,
+      nvOdoHelp: !nv.cOdo ? "Enter the odometer reading." : odoNum > 999999 ? "Mileage looks too high. Check it and try again."
+        : nv.odoMine ? "Entered by you" : odoChanged ? "Changed from the last AutoCheck reading of " + d.autoOdo.toLocaleString("en-US") : "Last AutoCheck reading, " + d.checkDate,
+      nvOdoHelpStyle: "font-size:13px;margin-top:6px;" + (odoBad ? "color:var(--color-red-700);font-weight:500" : "color:var(--text-midtone)"),
+      nvOptOpen: !!nv.optOpen, nvToggleOpts: () => this.setNv(c => ({ optOpen: !c.optOpen })), nvOptItems: optItems,
+      nvOptSummary: nv.options.length ? nv.options.join(", ") : "None selected · " + ch.options.length + " available",
+      nvOptBtnStyle: nv.options.length ? "" : "color:var(--text-midtone)",
+      nvBack: () => this.setNv({ step: 1, optOpen: false, err: "", dupId: null }),
+      nvAddHint: missing ? "Choose " + [needTrim && !nv.trim ? "trim" : "", needEng && !nv.eng ? "engine" : ""].filter(Boolean).join(" and ") + " to add" : odoBad ? "Check the mileage to add" : "",
+      nvCantAdd: !canAdd,
+      nvAdd: () => { if (canAdd) this.addVehicle(d, { trim: nv.trim, eng: nv.eng, odo: odoNum, type: nv.type, options: nv.options }); },
+      nvAddStyle: "height:44px;padding:0 24px;border:none;border-radius:60px;font-size:16px;font-weight:500;" + (canAdd ? "background:var(--surface-action-primary-default);color:#fff;cursor:pointer" : "background:var(--surface-primary-2, #eef0f3);color:var(--text-midtone);cursor:not-allowed")
+    };
+  }
 
   componentDidMount() {
-    // Esc closes the innermost thing: the options list, then the edit form, then the panel.
+    // Esc closes the innermost thing: the new-appraisal modal, the options list, then the edit form, then the panel.
     this.onKey = e => {
-      if (e.key !== "Escape" || this.state.open == null) return;
+      if (e.key !== "Escape") return;
+      if (this.state.nv) { if (this.state.nv.optOpen) this.setNv({ optOpen: false }); else this.setState({ nv: null }); return; }
+      if (this.state.open == null) return;
       if (this.state.optOpen) this.setState({ optOpen: false });
       else if (this.state.editing) this.setState({ editing: false, form: null });
       else this.closePanel();
@@ -501,7 +795,7 @@ class Component extends DCLogic {
     window.addEventListener("focus", this.onInsp);
     // Coming back from the walk-around without an opener tab: reopen that appraisal.
     const openId = parseInt(new URLSearchParams(location.search).get("open"), 10);
-    if (SEED.some(a => a.id === openId)) this.setState({ open: openId });
+    if (this.rowsAll().some(a => a.id === openId)) this.setState({ open: openId });
   }
   componentWillUnmount() {
     document.removeEventListener("keydown", this.onKey);
@@ -510,9 +804,9 @@ class Component extends DCLogic {
   }
   readInsp(id) { try { return JSON.parse(localStorage.getItem("cg-walkaround:" + id) || "null"); } catch (e) { return null; } }
 
-  money(n) { return n == null ? "—" : "$" + Math.round(n).toLocaleString("en-US"); }
+  money(n) { return n == null ? "—" : "$" + (Math.round(n) || 0).toLocaleString("en-US"); } // `|| 0` turns −0 into 0 so it never prints "$-0"
   age(d) { return d === 0 ? "Today" : d === 1 ? "Yesterday" : d + " days ago"; }
-  panelReset() { return { tab: "overview", imvTable: false, noteDraft: null, noteSavedId: null, editing: false, form: null, optOpen: false, justSaved: null, cf: null, cSort: { key: "lot", dir: 1 }, cPage: 0, calcDraft: null, calcSavedId: null, defaultsOpen: false, defaultsDraft: null }; }
+  panelReset() { return { tab: "overview", imvTable: false, noteDraft: null, noteSavedId: null, editing: false, form: null, optOpen: false, justSaved: null, cf: null, cSort: { key: "lot", dir: 1 }, cPage: 0, calcDraft: null, calcSavedId: null, defaultsOpen: false, defaultsDraft: null, smcOpen: false }; }
   openPanel(id) { this.setState(st => st.open === id ? {} : { open: id, ...this.panelReset() }); }
   closePanel() { this.setState({ open: null, ...this.panelReset() }); }
 
@@ -654,9 +948,66 @@ class Component extends DCLogic {
 
   // Calculator tab. Values come from: unsaved edits (calcDraft) over this appraisal's saved values over store defaults.
   // Retail follows the vehicle's IMV unless it has been typed in. Whichever of max bid / projected profit was typed last is held, and the other is solved for.
-  calcVals(base, a) {
+  // SMC only: a read-only copy of the instant offer the customer was sent, and how the appraisal compares to it.
+  smcVals(base, a) {
+    const o = base.source === "SMC" ? SMC_ORIGINAL[base.id] : null;
+    if (!o) return { isSmc: false };
+    const s = this.state, fmtD = d => d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    const sentDate = new Date(Date.now() - o.sent * DAY), validTo = new Date(sentDate.getTime() + SMC_VALID_DAYS * DAY);
+    const expired = validTo.getTime() < Date.now();
+    const marginAmt = Math.round(o.imv * o.marginPct / 100);
+    const condAdj = o.cond.reduce((t, c) => t + c[2], 0);
+    const raw = o.imv - marginAmt + condAdj - o.costs, initial = r100(raw), rounding = initial - raw;
+    const calc = this.calcState(base, a);
+    const isFinal = base.status === "completed" && base.offer != null;
+    const final = isFinal ? base.offer : calc.bid;
+    const diff = final - initial, pct = initial ? diff / initial * 100 : 0;
+    const signed = (n, unit) => n === 0 ? "No change" : (n > 0 ? "+" : "−") + (unit === "mi" ? Math.abs(n).toLocaleString("en-US") + " mi" : this.money(Math.abs(n)));
+    const neg = n => n ? "−" + this.money(Math.abs(n)) : "$0";
+    const reconNow = calc.v.recon || 0;
+    const reconSrc = calc.draft.recon != null || calc.saved.recon != null ? "in Calculator" : calc.inspRecon.recon != null ? "walk-around" : "default";
+    const row =(label, then, now, change) => ({ label, then, now, change, changeStyle: "text-align:right;color:" + (change === "No change" ? "var(--text-midtone)" : "var(--text-primary)") });
+    const rows = [
+      row("Market value (IMV)", this.money(o.imv), this.money(a.imv), signed(a.imv - o.imv)),
+      row("Mileage", o.odo.toLocaleString("en-US") + " mi", a.odo.toLocaleString("en-US") + " mi", signed(a.odo - o.odo, "mi")),
+      row("Trim", o.trim, a.trim, o.trim === a.trim ? "No change" : "Different"),
+      // Recon is compared with the customer's condition deductions, so "Other costs" leaves it out to avoid counting it twice.
+      row("Condition and recon", this.money(-condAdj) + " reported", this.money(reconNow) + " " + reconSrc, signed(reconNow + condAdj)),
+      row("Other costs", this.money(o.costs), this.money(calc.costs - reconNow), signed(calc.costs - reconNow - o.costs))
+    ];
+    return {
+      isSmc: true,
+      smcSent: "Sent " + fmtD(sentDate) + " · " + (expired ? "Expired " + fmtD(validTo) : "Valid through " + fmtD(validTo)),
+      smcInitial: this.money(initial),
+      smcFinalLabel: isFinal ? "Final offer" : "Current max offer",
+      smcFinalSub: isFinal ? "Recorded when the appraisal was completed" : base.status === "new" ? "Estimate from the Calculator · appraisal not started" : "From the Calculator · not final yet",
+      smcFinal: (final < 0 ? "−" : "") + this.money(Math.abs(final)),
+      smcChange: diff === 0 ? "Same as the initial offer" : (diff > 0 ? "+" : "−") + this.money(Math.abs(diff)) + " (" + (diff > 0 ? "+" : "−") + Math.abs(pct).toFixed(1) + "%) vs. initial",
+      smcChangeStyle: "display:inline-block;margin-top:10px;padding:3px 10px;border-radius:60px;font-size:13px;font-weight:600;" +
+        (diff < 0 ? "background:var(--color-red-100, #fdecec);color:var(--color-red-700)" : diff > 0 ? "background:var(--color-green-100, #eaf6ee);color:var(--color-green-700)" : "background:var(--surface-primary-2);color:var(--text-midtone)"),
+      smcRows: rows,
+      smcOpen: !!s.smcOpen, smcToggle: () => this.setState(st => ({ smcOpen: !st.smcOpen })),
+      smcToggleLabel: s.smcOpen ? "Hide original offer details ⌃" : "Show original offer details ⌄",
+      smcCustomer: base.customer,
+      smcVehicle: [
+        ["Year / make / model", [base.year, base.make, base.model].join(" ")], ["Trim", o.trim],
+        ["Mileage", o.odo.toLocaleString("en-US") + " mi"], ["VIN", base.vin]
+      ].map(([label, value]) => ({ label, value })),
+      smcCond: o.cond.map(([q, ans, adj]) => ({ q, ans, adj: adj ? neg(adj) : "—", adjStyle: "flex:none;width:70px;text-align:right;font-weight:500;color:" + (adj ? "var(--color-red-700)" : "var(--text-midtone)") })),
+      smcMath: [
+        ["Starting value — CarGurus IMV on " + fmtD(sentDate), this.money(o.imv), false],
+        ["Margin adjustment — preset −" + o.marginPct + "%", neg(marginAmt), true],
+        ["Condition adjustments (customer-reported)", neg(condAdj), !!condAdj],
+        ["Less other costs at time of offer", neg(o.costs), true],
+        ["Rounded to the nearest $100", rounding === 0 ? "$0" : (rounding > 0 ? "+" : "−") + this.money(Math.abs(rounding)), false]
+      ].map(([label, value, red]) => ({ label, value, valStyle: "font-weight:500;white-space:nowrap;color:" + (red ? "var(--color-red-700)" : "var(--text-primary)") }))
+    };
+  }
+
+  // The calculator's numbers, shared by the Calculator tab and the SMC initial-vs-final comparison.
+  calcState(base, a) {
     const s = this.state;
-    const saved = s.calc[base.id] || {}, draft = s.calcDraft || {};
+    const saved = s.calc[base.id] || {}, draft = s.open === base.id ? (s.calcDraft || {}) : {};
     // A walk-around inspection's total replaces the default reconditioning cost (but not one typed in here).
     const insp = this.readInsp(base.id), inspRecon = insp && insp.total > 0 ? { recon: insp.total } : {};
     const v = { ...s.calcDefaults, ...inspRecon, solve: "bid", ...saved, ...draft };
@@ -664,6 +1015,12 @@ class Component extends DCLogic {
     const costs = CALC_COSTS.reduce((t, [k]) => t + (v[k] || 0), 0);
     const bid = v.solve === "bid" ? retail - costs - v.profit : v.bid;
     const profit = v.solve === "bid" ? v.profit : retail - costs - v.bid;
+    return { saved, draft, insp, inspRecon, v, retail, costs, bid, profit };
+  }
+
+  calcVals(base, a) {
+    const s = this.state;
+    const { saved, draft, inspRecon, v, retail, costs, bid, profit } = this.calcState(base, a);
     const num = raw => { const s2 = String(raw), n = parseInt(s2.replace(/[^0-9]/g, ""), 10); return isNaN(n) ? 0 : (/^\s*[-−]/.test(s2) ? -n : n); };
     const fmt = n => (n < 0 ? "−" : "") + this.money(Math.abs(n));
     const setDraft = patch => this.setState(st => ({ calcDraft: { ...(st.calcDraft || {}), ...patch }, calcSavedId: null }));
@@ -780,9 +1137,10 @@ class Component extends DCLogic {
         ["Options", a.options.length ? a.options.join(", ") : "Not added", !a.options.length],
         ["Appraisal type", a.type, a.type === "Not specified"]
       ].map(([label, value, muted]) => ({ label, value, style: "font-size:15px;margin-top:3px;color:" + (muted ? "var(--text-midtone)" : "var(--text-primary)") })),
-      mileNote: a.odo !== base.odo
-        ? "Mileage was entered by hand. The last AutoCheck reading was " + base.odo.toLocaleString("en-US") + " mi (" + checkDate + ")."
-        : "Mileage is the last AutoCheck reading (" + checkDate + "). Edit if the odometer differs.",
+      // New appraisals remember the AutoCheck reading, in case the appraiser typed a different mileage when adding the VIN.
+      mileNote: a.odo !== (base.autoOdo != null ? base.autoOdo : base.odo)
+        ? "Mileage was entered by hand. The last AutoCheck reading was " + (base.autoOdo != null ? base.autoOdo : base.odo).toLocaleString("en-US") + " mi (" + (base.checkDate || checkDate) + ")."
+        : "Mileage is the last AutoCheck reading (" + (base.checkDate || checkDate) + "). Edit if the odometer differs.",
       rec: a.rec, why1: a.why[0], why2: a.why[1], why3: a.why[2],
       recStyle: "flex:none;display:inline-block;margin-top:1px;padding:2px 7px;border:1px solid " + rec.bd + ";border-radius:3px;font-size:13px;color:" + rec.fg + ";background:" + rec.bg,
       recTone: "color:" + rec.fg,
@@ -819,7 +1177,7 @@ class Component extends DCLogic {
         { icon: "✓", title: a.acc ? "Accident reported" : "No accidents reported", style: "border-radius:3px;background:" + (a.acc ? "#c9502f" : "#3f8a3a") + ";color:#fff;font-weight:700" }
       ],
 
-      ...editVals, ...waVals,
+      ...editVals, ...waVals, ...this.smcVals(base, a),
       ...this.compsVals(base, a),
       ...this.calcVals(base, a),
 
@@ -836,8 +1194,8 @@ class Component extends DCLogic {
     const now = Date.now();
 
     // Auto-delete: a draft that has not been saved for 14 days is removed.
-    const all = SEED.filter(a => !(a.status === "draft" && a.saved >= DRAFT_TTL_DAYS)).map(a => ({
-      ...this.eff(a), vehicleName: [a.year, a.make, a.model].join(" "), date: now - a.saved * DAY
+    const all = this.rowsAll().filter(a => !(a.status === "draft" && a.saved >= DRAFT_TTL_DAYS)).map(a => ({
+      ...this.eff(a), appraiser: a.appraiser || APPRAISERS[a.id] || null, vehicleName: [a.year, a.make, a.model].join(" "), date: now - a.saved * DAY
     }));
 
     const q = s.q.replace(/\s+/g, "").toUpperCase();
@@ -847,7 +1205,9 @@ class Component extends DCLogic {
     const dir = s.sortDir === "asc" ? 1 : -1;
     const cmp = {
       saved: (a, b) => b.date - a.date, vehicle: (a, b) => a.vehicleName.localeCompare(b.vehicleName), vin: (a, b) => a.vin.localeCompare(b.vin),
-      customer: (a, b) => a.customer.localeCompare(b.customer), source: (a, b) => a.source.localeCompare(b.source),
+      // Unassigned (Not yet started) rows sort after named appraisers either way.
+      appraiser: (a, b) => (!a.appraiser - !b.appraiser) * dir || (a.appraiser || "").localeCompare(b.appraiser || ""),
+      source: (a, b) => a.source.localeCompare(b.source),
       status: (a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status], offer: (a, b) => (a.offer == null) - (b.offer == null) || (a.offer || 0) - (b.offer || 0)
     }[s.sortKey];
     // "saved" ascending means newest first, so the default view shows the latest activity on top.
@@ -869,7 +1229,9 @@ class Component extends DCLogic {
       return {
         rowClass: s.open === a.id ? "al-row al-sel" : "al-row",
         open: e => { if (e) e.stopPropagation(); this.openPanel(a.id); },
-        vehicle: a.vehicleName + " " + a.trim, sub: a.odo.toLocaleString("en-US") + " mi", vin: a.vin, customer: a.customer,
+        vehicle: a.vehicleName + " " + a.trim, sub: a.odo.toLocaleString("en-US") + " mi", vin: a.vin,
+        appraiser: a.appraiser || "Not assigned", appraiserStyle: "font-size:14px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:" + (a.appraiser ? "var(--text-primary)" : "var(--text-midtone)"),
+        appraiserTip: a.status === "draft" ? "Started this appraisal" : a.status === "completed" ? "Completed this appraisal" : "No one has started this appraisal yet",
         source: a.source, sourceFull: src.full, sourceStyle: pill(src.bg, src.fg),
         statusLabel: st.label, statusStyle: pill(st.bg, st.fg), offer: this.money(a.offer),
         updated: this.age(a.saved), note, noteStyle,
@@ -890,7 +1252,7 @@ class Component extends DCLogic {
     const filtersActive = !!(q || s.status !== "all" || s.source !== "all" || s.last30);
     const nDraft = all.filter(a => a.status === "draft").length, nNew = all.filter(a => a.status === "new").length;
     // The panel works from the seed row and applies edits itself.
-    const openRow = all.some(a => a.id === s.open) ? SEED.find(a => a.id === s.open) : null;
+    const openRow = all.some(a => a.id === s.open) ? this.rowsAll().find(a => a.id === s.open) : null;
 
     return {
       summaryLine: all.length + " appraisals · " + nDraft + " in draft · " + nNew + " not yet started",
@@ -910,6 +1272,7 @@ class Component extends DCLogic {
         aria: s.sortKey === k ? (s.sortDir === "asc" ? (k === "saved" ? "descending" : "ascending") : (k === "saved" ? "ascending" : "descending")) : "none" })),
       rows, empty: rows.length === 0,
 
+      startNew: () => this.startNew(), ...this.nvVals(all),
       panelOpen: !!openRow, closePanel: () => this.closePanel(), noop: () => {},
       p: openRow ? this.panelVals(openRow) : {}
     };
