@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/chassis-ds-beta-019dd049-5996-73dc-865d-5e16374dc8cb/colors_and_type.css">
+<link rel="stylesheet" href="_ds/chassis-ds-beta-019dd049-5996-73dc-865d-5e16374dc8cb/ui_kits/consumer/vdp.css">
+<style>
+  body { margin: 0; background: var(--surface-primary-2); }
+  input, select, button { font-family: var(--text-family-graphik); letter-spacing: .0125rem; }
+  input::placeholder { color: var(--color-livid-500); text-transform: none; }
+  input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible { outline: none; box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--color-blue-600); }
+  .al-row { display: grid; grid-template-columns: minmax(220px, 2.2fr) minmax(170px, 1.4fr) minmax(110px, 1fr) 96px 120px minmax(110px, .9fr) minmax(130px, 1fr) 96px; align-items: center; gap: 0 16px; padding: 0 20px; }
+  .al-body .al-row { min-height: 64px; border-top: 1px solid var(--stroke-secondary-1); }
+  .al-body .al-row:hover { background: var(--surface-primary-2); }
+  .al-scroll { overflow-x: auto; }
+  .al-inner { min-width: 1100px; }
+  .al-sort { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: none; background: none; font-size: 12px; font-weight: 600; letter-spacing: .03rem; text-transform: uppercase; color: var(--text-midtone); cursor: pointer; text-align: left; }
+  .al-sort:hover { color: var(--text-primary); }
+  @media (max-width: 760px) { .al-main { padding: 14px 16px 48px !important; } }
+</style>
+</helmet>
+<div style="min-height:100vh;background:var(--surface-primary-2);font-family:var(--text-family-graphik);color:var(--text-primary)">
+
+  <div style="position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:16px;padding:0 24px;height:56px;background:var(--surface-secondary-2);color:#fff">
+    <div style="font-family:var(--text-family-rund-display);font-weight:700;font-size:20px">Car<span style="color:var(--color-red-500)">Gurus</span></div>
+    <div style="font-size:13px;color:var(--color-livid-400)">Prime Motors</div>
+  </div>
+
+  <main class="al-main" style="max-width:1520px;margin:0 auto;padding:24px 32px 56px;display:flex;flex-direction:column;gap:16px">
+
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px">
+      <div style="flex:1 1 280px;min-width:0">
+        <h1 style="margin:0;font-family:var(--text-family-rund-display);font-weight:600;font-size:28px;line-height:34px">Appraisals</h1>
+        <div style="font-size:13px;color:var(--text-midtone);margin-top:2px">{{ summaryLine }}</div>
+      </div>
+      <a href="Appraisal Workspace v6.dc.html" style="display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 24px;border-radius:60px;background:var(--surface-action-primary-default);color:#fff;font-size:15px;font-weight:500;text-decoration:none;white-space:nowrap" style-hover="background:var(--surface-action-primary-hover)"><span aria-hidden="true" style="font-size:20px;line-height:1">+</span> Start new appraisal</a>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 16px;padding:16px 20px;background:var(--surface-primary-1);border:1px solid var(--stroke-secondary-1);border-radius:12px">
+      <div style="flex:1 1 260px;min-width:220px">
+        <label for="al-search" style="display:block;font-size:12px;color:var(--text-midtone);margin-bottom:4px">Search by VIN</label>
+        <div style="display:flex;align-items:center;gap:6px;height:40px;box-sizing:border-box;padding:0 12px;border:1px solid var(--stroke-secondary-2);border-radius:8px;background:#fff">
+          <span aria-hidden="true" style="color:var(--text-midtone)">⌕</span>
+          <input id="al-search" value="{{ query }}" onInput="{{ onQuery }}" placeholder="Full VIN or last 6 characters" spellcheck="false" autocomplete="off" style="flex:1 1 auto;min-width:0;height:100%;border:none;outline:none;box-shadow:none;background:transparent;font-size:14px;color:var(--text-primary);text-transform:uppercase">
+          <sc-if value="{{ hasQuery }}" hint-placeholder-val="{{ false }}"><button onClick="{{ clearQuery }}" aria-label="Clear search" style="border:none;background:none;padding:0 2px;font-size:14px;color:var(--text-midtone);cursor:pointer">✕</button></sc-if>
+        </div>
+      </div>
+      <div>
+        <label for="al-status" style="display:block;font-size:12px;color:var(--text-midtone);margin-bottom:4px">Status</label>
+        <select id="al-status" onChange="{{ onStatus }}" value="{{ status }}" style="height:40px;padding:0 12px;border:1px solid var(--stroke-secondary-2);border-radius:8px;background:#fff;font-size:14px;color:var(--text-primary)"><sc-for list="{{ statusOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.value }}" selected="{{ o.selected }}">{{ o.label }}</option></sc-for></select>
+      </div>
+      <div>
+        <label for="al-source" style="display:block;font-size:12px;color:var(--text-midtone);margin-bottom:4px">Source</label>
+        <select id="al-source" onChange="{{ onSource }}" value="{{ source }}" style="height:40px;padding:0 12px;border:1px solid var(--stroke-secondary-2);border-radius:8px;background:#fff;font-size:14px;color:var(--text-primary)"><sc-for list="{{ sourceOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.value }}" selected="{{ o.selected }}">{{ o.label }}</option></sc-for></select>
+      </div>
+      <div>
+        <label for="al-sort" style="display:block;font-size:12px;color:var(--text-midtone);margin-bottom:4px">Sort by</label>
+        <select id="al-sort" onChange="{{ onSort }}" value="{{ sortKey }}" style="height:40px;padding:0 12px;border:1px solid var(--stroke-secondary-2);border-radius:8px;background:#fff;font-size:14px;color:var(--text-primary)"><sc-for list="{{ sortOpts }}" as="o" hint-placeholder-count="5"><option value="{{ o.value }}" selected="{{ o.selected }}">{{ o.label }}</option></sc-for></select>
+      </div>
+      <button role="switch" aria-checked="{{ last30 }}" onClick="{{ toggle30 }}" style="{{ last30Style }}"><span aria-hidden="true" style="{{ last30Dot }}"></span>Last 30 days only</button>
+      <sc-if value="{{ filtersActive }}" hint-placeholder-val="{{ false }}"><button onClick="{{ resetAll }}" style="height:40px;padding:0 4px;border:none;background:none;font-size:13px;font-weight:500;color:var(--text-action-link);cursor:pointer">Reset filters</button></sc-if>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:8px" role="group" aria-label="Status counts">
+      <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4"><button onClick="{{ t.pick }}" aria-pressed="{{ t.on }}" style="{{ t.style }}">{{ t.label }} <span style="{{ t.countStyle }}">{{ t.count }}</span></button></sc-for>
+    </div>
+
+    <div style="background:var(--surface-primary-1);border:1px solid var(--stroke-secondary-1);border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(13,23,34,.05)">
+      <div class="al-scroll"><div class="al-inner" role="table" aria-label="Appraisals">
+        <div class="al-row" role="row" style="height:44px;background:var(--surface-primary-2);border-bottom:1px solid var(--stroke-secondary-1)">
+          <sc-for list="{{ cols }}" as="c" hint-placeholder-count="8"><div role="columnheader" aria-sort="{{ c.aria }}"><sc-if value="{{ c.sortable }}" hint-placeholder-val="{{ true }}"><button class="al-sort" onClick="{{ c.pick }}">{{ c.label }}<span aria-hidden="true" style="font-size:10px">{{ c.arrow }}</span></button></sc-if><sc-if value="{{ c.plain }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;font-weight:600;letter-spacing:.03rem;text-transform:uppercase;color:var(--text-midtone)">{{ c.label }}</span></sc-if></div></sc-for>
+        </div>
+        <div class="al-body" role="rowgroup">
+          <sc-for list="{{ rows }}" as="r" hint-placeholder-count="6">
+            <div class="al-row" role="row">
+              <div role="cell" style="min-width:0;padding:10px 0"><div style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.vehicle }}</div><div style="font-size:12px;color:var(--text-midtone);margin-top:2px">{{ r.sub }}</div></div>
+              <div role="cell" style="font-size:13px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:0">{{ r.vin }}</div>
+              <div role="cell" style="font-size:14px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.customer }}</div>
+              <div role="cell"><span title="{{ r.sourceFull }}" style="{{ r.sourceStyle }}">{{ r.source }}</span></div>
+              <div role="cell"><span style="{{ r.statusStyle }}">{{ r.statusLabel }}</span></div>
+              <div role="cell" style="font-size:14px;font-weight:600">{{ r.offer }}</div>
+              <div role="cell"><div style="font-size:13px">{{ r.updated }}</div><div style="{{ r.noteStyle }}">{{ r.note }}</div></div>
+              <div role="cell" style="text-align:right"><a href="Appraisal Workspace v6.dc.html" aria-label="{{ r.actionLabel }}" style="{{ r.actionStyle }}">{{ r.action }}</a></div>
+            </div>
+          </sc-for>
+        </div>
+      </div></div>
+
+      <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:48px 24px;text-align:center;border-top:1px solid var(--stroke-secondary-1)">
+          <div style="font-family:var(--text-family-rund-display);font-weight:600;font-size:18px">No appraisals match</div>
+          <div style="font-size:13px;color:var(--text-midtone);margin-top:4px">Try a different VIN or clear some filters.</div>
+          <button onClick="{{ resetAll }}" style="margin-top:14px;height:36px;padding:0 20px;border-radius:60px;border:1px solid var(--stroke-secondary-2);background:#fff;font-size:14px;font-weight:500;cursor:pointer">Reset filters</button>
+        </div>
+      </sc-if>
+    </div>
+
+    <div style="font-size:12px;color:var(--text-midtone);text-wrap:pretty">Drafts are deleted automatically 14 days after they were last saved. Open a draft and save it to keep it. Sample data only.</div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440}}">
+const DAY = 864e5;
+const DRAFT_TTL_DAYS = 14;
+
+// SAMPLE rows. `saved` is days since the appraisal was last saved (or, for Not Yet Started, since the lead was won).
+const SEED = [
+  { id: 1,  status: "completed", source: "SV",      year: 2020, make: "BMW",        model: "X5",       trim: "xDrive40i",    odo: 45000,  vin: "5UXCR6C05LLL62999", customer: "Fran Whitaker",  offer: 24800, saved: 1 },
+  { id: 2,  status: "draft",     source: "SMC",     year: 2019, make: "Honda",      model: "Accord",   trim: "EX-L",         odo: 61200,  vin: "1HGCV1F56KA044218", customer: "Marcus Bell",    offer: null,  saved: 2 },
+  { id: 3,  status: "new",       source: "SMC",     year: 2021, make: "Toyota",     model: "RAV4",     trim: "XLE",          odo: 33800,  vin: "2T3P1RFV4MC187734", customer: "Priya Nair",     offer: null,  saved: 0 },
+  { id: 4,  status: "completed", source: "Walk-in", year: 2017, make: "Ford",       model: "F-150",    trim: "XLT",          odo: 98400,  vin: "1FTEW1EP5HFA61203", customer: "Tom Okafor",     offer: 21300, saved: 4 },
+  { id: 5,  status: "draft",     source: "Walk-in", year: 2018, make: "Subaru",     model: "Outback",  trim: "Limited",      odo: 72050,  vin: "4S4BSANC7J3351960", customer: "Linda Chavez",   offer: null,  saved: 11 },
+  { id: 6,  status: "new",       source: "SMC",     year: 2022, make: "Tesla",      model: "Model 3",  trim: "Long Range",   odo: 18900,  vin: "5YJ3E1EB8NF227415", customer: "Devon Price",    offer: null,  saved: 1 },
+  { id: 7,  status: "completed", source: "SMC",     year: 2016, make: "Chevrolet",  model: "Silverado 1500", trim: "LT",     odo: 112300, vin: "3GCUKREC1GG208871", customer: "Ray Dunleavy",   offer: 17900, saved: 9 },
+  { id: 8,  status: "draft",     source: "SV",      year: 2020, make: "Mazda",      model: "CX-5",     trim: "Grand Touring", odo: 40100, vin: "JM3KFBDM4L0759102", customer: "Aisha Rahman",   offer: null,  saved: 13 },
+  { id: 9,  status: "completed", source: "Walk-in", year: 2015, make: "Jeep",       model: "Wrangler", trim: "Sport",        odo: 87600,  vin: "1C4AJWAG5FL632049", customer: "Greg Hoang",     offer: 16400, saved: 18 },
+  { id: 10, status: "completed", source: "SV",      year: 2019, make: "Audi",       model: "Q5",       trim: "Premium Plus", odo: 52700,  vin: "WA1BNAFY2K2098513", customer: "Elena Sorokin",  offer: 27100, saved: 26 },
+  { id: 11, status: "new",       source: "SMC",     year: 2018, make: "Nissan",     model: "Rogue",    trim: "SV",           odo: 66300,  vin: "5N1AT2MV5JC719456", customer: "Hector Alvarez", offer: null,  saved: 3 },
+  { id: 12, status: "completed", source: "SMC",     year: 2014, make: "Lexus",      model: "RX 350",   trim: "Base",         odo: 104900, vin: "2T2ZK1BA9EC140377", customer: "Naomi Fischer",  offer: 14200, saved: 41 },
+  { id: 13, status: "completed", source: "Walk-in", year: 2021, make: "Hyundai",    model: "Tucson",   trim: "SEL",          odo: 29400,  vin: "5NMJB3AE5MH512680", customer: "Sam Pereira",    offer: 22600, saved: 58 },
+  // Older than 14 days and never saved, so the auto-delete rule removes this one before the list renders.
+  { id: 14, status: "draft",     source: "Walk-in", year: 2013, make: "Dodge",      model: "Charger",  trim: "SXT",          odo: 121000, vin: "2C3CDXHG1DH604412", customer: "Walt Kessler",   offer: null,  saved: 16 }
+];
+
+const STATUS = {
+  draft:     { label: "Draft",           bg: "var(--color-yellow-300)", fg: "var(--color-yellow-900)" },
+  completed: { label: "Completed",       bg: "var(--color-green-300)",  fg: "var(--color-green-700)" },
+  new:       { label: "Not yet started", bg: "var(--color-blue-100, #e4eefb)", fg: "var(--color-blue-700, #0a4a9c)" }
+};
+const SOURCE = {
+  "SMC":     { full: "Sell My Car lead", bg: "#e8f0fe", fg: "#174ea6" },
+  "SV":      { full: "Sell Vehicle",     bg: "#e6f4ea", fg: "#137333" },
+  "Walk-in": { full: "Walk-in",          bg: "#f1e8fd", fg: "#5b2a9e" }
+};
+const COLS = [
+  ["vehicle", "Vehicle", true], ["vin", "VIN", true], ["customer", "Customer", true], ["source", "Source", true],
+  ["status", "Status", true], ["offer", "Offer", true], ["saved", "Last updated", true], ["action", "", false]
+];
+const SORTS = [["saved", "Last updated"], ["vehicle", "Vehicle"], ["customer", "Customer"], ["offer", "Offer"], ["status", "Status"], ["source", "Source"]];
+const STATUS_ORDER = { draft: 0, new: 1, completed: 2 };
+
+class Component extends DCLogic {
+  state = { q: "", status: "all", source: "all", last30: false, sortKey: "saved", sortDir: "asc" };
+
+  money(n) { return n == null ? "—" : "$" + Math.round(n).toLocaleString("en-US"); }
+  age(d) { return d === 0 ? "Today" : d === 1 ? "Yesterday" : d + " days ago"; }
+
+  renderVals() {
+    const s = this.state;
+    const now = Date.now();
+
+    // Auto-delete: a draft that has not been saved for 14 days is removed.
+    const all = SEED.filter(a => !(a.status === "draft" && a.saved >= DRAFT_TTL_DAYS)).map(a => ({
+      ...a, vehicleName: [a.year, a.make, a.model].join(" "), date: now - a.saved * DAY
+    }));
+
+    const q = s.q.replace(/\s+/g, "").toUpperCase();
+    const base = all.filter(a => (!q || a.vin.includes(q)) && (s.source === "all" || a.source === s.source) && (!s.last30 || a.saved <= 30));
+    const list = base.filter(a => s.status === "all" || a.status === s.status);
+
+    const dir = s.sortDir === "asc" ? 1 : -1;
+    const cmp = {
+      saved: (a, b) => b.date - a.date, vehicle: (a, b) => a.vehicleName.localeCompare(b.vehicleName), vin: (a, b) => a.vin.localeCompare(b.vin),
+      customer: (a, b) => a.customer.localeCompare(b.customer), source: (a, b) => a.source.localeCompare(b.source),
+      status: (a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status], offer: (a, b) => (a.offer == null) - (b.offer == null) || (a.offer || 0) - (b.offer || 0)
+    }[s.sortKey];
+    // "saved" ascending means newest first, so the default view shows the latest activity on top.
+    const sorted = list.slice().sort((a, b) => dir * cmp(a, b) || b.date - a.date);
+
+    const setSort = key => this.setState(st => st.sortKey === key ? { sortDir: st.sortDir === "asc" ? "desc" : "asc" } : { sortKey: key, sortDir: "asc" });
+    const arrowFor = key => s.sortKey !== key ? "↕" : (key === "saved" ? (s.sortDir === "asc" ? "▼" : "▲") : (s.sortDir === "asc" ? "▲" : "▼"));
+
+    const pill = (bg, fg) => "display:inline-block;padding:3px 10px;border-radius:60px;font-size:12px;font-weight:600;white-space:nowrap;background:" + bg + ";color:" + fg;
+    const rows = sorted.map(a => {
+      const st = STATUS[a.status], src = SOURCE[a.source];
+      let note = "", noteStyle = "font-size:12px;margin-top:2px;color:var(--text-midtone)";
+      if (a.status === "draft") {
+        const left = DRAFT_TTL_DAYS - a.saved;
+        note = left <= 3 ? "Auto-deletes " + (left === 1 ? "tomorrow" : "in " + left + " days") : "Auto-deletes in " + left + " days";
+        if (left <= 3) noteStyle = "font-size:12px;margin-top:2px;font-weight:600;color:var(--color-red-700)";
+      } else if (a.status === "new") note = "Lead won";
+      const action = a.status === "completed" ? "View" : a.status === "draft" ? "Continue" : "Start";
+      return {
+        vehicle: a.vehicleName + " " + a.trim, sub: a.odo.toLocaleString("en-US") + " mi", vin: a.vin, customer: a.customer,
+        source: a.source, sourceFull: src.full, sourceStyle: pill(src.bg, src.fg),
+        statusLabel: st.label, statusStyle: pill(st.bg, st.fg), offer: this.money(a.offer),
+        updated: a.status === "new" ? this.age(a.saved) : this.age(a.saved), note, noteStyle,
+        action, actionLabel: action + " appraisal for " + a.vehicleName,
+        actionStyle: a.status === "completed"
+          ? "display:inline-flex;align-items:center;height:32px;padding:0 16px;border-radius:60px;border:1px solid var(--stroke-secondary-2);background:#fff;color:var(--text-primary);font-size:13px;font-weight:500;text-decoration:none"
+          : "display:inline-flex;align-items:center;height:32px;padding:0 16px;border-radius:60px;border:none;background:var(--surface-action-primary-default);color:#fff;font-size:13px;font-weight:500;text-decoration:none"
+      };
+    });
+
+    const tabDefs = [["all", "All"], ["draft", "Draft"], ["completed", "Completed"], ["new", "Not yet started"]];
+    const count = k => k === "all" ? base.length : base.filter(a => a.status === k).length;
+    const tabs = tabDefs.map(([k, l]) => { const on = s.status === k; return { label: l, count: count(k), on, pick: () => this.setState({ status: k }),
+      style: "display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:60px;font-size:14px;font-weight:500;cursor:pointer;border:1px solid " + (on ? "var(--surface-action-primary-default)" : "var(--stroke-secondary-2)") + ";background:" + (on ? "var(--surface-action-primary-default)" : "#fff") + ";color:" + (on ? "#fff" : "var(--text-primary)"),
+      countStyle: "font-size:12px;font-weight:600;padding:1px 7px;border-radius:60px;background:" + (on ? "rgba(255,255,255,.25)" : "var(--surface-primary-2)") }; });
+
+    const opts = (defs, cur) => defs.map(([v, l]) => ({ value: v, label: l, selected: cur === v }));
+    const filtersActive = !!(q || s.status !== "all" || s.source !== "all" || s.last30);
+    const nDraft = all.filter(a => a.status === "draft").length, nNew = all.filter(a => a.status === "new").length;
+
+    return {
+      summaryLine: all.length + " appraisals · " + nDraft + " in draft · " + nNew + " not yet started",
+      query: s.q, hasQuery: !!s.q, onQuery: e => this.setState({ q: e.target.value }), clearQuery: () => this.setState({ q: "" }),
+      status: s.status, statusOpts: opts([["all", "All statuses"], ["draft", "Draft"], ["completed", "Completed"], ["new", "Not yet started"]], s.status),
+      onStatus: e => this.setState({ status: e.target.value }),
+      source: s.source, sourceOpts: opts([["all", "All sources"], ["SMC", "SMC"], ["SV", "SV"], ["Walk-in", "Walk-in"]], s.source),
+      onSource: e => this.setState({ source: e.target.value }),
+      sortKey: s.sortKey, sortOpts: opts(SORTS, s.sortKey),
+      onSort: e => this.setState({ sortKey: e.target.value, sortDir: "asc" }),
+      last30: s.last30, toggle30: () => this.setState(st => ({ last30: !st.last30 })),
+      last30Style: "display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap;border:1px solid " + (s.last30 ? "var(--surface-action-primary-default)" : "var(--stroke-secondary-2)") + ";background:" + (s.last30 ? "var(--surface-action-primary-default)" : "#fff") + ";color:" + (s.last30 ? "#fff" : "var(--text-primary)"),
+      last30Dot: "width:8px;height:8px;border-radius:50%;background:" + (s.last30 ? "#fff" : "var(--color-livid-400)"),
+      filtersActive, resetAll: () => this.setState({ q: "", status: "all", source: "all", last30: false }),
+      tabs,
+      cols: COLS.map(([k, l, sortable]) => ({ label: l, sortable: sortable, plain: !sortable, arrow: sortable ? arrowFor(k) : "", pick: () => setSort(k),
+        aria: s.sortKey === k ? (s.sortDir === "asc" ? (k === "saved" ? "descending" : "ascending") : (k === "saved" ? "ascending" : "descending")) : "none" })),
+      rows, empty: rows.length === 0
+    };
+  }
+}
+</script>
+</body>
+</html>
