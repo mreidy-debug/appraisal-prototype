@@ -177,7 +177,7 @@
       </sc-if>
 
       <div class="cg-keep cg-veh" style="display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:20px;align-items:center;padding:8px 0 22px;border-bottom:1px solid var(--stroke-secondary-1)">
-        <img class="cg-vimg" src="assets/x5-front.jpg?v=3" alt="{{ vehicleTitle }}" style="width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:10px;border:1px solid var(--stroke-secondary-1);display:block">
+        <div class="cg-vimg">{{ vehImg }}</div>
         <div style="min-width:0">
           <div style="font-family:var(--text-family-rund-display);font-weight:600;font-size:26px;line-height:30px">{{ vehicleTitle }}</div>
           <div style="font-size:14px;color:var(--text-midtone);margin-top:6px">{{ mileageLine }}</div>
@@ -378,9 +378,12 @@ class Component extends DCLogic {
       const raw = localStorage.getItem(SETTINGS_KEY);
       if (raw) { const p = JSON.parse(raw); this.setState({ set: { ...SET_DEFAULT, ...p, show: { ...SET_DEFAULT.show, ...(p.show || {}) } } }); }
     } catch (e) {}
-    if (this.props.payload || !(window.opener && !window.opener.closed)) return;
+    if (this.props.payload) return;
+    // Opened from the appraisals list: ?id=<appraisal> names that appraisal's saved payload, which also survives a refresh.
+    const listId = new URLSearchParams(location.search).get("id");
+    if (!listId && !(window.opener && !window.opener.closed)) return;
     try {
-      const raw = localStorage.getItem("cg-customer-offer");
+      const raw = localStorage.getItem(listId ? "cg-customer-offer:" + listId : "cg-customer-offer");
       if (raw) this.setState({ data: JSON.parse(raw) });
     } catch (e) {}
   }
@@ -397,7 +400,13 @@ class Component extends DCLogic {
       const hit = PANEL_MAP.find(([re]) => re.test(i.name)), major = /major|severe/i.test(i.meta || "") || (i.cost || 0) >= 700;
       return { id: "ai" + k, cat: "condition", label: i.name, note: i.meta ? String(i.meta).replace(/ ·.*$/, "") + " damage found at inspection." : "Found at inspection.", code: i.meta || "", amount: -r100(i.cost || 0), sev: major ? "major" : "minor", panel: hit ? hit[1] : [] };
     })) : SAMPLE_ITEMS;
-    return base.map(it => ({ ...it }));
+    // d.lineItems = { options: [...], history: [...], condition: [...] }: each category given replaces the sample rows for it.
+    const li = d.lineItems || {};
+    const out = Object.keys(li).length ? base.filter(i => !li[i.cat]).concat(...Object.keys(li).map(cat => li[cat].map((i, k) => {
+      const hit = cat === "condition" && !i.panel ? PANEL_MAP.find(([re]) => re.test(i.label + " " + (i.area || ""))) : null;
+      return { id: cat + k, cat, ...i, amount: r100(i.amount), panel: i.panel || (hit ? hit[1] : []) };
+    }))) : base;
+    return out.map(it => ({ ...it }));
   }
 
   renderVals() {
@@ -487,6 +496,10 @@ class Component extends DCLogic {
       validThrough: fmt(valid, { month: "long", day: "numeric", year: "numeric" }),
       hasName: !!name, customerName: name, payee: name || "Customer", offerNo: "O-" + String(d.vin || "").slice(-6).toUpperCase(),
       vin: d.vin, vehicleTitle, vehicleShort,
+      // The workspace sends no img, so it keeps the X5 photo; the list sends its photo or null (no photo on file).
+      vehImg: (() => { const src = d.img === undefined ? "assets/x5-front.jpg?v=3" : d.img, box = { width: "100%", aspectRatio: "3/2", borderRadius: 10, border: "1px solid var(--stroke-secondary-1)", display: "block" };
+        return src ? React.createElement("img", { src, alt: vehicleTitle, style: { ...box, objectFit: "cover" } })
+          : React.createElement("div", { role: "img", "aria-label": "No photo on file", style: { ...box, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", background: "var(--surface-primary-2)", color: "var(--text-midtone)", fontSize: 13 } }, "No photo yet"); })(),
       mileageLine: d.odo ? d.odo + " miles" : "", specLine: [d.color, d.engine, d.trans, d.body].filter(Boolean).join(" · "),
       offerLabel: this.money(offer), offerPlain: String(computed.toLocaleString("en-US")), offerCheck: dollars(offer), offerWords: wordsOf(offer),
       memoLine: vehicleTitle + " · VIN " + d.vin,
@@ -523,7 +536,10 @@ class Component extends DCLogic {
       backToDealer: () => {
         if (this.props.onClose) return this.props.onClose();
         if (window.opener && !window.opener.closed) { window.opener.focus(); window.close(); }
-        else window.location.href = "Appraisal Workspace v6.dc.html";
+        else {
+          const listId = new URLSearchParams(location.search).get("id");
+          window.location.href = listId ? "Appraisals List.dc.html?open=" + encodeURIComponent(listId) : "Appraisal Workspace v6.dc.html";
+        }
       }
     };
   }

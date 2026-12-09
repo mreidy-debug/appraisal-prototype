@@ -216,6 +216,12 @@
       <a href="{{ p.waHref }}" target="_blank" rel="opener" style="{{ p.waBtnStyle }}" style-hover="filter:brightness(.95)">{{ p.waCta }}</a>
     </div>
 
+    <div class="sp-card" style="margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px">
+      <span aria-hidden="true" style="flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:var(--surface-primary-2);font-size:19px">📄</span>
+      <div style="flex:1 1 220px;min-width:0"><div style="font-size:15px;font-weight:600">Customer summary</div><div style="font-size:13px;margin-top:2px;color:var(--text-midtone)">{{ p.csLine }}</div></div>
+      <button onClick="{{ p.openSummary }}" aria-label="View customer summary (opens in a new tab)" style="flex:none;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 18px;border-radius:60px;border:1px solid var(--stroke-secondary-2);background:#fff;color:var(--text-primary);font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap" style-hover="background:var(--surface-primary-2)">View customer summary <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 1.5h6v6M10.5 1.5 4 8M8.5 7.5v3h-7v-7h3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+
     <sc-if value="{{ p.isSmc }}" hint-placeholder-val="{{ false }}">
     <section class="sp-card" aria-labelledby="smc-h" style="margin-top:20px;padding:0;overflow:hidden">
       <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--stroke-secondary-1)">
@@ -440,6 +446,10 @@
       <sc-if value="{{ nvIsVin }}" hint-placeholder-val="{{ true }}">
       <form onSubmit="{{ nvSubmit }}" novalidate>
         <div style="padding:24px 28px 26px">
+          <div style="display:flex;align-items:center;gap:12px;padding:10px 12px;margin-bottom:18px;border:1px dashed var(--stroke-secondary-2);border-radius:12px;background:var(--surface-primary-2, #f5f6f8)">
+            <label for="nv-sample" style="flex:0 0 auto;font-size:13px;font-weight:600;color:var(--text-midtone)">Prototype only</label>
+            <select id="nv-sample" class="sp-sel" style="height:38px;font-size:14px;background-color:#fff" value="{{ nvSampleVal }}" onChange="{{ nvOnSample }}"><sc-for list="{{ nvSampleOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.value }}" selected="{{ o.selected }}">{{ o.label }}</option></sc-for></select>
+          </div>
           <label for="nv-vin" style="display:block;font-size:16px;margin-bottom:8px">VIN</label>
           <input id="nv-vin" class="sp-sel nv-vin" value="{{ nvVin }}" onInput="{{ nvOnVin }}" placeholder="Enter the 17-character VIN" maxlength="20" spellcheck="false" autocomplete="off" autoFocus aria-invalid="{{ nvHasErr }}" aria-describedby="nv-vin-msg">
           <div id="nv-vin-msg" role="status" style="{{ nvMsgStyle }}">{{ nvMsg }}<sc-if value="{{ nvHasDup }}" hint-placeholder-val="{{ false }}"> <button type="button" onClick="{{ nvOpenDup }}" class="sp-link" style="font-size:14px;color:var(--text-action-link)">Open it</button></sc-if></div>
@@ -447,7 +457,6 @@
             <div><label for="nv-odo" class="sp-flbl">Mileage (optional)</label><input id="nv-odo" class="sp-sel" style="background-image:none;padding-right:16px;cursor:text" value="{{ nvOdo }}" onInput="{{ nvOnOdo }}" inputmode="numeric" autocomplete="off" placeholder="We'll use the last AutoCheck reading"></div>
             <div><label for="nv-type" class="sp-flbl">Appraisal type (optional)</label><select id="nv-type" class="sp-sel" value="{{ nvType }}" onChange="{{ nvOnType }}"><sc-for list="{{ nvTypeOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.value }}" selected="{{ o.selected }}">{{ o.label }}</option></sc-for></select></div>
           </div>
-          <div style="font-size:12px;color:var(--text-midtone);margin-top:14px">Prototype samples: <button type="button" onClick="{{ nvSampleA }}" class="sp-link" style="font-size:12px">{{ nvSampleALabel }}</button> needs details · <button type="button" onClick="{{ nvSampleB }}" class="sp-link" style="font-size:12px">{{ nvSampleBLabel }}</button> decodes fully</div>
         </div>
         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:18px 28px;border-top:1px solid var(--stroke-secondary-1)">
           <button type="button" onClick="{{ nvUpload }}" class="sp-link" style="font-size:16px;color:var(--text-primary)">Have a list? Upload a file instead</button>
@@ -627,7 +636,9 @@ const DEMO_NEEDS_DETAILS = "1FTEW1E44KFB31275";
 const needsDetails = v => v === DEMO_NEEDS_DETAILS || vinHash(v) % 4 === 0;
 const ADDED_KEY = "cg-new-appraisals"; // appraisals started in the prototype, kept on this device so they survive a refresh
 const loadAdded = () => { try { return JSON.parse(localStorage.getItem(ADDED_KEY) || "[]"); } catch (e) { return []; } };
-const APPRAISER_ME = "Dana Mercer"; // the signed-in appraiser in this prototype (the workspace's "D. Mercer")
+const APPRAISER_ME = "Dana Mercer";
+// Walk-around inspection areas, by the ids that page saves.
+const WA_AREAS = { front: "Front", driver: "Driver side", rear: "Rear", passenger: "Passenger side", roof: "Roof and glass", wheels: "Wheels and tires", interior: "Interior", mechanical: "Under the hood" }; // the signed-in appraiser in this prototype (the workspace's "D. Mercer")
 
 class Component extends DCLogic {
   state = { q: "", status: "all", source: "all", last30: false, sortKey: "saved", sortDir: "asc",
@@ -734,7 +745,11 @@ class Component extends DCLogic {
         nvOpenDup: () => { const id = nv.dupId; this.setState({ nv: null, q: "", status: "all", source: "all", last30: false }); this.openPanel(id); },
         nvSubmit: e => this.lookUp(e), nvBusy: nv.loading, nvLookLabel: nv.loading ? "Looking up…" : "Look up",
         nvUpload: () => this.setNv({ uploadNote: !nv.uploadNote }), nvUploadNote: nv.uploadNote ? "Bulk upload isn't part of this prototype." : "",
-        nvSampleA: sample(DEMO_NEEDS_DETAILS), nvSampleALabel: DEMO_NEEDS_DETAILS, nvSampleB: sample(SAMPLE_FULL), nvSampleBLabel: SAMPLE_FULL };
+        // Prototype helper: pick a sample VIN instead of typing one.
+        nvSampleVal: [DEMO_NEEDS_DETAILS, SAMPLE_FULL].includes(nv.vin.replace(/\s+/g, "").toUpperCase()) ? nv.vin.replace(/\s+/g, "").toUpperCase() : "",
+        nvSampleOpts: [["", "Use a sample VIN…"], [DEMO_NEEDS_DETAILS, DEMO_NEEDS_DETAILS + " · 2019 Ford F-150 · needs details"], [SAMPLE_FULL, SAMPLE_FULL + " · 2022 Tesla Model 3 · decodes fully"]]
+          .map(([value, label]) => ({ value, label, selected: value === ([DEMO_NEEDS_DETAILS, SAMPLE_FULL].includes(nv.vin.replace(/\s+/g, "").toUpperCase()) ? nv.vin.replace(/\s+/g, "").toUpperCase() : "") })),
+        nvOnSample: e => { if (e.target.value) { sample(e.target.value)(); setTimeout(() => { const el = document.getElementById("nv-vin"); if (el) el.focus(); }, 0); } } };
     }
     // Step 2: confirm what the VIN couldn't pin down.
     const d = nv.d, ch = d.ch;
@@ -1005,6 +1020,41 @@ class Component extends DCLogic {
   }
 
   // The calculator's numbers, shared by the Calculator tab and the SMC initial-vs-final comparison.
+  // What the customer offer sheet shows for this appraisal. Options, history and walk-around conditions come from the
+  // appraisal; warning-light codes stay the sheet's samples (the prototype has no scan data).
+  summaryPayload(base, a) {
+    const calc = this.calcState(base, a), ch = choicesOf(a);
+    const offer = base.status === "completed" && base.offer != null ? base.offer : r100(calc.bid);
+    const who = base.appraiser || APPRAISERS[base.id] || APPRAISER_ME, [first, ...rest] = who.split(" ");
+    const typical = Math.max(0, 2026 - a.year) * 12000;
+    const mileAdj = Math.max(-1500, Math.min(1500, r100((typical - a.odo) * MILE_RATE / 2)));
+    const insp = calc.insp;
+    const history = [
+      ...(a.owners > 1 ? [{ label: a.owners + " previous owners", note: "More owners than average lowers what buyers will pay.", amount: -150 * (a.owners - 1) }] : []),
+      ...(a.acc ? [{ label: a.acc + (a.acc === 1 ? " accident reported" : " accidents reported"), note: "An accident on the history report lowers resale value, even after repair.", amount: -800 * a.acc }] : []),
+      ...(a.fleet ? [{ label: "Former fleet vehicle", note: "Fleet use usually means harder miles, which buyers discount.", amount: -400 }] : [])
+    ];
+    const o = base.source === "SMC" ? SMC_ORIGINAL[base.id] : null;
+    const initial = o ? r100(o.imv - Math.round(o.imv * o.marginPct / 100) + o.cond.reduce((t, c) => t + c[2], 0) - o.costs) : null;
+    return {
+      mode: base.source === "SV" ? "sv" : base.source === "SMC" ? "smc" : "walkin",
+      customerFirst: base.customer ? base.customer.split(" ")[0] : "", dealerName: "Prime Motors", appraiser: first[0] + ". " + rest.join(" "),
+      vin: a.vin, year: String(a.year), make: a.make, model: a.model, trim: a.trim, odo: a.odo.toLocaleString("en-US"),
+      engine: a.eng, trans: a.trans, body: "", color: "", img: a.img || null,
+      bookName: "CarGurus IMV", bookValue: a.imv, repairs: calc.v.recon || 0, offer,
+      books: [{ name: "MMR", value: a.mmr }, { name: "Black Book", value: a.bb }],
+      initial: o ? { sent: new Date(Date.now() - o.sent * DAY).toLocaleDateString("en-US"), offer: initial } : null,
+      lineItems: {
+        options: a.options.map(n => ({ label: n, note: "An option buyers look for, which adds value.", amount: deltaOf(ch.options, n) })),
+        mileage: [{ label: "Mileage", note: "", amount: mileAdj, showZero: true }],
+        history,
+        condition: (insp && insp.items || []).filter(i => i.cost > 0 || i.label).map(i => ({
+          label: i.label || "Condition noted", area: WA_AREAS[i.area] || "", code: (WA_AREAS[i.area] || "Inspection") + " · " + (i.sev || "Light"),
+          note: (i.sev || "Light") + " condition found at the walk-around inspection.", amount: -(i.cost || 0), sev: i.sev === "Severe" ? "major" : "minor" }))
+      }
+    };
+  }
+
   calcState(base, a) {
     const s = this.state;
     const saved = s.calc[base.id] || {}, draft = s.open === base.id ? (s.calcDraft || {}) : {};
@@ -1123,6 +1173,15 @@ class Component extends DCLogic {
       waBtnStyle: "flex:none;display:inline-flex;align-items:center;height:38px;padding:0 18px;border-radius:60px;font-size:14px;font-weight:500;text-decoration:none;white-space:nowrap;" +
         (insp && insp.completedAt ? "border:1px solid var(--stroke-secondary-2);background:#fff;color:var(--text-primary)" : "border:none;background:var(--surface-action-primary-default);color:#fff")
     };
+    // --- customer summary: the consumer-facing offer sheet, opened in a new tab ---
+    const cs = this.summaryPayload(base, a);
+    const csVals = {
+      csLine: "Offer " + this.money(cs.offer) + (base.status === "completed" ? "" : " (current max)") + " · Opens in a new tab to print or share",
+      openSummary: () => {
+        try { localStorage.setItem("cg-customer-offer:" + base.id, JSON.stringify(this.summaryPayload(base, a))); } catch (e) {}
+        window.open("Customer Offer Sheet.dc.html?id=" + encodeURIComponent(base.id), "_blank");
+      }
+    };
     const chipRed = "border-color:var(--color-red-500);background:var(--color-red-100, #fdecec);color:var(--color-red-700)";
 
     return {
@@ -1177,7 +1236,7 @@ class Component extends DCLogic {
         { icon: "✓", title: a.acc ? "Accident reported" : "No accidents reported", style: "border-radius:3px;background:" + (a.acc ? "#c9502f" : "#3f8a3a") + ";color:#fff;font-weight:700" }
       ],
 
-      ...editVals, ...waVals, ...this.smcVals(base, a),
+      ...editVals, ...waVals, ...csVals, ...this.smcVals(base, a),
       ...this.compsVals(base, a),
       ...this.calcVals(base, a),
 
