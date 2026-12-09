@@ -211,6 +211,8 @@ class Component extends DCLogic {
   }
 
   back() {
+    // Shown inside the list page's phone frame: ask that page to close the frame.
+    if (window.parent !== window) { window.parent.postMessage({ type: "cg-walkaround-close", id: this.state.v.id }, location.origin); return; }
     if (window.opener && !window.opener.closed) { window.opener.focus(); window.close(); return; }
     location.href = "Appraisals List.dc.html" + (this.state.v.id !== "demo" ? "?open=" + encodeURIComponent(this.state.v.id) : "");
   }
