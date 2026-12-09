@@ -8,6 +8,8 @@
 <body>
 <x-dc>
 <helmet>
+<!-- QR codes for "send to phone". Draws on this page; nothing about the appraisal is sent anywhere. -->
+<script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
 <link rel="stylesheet" href="_ds/chassis-ds-beta-019dd049-5996-73dc-865d-5e16374dc8cb/colors_and_type.css">
 <link rel="stylesheet" href="_ds/chassis-ds-beta-019dd049-5996-73dc-865d-5e16374dc8cb/ui_kits/consumer/vdp.css">
 <style>
@@ -259,7 +261,7 @@
     <div class="sp-card" style="margin-top:20px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px">
       <span aria-hidden="true" style="flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:var(--surface-primary-2);font-size:19px">🔍</span>
       <div style="flex:1 1 220px;min-width:0"><div style="font-size:15px;font-weight:600">Walk-around inspection</div><div style="{{ p.waLineStyle }}">{{ p.waLine }}</div></div>
-      <a href="{{ p.waHref }}" target="_blank" rel="opener" style="{{ p.waBtnStyle }}" style-hover="filter:brightness(.95)">{{ p.waCta }}</a>
+      <button onClick="{{ p.openWa }}" aria-haspopup="dialog" style="{{ p.waBtnStyle }}" style-hover="filter:brightness(.95)">{{ p.waCta }}</button>
     </div>
 
     <div class="sp-card" style="margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px">
@@ -489,6 +491,46 @@
     <div role="status" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:14px;padding:12px 18px;border-radius:10px;background:#0d1722;color:#fff;font-size:14px;box-shadow:0 8px 24px rgba(13,23,34,.3)">{{ toast }}<button onClick="{{ hideToast }}" aria-label="Dismiss" style="border:none;background:none;color:#fff;font-size:14px;cursor:pointer;padding:0">✕</button></div>
   </sc-if>
 
+  <sc-if value="{{ waQr }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ waBackdrop }}" style="position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(13,23,34,.45)">
+    <div role="dialog" aria-modal="true" aria-labelledby="wa-qr-h" onClick="{{ waStop }}" class="nv-dlg" style="width:560px">
+      <div style="display:flex;align-items:center;padding:22px 28px;border-bottom:1px solid var(--stroke-secondary-1)">
+        <h2 id="wa-qr-h" style="margin:0;font-size:19px;font-weight:600">Continue on your phone</h2>
+        <button onClick="{{ waClose }}" aria-label="Close" style="margin-left:auto;width:36px;height:36px;border:none;border-radius:50%;background:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center" style-hover="background:var(--surface-primary-2)"><svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:20px 24px;padding:24px 28px">
+        <div style="flex:none;width:184px;height:184px;padding:8px;box-sizing:border-box;border:1px solid var(--stroke-secondary-2);border-radius:14px;background:#fff">{{ waQrImg }}<sc-if value="{{ waNoQr }}" hint-placeholder-val="{{ false }}"><div style="height:100%;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;color:var(--text-midtone)">QR code couldn't load. Use Copy link instead.</div></sc-if></div>
+        <div style="flex:1 1 220px;min-width:0">
+          <div style="font-size:15px;font-weight:600">{{ waVehicle }}</div>
+          <ol style="list-style:decimal outside;margin:10px 0 0;padding-left:20px;font-size:14px;line-height:22px;color:var(--text-primary)">
+            <li>Open your phone's camera and point it at the code.</li>
+            <li>Tap the link to open the walk-around for this vehicle.</li>
+            <li>Walk around the vehicle and log what you find. Recon costs flow back into this appraisal.</li>
+          </ol>
+          <button onClick="{{ waCopy }}" class="sp-btn sp-btn-sec" style="margin-top:14px;height:34px;font-size:13px" style-hover="background:var(--surface-primary-2)">{{ waCopyLabel }}</button>
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 28px 24px;padding:12px 14px;border:1px dashed var(--stroke-secondary-2);border-radius:12px;background:var(--surface-primary-2, #f5f6f8)">
+        <span style="flex:1 1 240px;font-size:13px;color:var(--text-midtone)"><strong style="color:var(--text-primary)">Prototype only.</strong> Skip the phone and try the walk-around here, shown at phone size.</span>
+        <button onClick="{{ waProceed }}" class="sp-btn sp-btn-pri">Continue on this screen</button>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ waPhone }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ waBackdrop }}" style="position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;background:rgba(13,23,34,.72)">
+    <div role="dialog" aria-modal="true" aria-label="Walk-around inspection, phone view" onClick="{{ waStop }}" style="display:flex;flex-direction:column;align-items:center;gap:12px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <button onClick="{{ waBack }}" style="height:34px;padding:0 14px;border-radius:60px;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;font-size:13px;font-weight:500;cursor:pointer">← QR code</button>
+        <span style="font-size:13px;color:rgba(255,255,255,.8)">Phone view · prototype</span>
+        <button onClick="{{ waClose }}" style="height:34px;padding:0 14px;border-radius:60px;border:none;background:#fff;color:var(--text-primary);font-size:13px;font-weight:600;cursor:pointer">Close</button>
+      </div>
+      <div style="{{ waBoxStyle }}"><div style="{{ waPhoneStyle }}"><div style="{{ waScreenStyle }}"><div aria-hidden="true" style="position:absolute;top:0;left:0;right:0;height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 30px;box-sizing:border-box;background:var(--surface-secondary-2, #0d1722);color:#fff;font-size:15px;font-weight:600"><span>9:41</span><span style="position:absolute;top:10px;left:50%;transform:translateX(-50%);width:118px;height:30px;border-radius:20px;background:#000"></span><span style="font-size:12px;letter-spacing:1px">▮▮▮ ◔</span></div>{{ waFrame }}</div></div></div>
+    </div>
+  </div>
+  </sc-if>
+
   <sc-if value="{{ nvOpen }}" hint-placeholder-val="{{ false }}">
   <div onClick="{{ nvBackdrop }}" style="position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(13,23,34,.45)">
     <div role="dialog" aria-modal="true" aria-labelledby="nv-title" onClick="{{ nvStop }}" class="nv-dlg">
@@ -699,6 +741,7 @@ const loadSaved = () => { try { const o = JSON.parse(localStorage.getItem(STATE_
 const ADDED_KEY = "cg-new-appraisals"; // appraisals started in the prototype, kept on this device so they survive a refresh
 const loadAdded = () => { try { return JSON.parse(localStorage.getItem(ADDED_KEY) || "[]"); } catch (e) { return []; } };
 const APPRAISER_ME = "Dana Mercer";
+const PHONE = { w: 410, h: 864, bezel: 10, r: 44 }; // outer size of the phone frame; the screen inside is 390 × 844
 // Walk-around inspection areas, by the ids that page saves.
 const WA_AREAS = { front: "Front", driver: "Driver side", rear: "Rear", passenger: "Passenger side", roof: "Roof and glass", wheels: "Wheels and tires", interior: "Interior", mechanical: "Under the hood" }; // the signed-in appraiser in this prototype (the workspace's "D. Mercer")
 
@@ -708,7 +751,7 @@ class Component extends DCLogic {
     edits: {}, editing: false, form: null, optOpen: false, justSaved: null,
     cf: null, cSort: { key: "lot", dir: 1 }, cPage: 0, cPer: 5,
     calcDraft: null, calcSavedId: null, calcDefaults: { ...CALC_DEFAULTS }, defaultsOpen: false, defaultsDraft: null,
-    added: loadAdded(), nv: null, rowPatch: {}, deleted: {}, smcResent: {}, noticeSeen: {}, expiring: false, bookmarkedOnly: false, confirm: null, toast: null,
+    added: loadAdded(), nv: null, wa: null, waScale: 1, rowPatch: {}, deleted: {}, smcResent: {}, noticeSeen: {}, expiring: false, bookmarkedOnly: false, confirm: null, toast: null,
     ...loadSaved() };
 
   // Every appraisal: ones started in this session first, then the sample rows.
@@ -901,6 +944,7 @@ class Component extends DCLogic {
     // Esc closes the innermost thing: the new-appraisal modal, the options list, then the edit form, then the panel.
     this.onKey = e => {
       if (e.key !== "Escape") return;
+      if (this.state.wa) { this.closeWa(); return; }
       if (this.state.nv) { if (this.state.nv.optOpen) this.setNv({ optOpen: false }); else this.setState({ nv: null }); return; }
       if (this.state.open == null) return;
       if (this.state.confirm) this.setState({ confirm: null });
@@ -909,6 +953,11 @@ class Component extends DCLogic {
       else this.closePanel();
     };
     document.addEventListener("keydown", this.onKey);
+    // The walk-around in the phone frame asks to close itself when the dealer taps "Back to appraisal".
+    this.onMsg = e => { if (e.origin === location.origin && e.data && e.data.type === "cg-walkaround-close") this.closeWa(); };
+    window.addEventListener("message", this.onMsg);
+    this.onResize = () => { if (this.state.wa) this.setState({ waScale: this.phoneScale() }); };
+    window.addEventListener("resize", this.onResize);
     // The walk-around page saves to this device's storage; re-render when it changes (other tab) or when we regain focus.
     this.onInsp = () => this.setState(st => ({ inspTick: (st.inspTick || 0) + 1 }));
     window.addEventListener("storage", this.onInsp);
@@ -919,9 +968,49 @@ class Component extends DCLogic {
   }
   componentWillUnmount() {
     document.removeEventListener("keydown", this.onKey);
+    window.removeEventListener("message", this.onMsg);
+    window.removeEventListener("resize", this.onResize);
     window.removeEventListener("storage", this.onInsp);
     window.removeEventListener("focus", this.onInsp);
   }
+  // ---------- Walk-around: send to phone (QR), or for the prototype, run it in a phone frame on this screen ----------
+  phoneScale() { return Math.max(0.45, Math.min(1, (window.innerHeight - 110) / PHONE.h, (window.innerWidth - 32) / PHONE.w)); }
+  closeWa() { this.setState(st => ({ wa: null, inspTick: (st.inspTick || 0) + 1 })); }
+  waVals() {
+    const wa = this.state.wa;
+    const row = wa && this.rowsAll().find(a => a.id === wa.id);
+    if (!row) return { waOpen: false, waQr: false, waPhone: false };
+    const a = this.eff(row), E = React.createElement;
+    const rel = "Walk-around Inspection.dc.html?" + new URLSearchParams({ id: String(row.id), vin: row.vin, title: [a.year, a.make, a.model, a.trim].join(" "), odo: a.odo.toLocaleString("en-US") }).toString();
+    const link = new URL(rel, location.href).href;
+    let qr = null;
+    try {
+      if (window.qrcode) {
+        const q = window.qrcode(0, "M"); q.addData(link); q.make();
+        const n = q.getModuleCount(), pad = 3; let d = "";
+        for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += "M" + (c + pad) + " " + (r + pad) + "h1v1h-1z";
+        qr = E("svg", { viewBox: "0 0 " + (n + pad * 2) + " " + (n + pad * 2), width: "100%", height: "100%", role: "img", "aria-label": "QR code that opens the walk-around inspection on a phone", shapeRendering: "crispEdges", style: { display: "block" } },
+          E("rect", { width: n + pad * 2, height: n + pad * 2, fill: "#fff" }), E("path", { d, fill: "#0d1722" }));
+      }
+    } catch (e) { qr = null; }
+    const sc = this.state.waScale || 1;
+    return {
+      waOpen: true, waQr: wa.step === "qr", waPhone: wa.step === "phone", waClose: () => this.closeWa(),
+      waBackdrop: e => { if (e.target === e.currentTarget) this.closeWa(); }, waStop: e => e.stopPropagation(),
+      waVehicle: [a.year, a.make, a.model, a.trim].join(" "),
+      waQrImg: qr, waNoQr: !qr,
+      waCopy: () => { try { navigator.clipboard.writeText(link).then(() => this.setState(st => ({ wa: st.wa && { ...st.wa, copied: true } }))); } catch (e) {} },
+      waCopyLabel: wa.copied ? "Link copied" : "Copy link",
+      waProceed: () => this.setState(st => ({ wa: { ...st.wa, step: "phone" }, waScale: this.phoneScale() })),
+      waBack: () => this.setState(st => ({ wa: { ...st.wa, step: "qr" } })),
+      // The frame is drawn at true phone size, then scaled down to fit the window.
+      waBoxStyle: "position:relative;flex:none;width:" + Math.round(PHONE.w * sc) + "px;height:" + Math.round(PHONE.h * sc) + "px",
+      waPhoneStyle: "position:absolute;top:0;left:0;width:" + PHONE.w + "px;height:" + PHONE.h + "px;transform:scale(" + sc + ");transform-origin:top left;box-sizing:border-box;padding:" + PHONE.bezel + "px;border-radius:" + (PHONE.r + PHONE.bezel) + "px;background:#111418;box-shadow:0 0 0 2px #3a3f47 inset, 0 24px 60px rgba(0,0,0,.45)",
+      waScreenStyle: "position:relative;width:100%;height:100%;border-radius:" + PHONE.r + "px;overflow:hidden;background:#fff",
+      waFrame: E("iframe", { src: rel + "&embed=1", title: "Walk-around inspection on a phone", style: { position: "absolute", top: 46, left: 0, width: "100%", height: "calc(100% - 46px)", border: 0, display: "block" } })
+    };
+  }
+
   readInsp(id) { try { return JSON.parse(localStorage.getItem("cg-walkaround:" + id) || "null"); } catch (e) { return null; } }
 
   // Negative amounts print as "−$1,200", never "$-1,200"; `|| 0` turns −0 into 0.
@@ -1350,13 +1439,14 @@ class Component extends DCLogic {
     const inspN = insp ? (insp.items || []).length : 0;
     const inspSum = inspN + (inspN === 1 ? " condition" : " conditions") + " · " + this.money(insp ? insp.total : 0) + " recon";
     const waVals = {
+      openWa: () => this.setState({ wa: { id: base.id, step: "qr", copied: false }, waScale: this.phoneScale() }),
       waHref: "Walk-around Inspection.dc.html?" + new URLSearchParams({ id: String(base.id), vin: base.vin, title: [a.year, a.make, a.model, a.trim].join(" "), odo: a.odo.toLocaleString("en-US") }).toString(),
       waCta: !insp ? "Start walk-around" : insp.completedAt ? "View walk-around" : "Continue walk-around",
       waLine: !insp ? "Walk around the vehicle, log each condition with a recon cost, and add photos."
         : insp.completedAt ? "Completed " + new Date(insp.completedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" }) + " · " + inspSum
         : "In progress · " + inspSum,
       waLineStyle: "font-size:13px;margin-top:2px;color:" + (insp && insp.completedAt ? "var(--color-green-700)" : "var(--text-midtone)"),
-      waBtnStyle: "flex:none;display:inline-flex;align-items:center;height:38px;padding:0 18px;border-radius:60px;font-size:14px;font-weight:500;text-decoration:none;white-space:nowrap;" +
+      waBtnStyle: "flex:none;display:inline-flex;align-items:center;height:38px;padding:0 18px;border-radius:60px;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap;" +
         (insp && insp.completedAt ? "border:1px solid var(--stroke-secondary-2);background:#fff;color:var(--text-primary)" : "border:none;background:var(--surface-action-primary-default);color:#fff")
     };
     // --- customer summary: the consumer-facing offer sheet, opened in a new tab ---
@@ -1535,7 +1625,7 @@ class Component extends DCLogic {
         aria: s.sortKey === k ? (s.sortDir === "asc" ? (k === "saved" ? "descending" : "ascending") : (k === "saved" ? "ascending" : "descending")) : "none" })),
       rows, empty: rows.length === 0,
 
-      startNew: () => this.startNew(), ...this.nvVals(all),
+      startNew: () => this.startNew(), ...this.nvVals(all), ...this.waVals(),
       panelOpen: !!openRow, closePanel: () => this.closePanel(), noop: () => {},
       p: openRow ? this.panelVals(openRow) : {}
     };
