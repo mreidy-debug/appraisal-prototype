@@ -42,21 +42,38 @@
   .sp-full .ap-notes { margin-top: 16px; padding: 16px; border: 1px solid var(--stroke-secondary-1); border-radius: 12px; background: #fff; }
   .sp-full .ap-bin { display: flex; flex-direction: column; }
   .sp-full .ap-rec, .sp-full .ap-wa, .sp-full .ap-cs { display: none !important; }
-  .sp-full .ap-hrec { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 14px; }
+  .sp-full .ap-hrec { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 14px 0 0 174px; }
+  @media (max-width: 860px) { .sp-full .ap-hrec { margin-left: 0; } }
   .sp-full .ap-ctas { flex: none; display: flex; align-items: center; gap: 10px; }
+  .sp-full .ap-hst { display: inline-flex; align-items: center; gap: 8px; cursor: default; }
+  .sp-full .ap-hconfirm { max-width: 640px; margin-left: auto; }
+  .sp-full .ap-hconfirm:empty { display: none; }
+  @media (max-width: 1180px) { .sp-full .ap-hrow { flex-wrap: wrap; } .sp-full .ap-hcol { flex-basis: 0 !important; } .sp-full .ap-ctas { order: 5; width: 100%; flex-wrap: wrap; } }
   .sp-full .ap-ov { order: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 20px; align-items: stretch; }
   .sp-full .sp-card, .sp-full .ap-notes, .sp-full .bc, .sp-full .ap-comps { margin-top: 20px !important; border-radius: 12px; }
   .sp-full .sp-card, .sp-full .ap-notes { padding: 20px; }
   .sp-full .ap-ov > .sp-card { margin-top: 20px !important; }
   .sp-full .ap-ov > .sp-card:first-child { order: 2; }
-  .sp-full .ap-calc { order: 3; margin-top: 20px; }
+  /* Calculator rail: on wide screens the calculator is a third column that stays in view while you scroll. */
+  .sp-full { grid-template-columns: minmax(320px, 3fr) minmax(0, 7fr) 320px; gap: 0 24px; }
+  .sp-full .ap-b { display: contents; }
+  .sp-full .ap-c { position: sticky; top: 56px; align-self: start; max-height: calc(100vh - 56px); overflow-y: auto; box-sizing: border-box; padding-bottom: 20px; }
+  .sp-full .ap-c .bc-body { grid-template-columns: minmax(0, 1fr); }
+  .sp-full .ap-c .bc-left { display: grid; grid-template-rows: auto auto; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 12px; padding: 16px 20px 4px; }
+  .sp-full .ap-c .bc-left > label { margin-top: 0 !important; font-size: 15px !important; }
+  .sp-full .ap-c .bc-left > div { grid-column: 1 / span 2; grid-row: 3; }
+  .sp-full .ap-c .bc-big { height: 44px; font-size: 17px; }
+  .sp-full .ap-c .bc-right { padding: 4px 20px 16px; }
+  .sp-full .ap-c .bc-head { padding: 14px 20px; }
   .sp-full .bc-left, .sp-full .bc-in:disabled, .sp-full .bc-big:disabled { background: #fff; }
   .sp-full .ap-comps { order: 2; margin-top: 20px !important; padding: 20px; border: 1px solid var(--stroke-secondary-1); border-radius: 14px; background: #fff; }
-  .sp-full .cp-filters { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-  @media (max-width: 1180px) { .sp-full .cp-filters { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .sp-full .cp-filters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  @media (min-width: 1700px) { .sp-full .cp-filters { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+  /* Narrower: back to two columns, with the calculator under the research column. */
+  @media (max-width: 1279px) { .sp-full { grid-template-columns: minmax(300px, 5fr) minmax(0, 8fr); } .sp-full .ap-a { grid-row: span 2; } .sp-full .ap-c { grid-column: 2; position: static; max-height: none; overflow: visible; } }
   @media (max-width: 600px) { .sp-full { padding: 16px 16px 48px; } .sp-full .ap-thumb { width: 96px !important; height: 54px !important; } .sp-full .ap-title { font-size: 20px !important; line-height: 26px !important; } }
   @media (max-width: 860px) { .sp-full .ap-hrow { flex-wrap: wrap; } .sp-full .ap-hcol { flex-basis: 0 !important; } .sp-full .ap-ctas { order: 5; width: 100%; flex-wrap: wrap; } }
-  @media (max-width: 1040px) { .sp-full { grid-template-columns: minmax(0, 1fr); } .sp-full .ap-ov { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 1040px) { .sp-full { grid-template-columns: minmax(0, 1fr); } .sp-full .ap-a { grid-row: auto; } .sp-full .ap-c { grid-column: auto; } .sp-full .ap-ov { grid-template-columns: minmax(0, 1fr); } }
   .sp-circle { flex: none; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 1px solid var(--text-primary); border-radius: 50%; background: #fff; color: var(--text-primary); cursor: pointer; }
   .sp-circle:hover { background: var(--surface-primary-2); }
   .sp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 24px; margin-top: 14px; }
@@ -204,8 +221,28 @@
     <div class="ap-hrow" style="display:flex;align-items:flex-start;gap:14px">
       <div class="ap-thumb" style="{{ p.thumbBoxStyle }}">{{ p.thumb }}</div>
       <div class="ap-hcol" style="flex:1 1 auto;min-width:0;padding-top:4px">
-        <div class="ap-title" style="{{ p.titleStyle }}">{{ p.title }}</div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px">
+          <div class="ap-title" style="{{ p.titleStyle }}">{{ p.title }}</div>
+          <sc-if value="{{ p.isFull }}" hint-placeholder-val="{{ false }}"><span class="ap-hst" title="{{ p.stLine }}"><span style="{{ p.stPill }}">{{ p.stLabel }}</span><span style="{{ p.stMetaStyle }}">{{ p.stMeta }}</span></span></sc-if>
+        </div>
         <div style="font-size:14px;color:var(--text-midtone);margin-top:6px">{{ p.sub }}</div>
+      </div>
+      <sc-if value="{{ p.isFull }}" hint-placeholder-val="{{ false }}">
+      <div class="ap-ctas">
+        <sc-if value="{{ p.stIsDraft }}" hint-placeholder-val="{{ false }}"><button onClick="{{ p.askDelete }}" class="sp-btn sp-btn-ghost" style-hover="text-decoration:underline">Delete draft</button></sc-if>
+        <button onClick="{{ p.openWa }}" aria-haspopup="dialog" title="{{ p.waLine }}" class="sp-btn sp-btn-sec" style="white-space:nowrap" style-hover="background:var(--surface-primary-2)">{{ p.waCta }}</button>
+        <button onClick="{{ p.openSummary }}" disabled="{{ p.csBlocked }}" title="{{ p.csLine }}" aria-label="View customer summary (opens in a new tab)" class="sp-btn sp-btn-sec" style="gap:6px;white-space:nowrap" style-hover="background:var(--surface-primary-2)">View customer summary <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 1.5h6v6M10.5 1.5 4 8M8.5 7.5v3h-7v-7h3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <sc-if value="{{ p.stIsNew }}" hint-placeholder-val="{{ false }}"><button onClick="{{ p.startAppraisal }}" class="sp-btn sp-btn-pri">Start appraisal</button></sc-if>
+        <sc-if value="{{ p.stIsDraft }}" hint-placeholder-val="{{ false }}"><button onClick="{{ p.askComplete }}" class="sp-btn sp-btn-pri">Complete appraisal</button></sc-if>
+        <sc-if value="{{ p.stIsDone }}" hint-placeholder-val="{{ false }}"><button onClick="{{ p.reopen }}" class="sp-btn sp-btn-sec" style-hover="background:var(--surface-primary-2)">Reopen</button></sc-if>
+      </div>
+      </sc-if>
+      <button class="sp-circle" onClick="{{ p.toggleSave }}" aria-pressed="{{ p.saved }}" aria-label="Bookmark" title="{{ p.saveTip }}"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M2 1.5h10v13l-5-3.5-5 3.5z" fill="{{ p.saveFill }}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
+      <sc-if value="{{ p.notFull }}" hint-placeholder-val="{{ true }}">
+      <button class="sp-circle" onClick="{{ p.toFull }}" aria-label="Open full page" title="Open full page"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M8.5 1.5h4v4M12.5 1.5 8 6M5.5 12.5h-4v-4M1.5 12.5 6 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="sp-circle" onClick="{{ closePanel }}" aria-label="Close panel"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+      </sc-if>
+    </div>
         <sc-if value="{{ p.isFull }}" hint-placeholder-val="{{ false }}">
         <div class="ap-hrec" style="{{ p.dimStyle }}">
           <span style="{{ p.recStyle }}">{{ p.rec }}</span>
@@ -217,23 +254,28 @@
           </div>
         </div>
         </sc-if>
-      </div>
-      <sc-if value="{{ p.isFull }}" hint-placeholder-val="{{ false }}">
-      <div class="ap-ctas">
-        <button onClick="{{ p.openWa }}" aria-haspopup="dialog" title="{{ p.waLine }}" style="{{ p.waBtnStyle }}" style-hover="filter:brightness(.95)">{{ p.waCta }}</button>
-        <button onClick="{{ p.openSummary }}" disabled="{{ p.csBlocked }}" title="{{ p.csLine }}" aria-label="View customer summary (opens in a new tab)" class="sp-btn sp-btn-sec" style="gap:6px;white-space:nowrap" style-hover="background:var(--surface-primary-2)">View customer summary <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 1.5h6v6M10.5 1.5 4 8M8.5 7.5v3h-7v-7h3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      </div>
+    <sc-if value="{{ p.isFull }}" hint-placeholder-val="{{ false }}"><div class="ap-hconfirm">
+      <sc-if value="{{ p.confirmComplete }}" hint-placeholder-val="{{ false }}">
+        <div role="alertdialog" aria-labelledby="cf-c-h" style="margin-top:14px;padding:14px 16px;border-radius:10px;background:var(--surface-primary-2)">
+          <div id="cf-c-h" style="font-size:15px;font-weight:600">{{ p.cfTitle }}</div>
+          <div style="font-size:14px;color:var(--text-midtone);margin-top:4px;text-wrap:pretty">{{ p.cfBody }}</div>
+          <sc-if value="{{ p.cfWarn }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:var(--color-red-700);font-weight:500;margin-top:6px">{{ p.cfWarnText }}</div></sc-if>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button onClick="{{ p.cancelConfirm }}" class="sp-btn sp-btn-ghost">Cancel</button><button onClick="{{ p.doComplete }}" disabled="{{ p.cfBlocked }}" class="sp-btn sp-btn-pri">{{ p.cfCta }}</button></div>
+        </div>
       </sc-if>
-      <button class="sp-circle" onClick="{{ p.toggleSave }}" aria-pressed="{{ p.saved }}" aria-label="Bookmark" title="{{ p.saveTip }}"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M2 1.5h10v13l-5-3.5-5 3.5z" fill="{{ p.saveFill }}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
-      <sc-if value="{{ p.notFull }}" hint-placeholder-val="{{ true }}">
-      <button class="sp-circle" onClick="{{ p.toFull }}" aria-label="Open full page" title="Open full page"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M8.5 1.5h4v4M12.5 1.5 8 6M5.5 12.5h-4v-4M1.5 12.5 6 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <button class="sp-circle" onClick="{{ closePanel }}" aria-label="Close panel"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+      <sc-if value="{{ p.confirmDelete }}" hint-placeholder-val="{{ false }}">
+        <div role="alertdialog" aria-labelledby="cf-d-h" style="margin-top:14px;padding:14px 16px;border-radius:10px;background:var(--color-red-100, #fdecec)">
+          <div id="cf-d-h" style="font-size:15px;font-weight:600">Delete this draft?</div>
+          <div style="font-size:14px;color:var(--text-primary);margin-top:4px;text-wrap:pretty">Its notes, calculator values and walk-around inspection are deleted too. This can't be undone.</div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button onClick="{{ p.cancelConfirm }}" class="sp-btn sp-btn-ghost">Cancel</button><button onClick="{{ p.doDelete }}" class="sp-btn sp-btn-danger">Delete draft</button></div>
+        </div>
       </sc-if>
-    </div>
+    </div></sc-if>
     </div>
 
     <div class="ap-a">
 
+    <sc-if value="{{ p.notFull }}" hint-placeholder-val="{{ true }}">
     <div class="sp-card" style="{{ p.stCardStyle }}">
       <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px">
         <div style="flex:1 1 220px;min-width:0">
@@ -260,6 +302,7 @@
         </div>
       </sc-if>
     </div>
+    </sc-if>
 
     <sc-if value="{{ p.notEditing }}" hint-placeholder-val="{{ true }}">
     <div class="sp-card" style="margin-top:16px">
@@ -510,6 +553,8 @@
       </div>
     </sc-if>
 
+    </div>
+    <div class="ap-c" style="{{ p.dimStyle }}" aria-hidden="{{ p.editing }}">
     <sc-if value="{{ p.isCalc }}" hint-placeholder-val="{{ false }}">
       <div class="bc ap-calc" id="ap-calc">
         <div class="bc-head">
@@ -1174,7 +1219,7 @@ class Component extends DCLogic {
     // --- price vs. mileage chart ---
     // The full page is wide, so it gets a short, wide chart instead of a scaled-up panel chart.
     const wide = s.full && window.innerWidth > 1040;
-    const W = wide ? 820 : 460, H = wide ? 230 : 310, L = 62, R = 12, T = 12, B = 34;
+    const W = wide ? 700 : 460, H = wide ? 230 : 310, L = 62, R = 12, T = 12, B = 34;
     const xs = list.map(c => c.miles).concat(a.odo), ys = list.map(c => c.price).concat(a.imv);
     const nice = raw => { const p = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 2.5, 5, 10].map(m => m * p).find(v => v >= raw); };
     const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
