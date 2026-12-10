@@ -30,6 +30,25 @@
   /* Appraisal side panel */
   .sp { position: fixed; top: 0; right: 0; bottom: 0; z-index: 40; width: 580px; max-width: 100vw; box-sizing: border-box; overflow-y: auto; background: var(--surface-primary-1); box-shadow: -10px 0 30px rgba(13,23,34,.14); padding: 20px 20px 32px; }
   .sp-card { border: 1px solid var(--stroke-secondary-1); border-radius: 12px; padding: 16px; }
+  /* One appraisal view, two widths. In the panel everything stacks (notes last); the full page uses two columns
+     and shows Overview, Calculator and Comps together instead of as tabs. */
+  .sp { display: flex; flex-direction: column; }
+  .sp .ap-a, .sp .ap-b { display: contents; }
+  .sp .ap-notes { order: 10; margin-top: 20px; padding-top: 24px; border-top: 1px solid var(--stroke-secondary-1); }
+  .sp-full { display: grid; grid-template-columns: minmax(340px, 5fr) minmax(0, 8fr); gap: 0 28px; align-items: start; box-sizing: border-box; padding: 24px max(24px, calc((100vw - 1440px) / 2)) 64px; }
+  .sp-full > .ap-head { grid-column: 1 / -1; padding-bottom: 4px; }
+  .sp-full .sp-card, .sp-full .bc { background: #fff; }
+  .sp-full .ap-a > .sp-card:first-child { margin-top: 20px !important; }
+  .sp-full .ap-notes { margin-top: 16px; padding: 16px; border: 1px solid var(--stroke-secondary-1); border-radius: 12px; background: #fff; }
+  .sp-full .ap-bin { display: flex; flex-direction: column; }
+  .sp-full .ap-rec { order: 0; padding: 2px 4px 0; }
+  .sp-full .ap-ov { order: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 20px; align-items: start; }
+  .sp-full .ap-calc { order: 2; margin-top: 20px; }
+  .sp-full .ap-comps { order: 3; margin-top: 20px !important; padding: 20px; border: 1px solid var(--stroke-secondary-1); border-radius: 14px; background: #fff; }
+  .sp-full .cp-filters { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  @media (max-width: 1180px) { .sp-full .cp-filters { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .sp-full { padding: 16px 16px 48px; } .sp-full .ap-thumb { width: 96px !important; height: 54px !important; } .sp-full .ap-title { font-size: 20px !important; line-height: 26px !important; } }
+  @media (max-width: 1040px) { .sp-full { grid-template-columns: minmax(0, 1fr); } .sp-full .ap-ov { grid-template-columns: minmax(0, 1fr); } }
   .sp-circle { flex: none; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 1px solid var(--text-primary); border-radius: 50%; background: #fff; color: var(--text-primary); cursor: pointer; }
   .sp-circle:hover { background: var(--surface-primary-2); }
   .sp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 24px; margin-top: 14px; }
@@ -86,7 +105,7 @@
     <div style="font-size:13px;color:var(--color-livid-400)">Prime Motors</div>
   </div>
 
-  <main class="al-main" style="max-width:1520px;margin:0 auto;padding:24px 32px 56px;display:flex;flex-direction:column;gap:16px">
+  <main class="al-main" style="{{ mainStyle }}">
 
     <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px">
       <div style="flex:1 1 280px;min-width:0">
@@ -145,7 +164,7 @@
               <div role="cell"><span style="{{ r.statusStyle }}">{{ r.statusLabel }}</span></div>
               <div role="cell" style="font-size:14px;font-weight:600">{{ r.offer }}</div>
               <div role="cell"><div style="font-size:13px">{{ r.updated }}</div><div style="{{ r.noteStyle }}">{{ r.note }}</div></div>
-              <div role="cell" style="text-align:right"><button onClick="{{ r.open }}" aria-label="{{ r.actionLabel }}" style="{{ r.actionStyle }}">{{ r.action }}</button></div>
+              <div role="cell" style="text-align:right"><button onClick="{{ r.act }}" aria-label="{{ r.actionLabel }}" style="{{ r.actionStyle }}">{{ r.action }}</button></div>
             </div>
           </sc-for>
         </div>
@@ -164,17 +183,31 @@
   </main>
 
   <sc-if value="{{ panelOpen }}" hint-placeholder-val="{{ false }}">
-  <aside class="sp" role="dialog" aria-label="{{ p.title }}">
+  <aside class="{{ p.asideClass }}" role="{{ p.asideRole }}" aria-label="{{ p.title }}">
 
+    <div class="ap-head">
+    <sc-if value="{{ p.isFull }}" hint-placeholder-val="{{ false }}">
+      <nav aria-label="Breadcrumb" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:18px">
+        <button onClick="{{ p.backToList }}" class="sp-btn sp-btn-sec" style="gap:8px" style-hover="background:var(--surface-primary-2)"><span aria-hidden="true">←</span>Back to appraisals</button>
+        <span style="font-size:13px;color:var(--text-midtone);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Appraisals <span aria-hidden="true">/</span> {{ p.title }}</span>
+        <button onClick="{{ p.toPanel }}" class="sp-btn sp-btn-ghost" style="margin-left:auto;gap:8px" style-hover="background:var(--surface-primary-1)" title="Show this appraisal in a panel next to the list"><svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><rect x="1" y="1" width="14" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M9.5 1v12" stroke="currentColor" stroke-width="1.5"/></svg>Side panel view</button>
+      </nav>
+    </sc-if>
     <div style="display:flex;align-items:flex-start;gap:14px">
-      <div style="flex:none;width:120px;height:56px;border-radius:4px;overflow:hidden;background:var(--color-livid-200, #e6e8eb)">{{ p.thumb }}</div>
+      <div class="ap-thumb" style="{{ p.thumbBoxStyle }}">{{ p.thumb }}</div>
       <div style="flex:1 1 auto;min-width:0;padding-top:4px">
-        <div style="font-size:16px;font-weight:600;line-height:20px">{{ p.title }}</div>
+        <div class="ap-title" style="{{ p.titleStyle }}">{{ p.title }}</div>
         <div style="font-size:14px;color:var(--text-midtone);margin-top:6px">{{ p.sub }}</div>
       </div>
       <button class="sp-circle" onClick="{{ p.toggleSave }}" aria-pressed="{{ p.saved }}" aria-label="Bookmark" title="{{ p.saveTip }}"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M2 1.5h10v13l-5-3.5-5 3.5z" fill="{{ p.saveFill }}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
+      <sc-if value="{{ p.notFull }}" hint-placeholder-val="{{ true }}">
+      <button class="sp-circle" onClick="{{ p.toFull }}" aria-label="Open full page" title="Open full page"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M8.5 1.5h4v4M12.5 1.5 8 6M5.5 12.5h-4v-4M1.5 12.5 6 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button class="sp-circle" onClick="{{ closePanel }}" aria-label="Close panel"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+      </sc-if>
     </div>
+    </div>
+
+    <div class="ap-a">
 
     <div class="sp-card" style="{{ p.stCardStyle }}">
       <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px">
@@ -256,7 +289,7 @@
 
     <sc-if value="{{ p.hasSavedMsg }}" hint-placeholder-val="{{ false }}"><div role="status" style="margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--color-green-100, #eaf6ee);color:var(--color-green-700);font-size:14px">{{ p.savedMsg }}</div></sc-if>
 
-    <div style="{{ p.dimStyle }}" aria-hidden="{{ p.editing }}">
+    <div class="ap-dim" style="{{ p.dimStyle }}" aria-hidden="{{ p.editing }}">
 
     <div class="sp-card" style="margin-top:20px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px">
       <span aria-hidden="true" style="flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:var(--surface-primary-2);font-size:19px">🔍</span>
@@ -317,6 +350,20 @@
     </section>
     </sc-if>
 
+    </div>
+    <div class="ap-notes">
+      <label for="sp-notes" style="display:block;font-size:15px;font-weight:600">Notes</label>
+      <textarea id="sp-notes" value="{{ p.noteDraft }}" onInput="{{ p.onNote }}" maxlength="2000" rows="1" placeholder="Add a note for your team. Notes save automatically." aria-describedby="sp-notes-st" style="display:block;width:100%;box-sizing:border-box;margin-top:10px;min-height:44px;padding:11px 12px;border:1px solid var(--stroke-secondary-2);border-radius:8px;font-size:15px;color:var(--text-primary);resize:vertical"></textarea>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:8px">
+        <span style="font-size:13px;color:var(--text-midtone)">{{ p.noteCount }}</span>
+        <span id="sp-notes-st" role="status" style="margin-left:auto;font-size:13px;color:var(--color-green-700)">{{ p.noteSaved }}</span>
+      </div>
+    </div>
+    </div>
+
+    <div class="ap-b">
+    <div class="ap-bin" style="{{ p.dimStyle }}" aria-hidden="{{ p.editing }}">
+    <div class="ap-rec">
     <div style="display:flex;align-items:flex-start;gap:16px;margin-top:22px">
       <span style="{{ p.recStyle }}">{{ p.rec }}</span>
       <div style="font-size:15px;line-height:20px">Recommendation based on <span style="{{ p.recTone }}">{{ p.why1 }}</span>, <span style="{{ p.recTone }}">{{ p.why2 }}</span>, and <span style="{{ p.recTone }}">{{ p.why3 }}</span>. <button onClick="{{ noop }}" class="sp-link" style="font-size:15px">Learn more</button></div>
@@ -327,11 +374,16 @@
       <button onClick="{{ p.rateDown }}" aria-pressed="{{ p.ratedDown }}" aria-label="Bad recommendation" style="{{ p.downStyle }}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="transform:scaleY(-1)"><path d="M7 10v11H3V10zM7 10l4-8c1.7 0 2.6 1.1 2.3 2.8L12.8 9H19a2 2 0 0 1 2 2.3l-1.3 7.7a2 2 0 0 1-2 1.7H7" fill="{{ p.downFill }}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
     </div>
 
+    </div>
+    <sc-if value="{{ p.showTabs }}" hint-placeholder-val="{{ true }}">
     <div role="tablist" aria-label="Appraisal views" style="display:flex;gap:4px;margin-top:22px;padding:3px;border:1px solid var(--stroke-secondary-2);border-radius:60px;background:var(--surface-primary-2)">
       <sc-for list="{{ p.tabs }}" as="t" hint-placeholder-count="3"><button role="tab" aria-selected="{{ t.on }}" onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.label }}</button></sc-for>
     </div>
 
+    </sc-if>
+
     <sc-if value="{{ p.isOverview }}" hint-placeholder-val="{{ true }}">
+      <div class="ap-ov">
       <div class="sp-card" style="margin-top:16px">
         <div style="display:flex;align-items:center;gap:8px">
           <div style="font-size:15px;font-weight:600"><span class="sp-dot">Instant Market Value™</span></div>
@@ -381,10 +433,12 @@
           <div style="margin-left:auto;display:flex;gap:6px"><sc-for list="{{ p.carfax }}" as="c" hint-placeholder-count="6"><span class="sp-ticon" title="{{ c.title }}" style="{{ c.style }}">{{ c.icon }}</span></sc-for></div>
         </div>
       </div>
+      </div>
     </sc-if>
 
     <sc-if value="{{ p.isComps }}" hint-placeholder-val="{{ false }}">
-      <div style="margin-top:16px">
+      <div class="ap-comps" style="margin-top:16px">
+        <sc-if value="{{ p.isFull }}" hint-placeholder-val="{{ false }}"><h2 style="margin:0 0 4px;font-size:17px;font-weight:600">Comps</h2></sc-if>
         <div style="font-size:15px;color:var(--text-midtone)">Compare your inventory to similar listings</div>
         <div class="cp-filters">
           <sc-for list="{{ p.cFilters }}" as="f" hint-placeholder-count="7"><div style="min-width:0"><label for="{{ f.id }}" style="display:block;font-size:14px;margin-bottom:4px">{{ f.label }}</label><select id="{{ f.id }}" class="cp-sel" value="{{ f.value }}" onChange="{{ f.onChange }}" style="{{ f.style }}"><sc-for list="{{ f.opts }}" as="o" hint-placeholder-count="4"><option value="{{ o.value }}" selected="{{ o.selected }}">{{ o.label }}</option></sc-for></select></div></sc-for>
@@ -432,7 +486,7 @@
     </sc-if>
 
     <sc-if value="{{ p.isCalc }}" hint-placeholder-val="{{ false }}">
-      <div class="bc">
+      <div class="bc ap-calc" id="ap-calc">
         <div class="bc-head">
           <span style="font-size:16px;font-weight:600">Bid Calculator</span>
           <span role="status" style="display:inline-flex;align-items:center;height:26px;padding:0 9px;border-radius:5px;background:#e3f1fb;color:#1c5f93;font-size:14px">{{ p.bcSolving }}</span>
@@ -474,16 +528,7 @@
     </sc-if>
 
     </div>
-
-    <div style="margin-top:20px;padding-top:24px;border-top:1px solid var(--stroke-secondary-1)">
-      <label for="sp-notes" style="display:block;font-size:15px;font-weight:600">Notes</label>
-      <textarea id="sp-notes" value="{{ p.noteDraft }}" onInput="{{ p.onNote }}" maxlength="2000" rows="1" placeholder="Add a note for your team. Notes save automatically." aria-describedby="sp-notes-st" style="display:block;width:100%;box-sizing:border-box;margin-top:10px;min-height:44px;padding:11px 12px;border:1px solid var(--stroke-secondary-2);border-radius:8px;font-size:15px;color:var(--text-primary);resize:vertical"></textarea>
-      <div style="display:flex;align-items:center;gap:10px;margin-top:8px">
-        <span style="font-size:13px;color:var(--text-midtone)">{{ p.noteCount }}</span>
-        <span id="sp-notes-st" role="status" style="margin-left:auto;font-size:13px;color:var(--color-green-700)">{{ p.noteSaved }}</span>
-      </div>
     </div>
-    <div style="margin-top:20px;border-top:1px solid var(--stroke-secondary-1)"></div>
   </aside>
   </sc-if>
 
@@ -751,7 +796,7 @@ class Component extends DCLogic {
     edits: {}, editing: false, form: null, optOpen: false, justSaved: null,
     cf: null, cSort: { key: "lot", dir: 1 }, cPage: 0, cPer: 5,
     calcDraft: null, calcSavedId: null, calcDefaults: { ...CALC_DEFAULTS }, defaultsOpen: false, defaultsDraft: null,
-    added: loadAdded(), nv: null, wa: null, waScale: 1, rowPatch: {}, deleted: {}, smcResent: {}, noticeSeen: {}, expiring: false, bookmarkedOnly: false, confirm: null, toast: null,
+    added: loadAdded(), nv: null, wa: null, waScale: 1, full: false, rowPatch: {}, deleted: {}, smcResent: {}, noticeSeen: {}, expiring: false, bookmarkedOnly: false, confirm: null, toast: null,
     ...loadSaved() };
 
   // Every appraisal: ones started in this session first, then the sample rows.
@@ -865,7 +910,8 @@ class Component extends DCLogic {
       appraiser: APPRAISER_ME, initOpts: pick.options, initType: pick.type, autoOdo: d.autoOdo, checkDate: d.checkDate, isNew: true };
     const added = [row, ...this.state.added];
     try { localStorage.setItem(ADDED_KEY, JSON.stringify(added)); } catch (e) {}
-    this.setState({ added, nv: null, q: "", status: "all", source: "all", last30: false, sortKey: "saved", sortDir: "asc", open: id, ...this.panelReset() });
+    this.setState({ added, nv: null, q: "", status: "all", source: "all", last30: false, sortKey: "saved", sortDir: "asc" });
+    this.goFull(id); // starting an appraisal is focused work, so it opens as a full page
   }
 
   nvVals(all) {
@@ -947,6 +993,7 @@ class Component extends DCLogic {
       if (this.state.wa) { this.closeWa(); return; }
       if (this.state.nv) { if (this.state.nv.optOpen) this.setNv({ optOpen: false }); else this.setState({ nv: null }); return; }
       if (this.state.open == null) return;
+      if (this.state.full) { if (this.state.confirm) this.setState({ confirm: null }); else if (this.state.optOpen) this.setState({ optOpen: false }); else if (this.state.editing) this.setState({ editing: false, form: null }); return; }
       if (this.state.confirm) this.setState({ confirm: null });
       else if (this.state.optOpen) this.setState({ optOpen: false });
       else if (this.state.editing) this.setState({ editing: false, form: null });
@@ -963,12 +1010,15 @@ class Component extends DCLogic {
     window.addEventListener("storage", this.onInsp);
     window.addEventListener("focus", this.onInsp);
     // Coming back from the walk-around without an opener tab: reopen that appraisal.
-    const openId = parseInt(new URLSearchParams(location.search).get("open"), 10);
-    if (this.rowsAll().some(a => a.id === openId)) this.setState({ open: openId });
+    this.syncFromUrl();
+    // Browser Back/Forward moves between the list, the panel and the full page.
+    this.onPop = () => { if (this.closeAfterPop) { this.closeAfterPop = false; this.closePanel(); } else this.syncFromUrl(); };
+    window.addEventListener("popstate", this.onPop);
   }
   componentWillUnmount() {
     document.removeEventListener("keydown", this.onKey);
     window.removeEventListener("message", this.onMsg);
+    window.removeEventListener("popstate", this.onPop);
     window.removeEventListener("resize", this.onResize);
     window.removeEventListener("storage", this.onInsp);
     window.removeEventListener("focus", this.onInsp);
@@ -1017,8 +1067,30 @@ class Component extends DCLogic {
   money(n) { if (n == null) return "—"; const r = Math.round(n) || 0; return (r < 0 ? "−$" : "$") + Math.abs(r).toLocaleString("en-US"); }
   age(d) { return d === 0 ? "Today" : d === 1 ? "Yesterday" : d + " days ago"; }
   panelReset() { return { confirm: null, tab: "overview", imvTable: false, noteDraft: null, noteSavedId: null, editing: false, form: null, optOpen: false, justSaved: null, cf: null, cSort: { key: "lot", dir: 1 }, cPage: 0, calcDraft: null, calcSavedId: null, defaultsOpen: false, defaultsDraft: null, smcOpen: false }; }
-  openPanel(id) { this.setState(st => st.open === id ? {} : { open: id, ...this.panelReset() }); }
-  closePanel() { this.setState({ open: null, ...this.panelReset() }); }
+  // ---------- Side panel ↔ full page ↔ list. The URL says which: ?open=<id> is the panel, &view=full the full page. ----------
+  urlFor(id, full) { return location.pathname + (id == null ? "" : "?open=" + encodeURIComponent(id) + (full ? "&view=full" : "")); }
+  syncFromUrl() {
+    const q = new URLSearchParams(location.search), id = parseInt(q.get("open"), 10);
+    const ok = this.rowsAll().some(a => a.id === id);
+    this.setState(st => ({ open: ok ? id : null, full: ok && q.get("view") === "full", ...(st.open === (ok ? id : null) ? {} : this.panelReset()) }));
+  }
+  openPanel(id) {
+    if (this.state.open !== id) history.replaceState(null, "", this.urlFor(id, false));
+    this.setState(st => st.open === id ? {} : { open: id, full: false, ...this.panelReset() });
+  }
+  closePanel() { history.replaceState(null, "", this.urlFor(null)); this.setState({ open: null, full: false, ...this.panelReset() }); }
+  // Expanding keeps the tab-free full page's own history entry, so the browser's Back button returns to the list.
+  goFull(id) {
+    history.pushState({ cgFull: true }, "", this.urlFor(id, true));
+    this.setState(st => ({ open: id, full: true, ...(st.open === id ? { tab: "overview" } : this.panelReset()) }));
+    window.scrollTo(0, 0);
+  }
+  toPanel() { history.replaceState(null, "", this.urlFor(this.state.open, false)); this.setState({ full: false }); }
+  backToList() {
+    // Step back in history so the browser's Back button stays in sync, then land on the plain list (no panel).
+    if (history.state && history.state.cgFull) { this.closeAfterPop = true; history.back(); }
+    else { history.replaceState(null, "", this.urlFor(null)); this.setState({ open: null, full: false, ...this.panelReset() }); }
+  }
 
   // The vehicle as currently described: the seed row plus any saved edits, with market values moved by the change in trim, engine, options and mileage.
   eff(a) {
@@ -1352,7 +1424,7 @@ class Component extends DCLogic {
       stMetaStyle: "font-size:13px;" + (base.status === "draft" && left <= 3 ? "font-weight:600;color:var(--color-red-700)" : "color:var(--text-midtone)"),
       stLine: line, stCardStyle: "margin-top:20px;" + (base.status === "draft" && left <= 3 ? "border-color:var(--color-red-500)" : ""),
       stIsNew: base.status === "new", stIsDraft: base.status === "draft", stIsDone: base.status === "completed",
-      startAppraisal: () => { this.touch(id); toast("Appraisal started and assigned to you"); },
+      startAppraisal: () => { this.touch(id); toast("Appraisal started and assigned to you"); if (!s.full) this.goFull(id); },
       askComplete: () => this.setState({ confirm: "complete" }), askDelete: () => this.setState({ confirm: "delete" }), cancelConfirm: close,
       confirmComplete: s.confirm === "complete", confirmDelete: s.confirm === "delete",
       cfTitle: finalOffer > 0 ? "Complete with a final " + word + " of " + this.money(finalOffer) + "?" : "This appraisal can't be completed yet",
@@ -1369,12 +1441,13 @@ class Component extends DCLogic {
       reopen: () => { this.patchRow(id, { status: "draft", offer: null, reopenedFrom: base.offer, completedAt: null, touchedAt: Date.now() }); toast("Appraisal reopened as a draft"); },
       doDelete: () => {
         try { ["cg-walkaround:", "cg-customer-offer:"].forEach(k => localStorage.removeItem(k + id)); } catch (e) {}
+        history.replaceState(null, "", this.urlFor(null));
         const isAdded = this.state.added.some(r => r.id === id);
         this.setState(st => {
           const added = st.added.filter(r => r.id !== id);
           if (isAdded) { try { localStorage.setItem(ADDED_KEY, JSON.stringify(added)); } catch (e) {} }
           const drop = obj => { const o = { ...obj }; delete o[id]; return o; };
-          return { added, deleted: isAdded ? st.deleted : { ...st.deleted, [id]: true }, notes: drop(st.notes), calc: drop(st.calc), edits: drop(st.edits), rowPatch: drop(st.rowPatch), open: null, ...this.panelReset() };
+          return { added, deleted: isAdded ? st.deleted : { ...st.deleted, [id]: true }, notes: drop(st.notes), calc: drop(st.calc), edits: drop(st.edits), rowPatch: drop(st.rowPatch), open: null, full: false, ...this.panelReset() };
         });
         toast("Draft deleted");
       }
@@ -1466,6 +1539,11 @@ class Component extends DCLogic {
 
     return {
       title: [a.year, a.make, a.model, a.trim].join(" "),
+      isFull: !!s.full, notFull: !s.full, asideClass: s.full ? "sp-full" : "sp", asideRole: s.full ? "main" : "dialog",
+      toFull: () => this.goFull(base.id), toPanel: () => this.toPanel(), backToList: () => this.backToList(),
+      titleStyle: s.full ? "font-family:var(--text-family-rund-display);font-size:26px;font-weight:600;line-height:32px" : "font-size:16px;font-weight:600;line-height:20px",
+      thumbBoxStyle: "flex:none;border-radius:" + (s.full ? 8 : 4) + "px;overflow:hidden;background:var(--color-livid-200, #e6e8eb);width:" + (s.full ? 160 : 120) + "px;height:" + (s.full ? 90 : 56) + "px",
+      showTabs: !s.full,
       sub: a.odo.toLocaleString("en-US") + " mi • " + a.vin,
       thumb: a.img ? E("img", { src: a.img, alt: "", style: { width: "100%", height: "100%", objectFit: "cover", display: "block" } }) : null,
       saved: !!s.bookmarks[a.id], saveFill: s.bookmarks[a.id] ? "currentColor" : "none",
@@ -1490,7 +1568,8 @@ class Component extends DCLogic {
       rateUp: () => this.setState(st => ({ ratings: { ...st.ratings, [a.id]: st.ratings[a.id] === 1 ? 0 : 1 } })),
       rateDown: () => this.setState(st => ({ ratings: { ...st.ratings, [a.id]: st.ratings[a.id] === -1 ? 0 : -1 } })),
       tabs: [["overview", "Overview"], ["comps", "Comps"], ["calc", "Calculator"]].map(([k, l]) => ({ label: l, on: s.tab === k, pick: () => this.setState({ tab: k }), style: pill(s.tab === k) })),
-      isOverview: s.tab === "overview", isComps: s.tab === "comps", isCalc: s.tab === "calc",
+      // The full page has room for everything, so it shows all three instead of tabs.
+      isOverview: s.full || s.tab === "overview", isComps: s.full || s.tab === "comps", isCalc: s.full || s.tab === "calc",
 
       imv: this.money(a.imv), mds: a.mds,
       mdsArrow: a.mdsD > 0 ? "▲" : a.mdsD < 0 ? "▼" : "", mdsTone: "font-size:10px;color:" + (a.mdsD > 0 ? "var(--color-red-600)" : "var(--color-green-700)"),
@@ -1501,7 +1580,7 @@ class Component extends DCLogic {
       toggleImvTable: () => this.setState(st => ({ imvTable: !st.imvTable })),
       dealRows: DEAL_BANDS.map((b, i) => ({ label: b[0], dot: "width:10px;height:10px;border-radius:50%;background:" + b[1],
         range: i === 0 ? "Under " + this.money(r10(a.imv * DEAL_CUTS[0])) : i === 4 ? "Over " + this.money(r10(a.imv * DEAL_CUTS[3])) : this.money(r10(a.imv * DEAL_CUTS[i - 1])) + " – " + this.money(r10(a.imv * DEAL_CUTS[i]) - 10) })),
-      bb: this.money(a.bb), mmr: this.money(a.mmr), toCalc: () => this.setState({ tab: "calc" }),
+      bb: this.money(a.bb), mmr: this.money(a.mmr), toCalc: () => { if (s.full) { const el = document.getElementById("ap-calc"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); } else this.setState({ tab: "calc" }); },
 
       chips: [
         ...(a.fleet ? [{ label: "Lease/Fleet", style: chipRed }] : []),
@@ -1572,6 +1651,8 @@ class Component extends DCLogic {
       return {
         rowClass: s.open === a.id ? "al-row al-sel" : "al-row",
         open: e => { if (e) e.stopPropagation(); this.openPanel(a.id); },
+        // "Start" begins focused work, so it goes straight to the full page; View and Continue open the panel.
+        act: e => { if (e) e.stopPropagation(); if (a.status === "new") { this.touch(a.id); this.goFull(a.id); } else this.openPanel(a.id); },
         vehicle: a.vehicleName + " " + a.trim, sub: a.odo.toLocaleString("en-US") + " mi", vin: a.vin,
         appraiser: a.appraiser || "Not assigned", appraiserStyle: "font-size:14px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:" + (a.appraiser ? "var(--text-primary)" : "var(--text-midtone)"),
         appraiserTip: a.status === "draft" ? "Started this appraisal" : a.status === "completed" ? "Completed this appraisal" : "No one has started this appraisal yet",
@@ -1626,6 +1707,7 @@ class Component extends DCLogic {
       rows, empty: rows.length === 0,
 
       startNew: () => this.startNew(), ...this.nvVals(all), ...this.waVals(),
+      mainStyle: s.full && openRow ? "display:none" : "max-width:1520px;margin:0 auto;padding:24px 32px 56px;display:flex;flex-direction:column;gap:16px",
       panelOpen: !!openRow, closePanel: () => this.closePanel(), noop: () => {},
       p: openRow ? this.panelVals(openRow) : {}
     };
