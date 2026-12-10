@@ -44,7 +44,9 @@
   .sp-full .ap-rec, .sp-full .ap-wa, .sp-full .ap-cs { display: none !important; }
   .sp-full .ap-hrec { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 14px; }
   .sp-full .ap-ctas { flex: none; display: flex; align-items: center; gap: 10px; }
-  .sp-full .ap-ov { order: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 20px; align-items: start; }
+  .sp-full .ap-ov { order: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 20px; align-items: stretch; }
+  .sp-full .sp-card, .sp-full .ap-notes, .sp-full .bc, .sp-full .ap-comps { margin-top: 20px !important; border-radius: 12px; }
+  .sp-full .sp-card, .sp-full .ap-notes { padding: 20px; }
   .sp-full .ap-ov > .sp-card { margin-top: 20px !important; }
   .sp-full .ap-ov > .sp-card:first-child { order: 2; }
   .sp-full .ap-calc { order: 3; margin-top: 20px; }
@@ -1170,7 +1172,9 @@ class Component extends DCLogic {
     const views = Math.round(avg(list, "views")), leads = Math.round(avg(list, "leads") * 10) / 10;
 
     // --- price vs. mileage chart ---
-    const W = 460, H = 310, L = 62, R = 12, T = 12, B = 34;
+    // The full page is wide, so it gets a short, wide chart instead of a scaled-up panel chart.
+    const wide = s.full && window.innerWidth > 1040;
+    const W = wide ? 820 : 460, H = wide ? 230 : 310, L = 62, R = 12, T = 12, B = 34;
     const xs = list.map(c => c.miles).concat(a.odo), ys = list.map(c => c.price).concat(a.imv);
     const nice = raw => { const p = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 2.5, 5, 10].map(m => m * p).find(v => v >= raw); };
     const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
