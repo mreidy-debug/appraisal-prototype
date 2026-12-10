@@ -41,13 +41,19 @@
   .sp-full .ap-a > .sp-card:first-child { margin-top: 20px !important; }
   .sp-full .ap-notes { margin-top: 16px; padding: 16px; border: 1px solid var(--stroke-secondary-1); border-radius: 12px; background: #fff; }
   .sp-full .ap-bin { display: flex; flex-direction: column; }
-  .sp-full .ap-rec { order: 0; padding: 2px 4px 0; }
+  .sp-full .ap-rec, .sp-full .ap-wa, .sp-full .ap-cs { display: none !important; }
+  .sp-full .ap-hrec { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 14px; }
+  .sp-full .ap-ctas { flex: none; display: flex; align-items: center; gap: 10px; }
   .sp-full .ap-ov { order: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 20px; align-items: start; }
-  .sp-full .ap-calc { order: 2; margin-top: 20px; }
-  .sp-full .ap-comps { order: 3; margin-top: 20px !important; padding: 20px; border: 1px solid var(--stroke-secondary-1); border-radius: 14px; background: #fff; }
+  .sp-full .ap-ov > .sp-card { margin-top: 20px !important; }
+  .sp-full .ap-ov > .sp-card:first-child { order: 2; }
+  .sp-full .ap-calc { order: 3; margin-top: 20px; }
+  .sp-full .bc-left, .sp-full .bc-in:disabled, .sp-full .bc-big:disabled { background: #fff; }
+  .sp-full .ap-comps { order: 2; margin-top: 20px !important; padding: 20px; border: 1px solid var(--stroke-secondary-1); border-radius: 14px; background: #fff; }
   .sp-full .cp-filters { grid-template-columns: repeat(7, minmax(0, 1fr)); }
   @media (max-width: 1180px) { .sp-full .cp-filters { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   @media (max-width: 600px) { .sp-full { padding: 16px 16px 48px; } .sp-full .ap-thumb { width: 96px !important; height: 54px !important; } .sp-full .ap-title { font-size: 20px !important; line-height: 26px !important; } }
+  @media (max-width: 860px) { .sp-full .ap-hrow { flex-wrap: wrap; } .sp-full .ap-hcol { flex-basis: 0 !important; } .sp-full .ap-ctas { order: 5; width: 100%; flex-wrap: wrap; } }
   @media (max-width: 1040px) { .sp-full { grid-template-columns: minmax(0, 1fr); } .sp-full .ap-ov { grid-template-columns: minmax(0, 1fr); } }
   .sp-circle { flex: none; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 1px solid var(--text-primary); border-radius: 50%; background: #fff; color: var(--text-primary); cursor: pointer; }
   .sp-circle:hover { background: var(--surface-primary-2); }
@@ -193,12 +199,29 @@
         <button onClick="{{ p.toPanel }}" class="sp-btn sp-btn-ghost" style="margin-left:auto;gap:8px" style-hover="background:var(--surface-primary-1)" title="Show this appraisal in a panel next to the list"><svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><rect x="1" y="1" width="14" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M9.5 1v12" stroke="currentColor" stroke-width="1.5"/></svg>Side panel view</button>
       </nav>
     </sc-if>
-    <div style="display:flex;align-items:flex-start;gap:14px">
+    <div class="ap-hrow" style="display:flex;align-items:flex-start;gap:14px">
       <div class="ap-thumb" style="{{ p.thumbBoxStyle }}">{{ p.thumb }}</div>
-      <div style="flex:1 1 auto;min-width:0;padding-top:4px">
+      <div class="ap-hcol" style="flex:1 1 auto;min-width:0;padding-top:4px">
         <div class="ap-title" style="{{ p.titleStyle }}">{{ p.title }}</div>
         <div style="font-size:14px;color:var(--text-midtone);margin-top:6px">{{ p.sub }}</div>
+        <sc-if value="{{ p.isFull }}" hint-placeholder-val="{{ false }}">
+        <div class="ap-hrec" style="{{ p.dimStyle }}">
+          <span style="{{ p.recStyle }}">{{ p.rec }}</span>
+          <div style="flex:1 1 320px;min-width:0;font-size:14px;line-height:20px">Recommendation based on <span style="{{ p.recTone }}">{{ p.why1 }}</span>, <span style="{{ p.recTone }}">{{ p.why2 }}</span>, and <span style="{{ p.recTone }}">{{ p.why3 }}</span>. <button onClick="{{ noop }}" class="sp-link" style="font-size:14px">Learn more</button></div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text-midtone)">
+            Rate it
+            <button onClick="{{ p.rateUp }}" aria-pressed="{{ p.ratedUp }}" aria-label="Good recommendation" style="{{ p.upStyle }}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v11H3V10zM7 10l4-8c1.7 0 2.6 1.1 2.3 2.8L12.8 9H19a2 2 0 0 1 2 2.3l-1.3 7.7a2 2 0 0 1-2 1.7H7" fill="{{ p.upFill }}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
+            <button onClick="{{ p.rateDown }}" aria-pressed="{{ p.ratedDown }}" aria-label="Bad recommendation" style="{{ p.downStyle }}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="transform:scaleY(-1)"><path d="M7 10v11H3V10zM7 10l4-8c1.7 0 2.6 1.1 2.3 2.8L12.8 9H19a2 2 0 0 1 2 2.3l-1.3 7.7a2 2 0 0 1-2 1.7H7" fill="{{ p.downFill }}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
+          </div>
+        </div>
+        </sc-if>
       </div>
+      <sc-if value="{{ p.isFull }}" hint-placeholder-val="{{ false }}">
+      <div class="ap-ctas">
+        <button onClick="{{ p.openWa }}" aria-haspopup="dialog" title="{{ p.waLine }}" style="{{ p.waBtnStyle }}" style-hover="filter:brightness(.95)">{{ p.waCta }}</button>
+        <button onClick="{{ p.openSummary }}" disabled="{{ p.csBlocked }}" title="{{ p.csLine }}" aria-label="View customer summary (opens in a new tab)" class="sp-btn sp-btn-sec" style="gap:6px;white-space:nowrap" style-hover="background:var(--surface-primary-2)">View customer summary <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 1.5h6v6M10.5 1.5 4 8M8.5 7.5v3h-7v-7h3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      </sc-if>
       <button class="sp-circle" onClick="{{ p.toggleSave }}" aria-pressed="{{ p.saved }}" aria-label="Bookmark" title="{{ p.saveTip }}"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M2 1.5h10v13l-5-3.5-5 3.5z" fill="{{ p.saveFill }}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
       <sc-if value="{{ p.notFull }}" hint-placeholder-val="{{ true }}">
       <button class="sp-circle" onClick="{{ p.toFull }}" aria-label="Open full page" title="Open full page"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M8.5 1.5h4v4M12.5 1.5 8 6M5.5 12.5h-4v-4M1.5 12.5 6 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -291,13 +314,13 @@
 
     <div class="ap-dim" style="{{ p.dimStyle }}" aria-hidden="{{ p.editing }}">
 
-    <div class="sp-card" style="margin-top:20px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px">
+    <div class="sp-card ap-wa" style="margin-top:20px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px">
       <span aria-hidden="true" style="flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:var(--surface-primary-2);font-size:19px">🔍</span>
       <div style="flex:1 1 220px;min-width:0"><div style="font-size:15px;font-weight:600">Walk-around inspection</div><div style="{{ p.waLineStyle }}">{{ p.waLine }}</div></div>
       <button onClick="{{ p.openWa }}" aria-haspopup="dialog" style="{{ p.waBtnStyle }}" style-hover="filter:brightness(.95)">{{ p.waCta }}</button>
     </div>
 
-    <div class="sp-card" style="margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px">
+    <div class="sp-card ap-cs" style="margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px">
       <span aria-hidden="true" style="flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:var(--surface-primary-2);font-size:19px">📄</span>
       <div style="flex:1 1 220px;min-width:0"><div style="font-size:15px;font-weight:600">Customer summary</div><div style="{{ p.csLineStyle }}">{{ p.csLine }}</div></div>
       <button onClick="{{ p.openSummary }}" disabled="{{ p.csBlocked }}" aria-label="View customer summary (opens in a new tab)" class="sp-btn sp-btn-sec" style="gap:6px" style-hover="background:var(--surface-primary-2)">View customer summary <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 1.5h6v6M10.5 1.5 4 8M8.5 7.5v3h-7v-7h3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
