@@ -36,6 +36,8 @@
   @media (max-height: 820px) { .v6-notes { min-height: 64px !important; } .v6-col { gap: 8px !important; } }
   @media (max-width: 760px) { .v6-shell { flex-direction: column !important; } .v6-aside { position: static !important; height: auto !important; width: 100% !important; flex: none !important; border-left: none !important; border-top: 1px solid var(--stroke-secondary-1); } }
   a { color: var(--text-action-link); } a:hover { color: var(--text-action-hover); }
+  /* Valuation books: one row per book, condition levels as columns */
+  .v6-bkrow { display: grid; grid-template-columns: minmax(130px, 1.3fr) repeat(3, minmax(88px, 1fr)) minmax(170px, 1.8fr); gap: 0 4px; align-items: center; padding: 6px 12px; }
 </style>
 </helmet>
 <div class="v6-root" style="min-height:100vh;background:var(--surface-primary-2);font-family:var(--text-family-graphik);color:var(--text-primary)">
@@ -89,7 +91,8 @@
               </div>
             </div>
           </div>
-          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:14px"><div style="font-family:var(--text-family-rund-display);font-weight:600;font-size:24px;line-height:30px">{{ titleLine }}</div><button onClick="{{ openCarfax }}" aria-label="Open full CARFAX vehicle history report: 3 owners, 1 accident" title="Open full CARFAX report" style="display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 12px;border-radius:60px;border:1px solid var(--stroke-secondary-1);background:var(--surface-primary-1);font-size:12px;color:var(--text-primary);cursor:pointer;white-space:nowrap" style-hover="background:var(--surface-primary-2)"><span style="font-weight:700;letter-spacing:.03rem">CARFAX</span><span style="color:var(--text-midtone)">3 Owners</span><span style="color:var(--color-red-700);font-weight:500">1 Accident</span><span aria-hidden="true" style="color:var(--text-action-link)">↗</span></button></div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:14px"><div style="font-family:var(--text-family-rund-display);font-weight:600;font-size:24px;line-height:30px">{{ titleLine }}</div><span title="CarGurus Instant Market Value, deal rating and market rank at your current price" style="display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px;border-radius:60px;border:1px solid var(--color-blue-600);background:var(--surface-primary-1);font-size:13px;color:var(--text-primary);white-space:nowrap"><span style="font-weight:600">CarGurus IMV {{ imvLabel }}</span><span aria-hidden="true" style="color:var(--text-midtone)">·</span><span aria-hidden="true" style="width:9px;height:9px;border-radius:60px;background:{{ dealDot }};display:inline-block"></span><span>{{ dealLabel }}</span><span aria-hidden="true" style="color:var(--text-midtone)">·</span><span>{{ rankShort }}</span></span></div>
+          <div style="margin-top:6px;font-size:12px;color:var(--text-midtone)">{{ apprLine }}</div>
           <sc-if value="{{ isSv }}" hint-placeholder-val="{{ false }}">
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;margin-top:12px;padding:9px 16px;border:1px solid var(--stroke-secondary-1);border-radius:60px;background:var(--surface-primary-1);font-size:13px;width:fit-content;max-width:100%;box-sizing:border-box">
               <span><span style="font-weight:600">Manheim New England</span> <span style="color:var(--text-midtone)">(MA - Westborough)</span></span>
@@ -102,7 +105,14 @@
 
         <div style="border:1px solid var(--stroke-secondary-1);border-radius:16px;overflow:hidden;background:var(--surface-primary-1)">
           <div style="padding:18px 20px;display:flex;flex-direction:row-reverse;flex-wrap:wrap;align-items:flex-start;gap:20px 24px">
-            <button class="v6-hero" onClick="{{ openGal0 }}" aria-label="Open photo gallery, {{ photoCount }} photos">{{ gal0 }}<span style="position:absolute;right:10px;bottom:10px;font-size:12px;font-weight:500;padding:5px 12px;border-radius:60px;background:rgba(13,23,34,.78);color:#fff">View all {{ photoCount }} photos</span></button>
+            <div style="flex:0 0 340px;max-width:100%;display:flex;flex-direction:column;gap:8px">
+              <button class="v6-hero" onClick="{{ openGal0 }}" aria-label="Open photo gallery, {{ photoCount }} photos" style="flex:none;width:100%">{{ gal0 }}<span style="position:absolute;right:10px;bottom:10px;font-size:12px;font-weight:500;padding:5px 12px;border-radius:60px;background:rgba(13,23,34,.78);color:#fff">View all {{ photoCount }} photos</span></button>
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px">
+                <input id="v6-addph" type="file" accept="image/*" capture="environment" multiple onChange="{{ onAddPhotos }}" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
+                <label for="v6-addph" style="display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 14px;border-radius:60px;border:1px solid var(--stroke-secondary-1);background:var(--surface-primary-1);font-size:12px;font-weight:500;color:var(--text-primary);cursor:pointer" style-hover="background:var(--surface-primary-2)"><span aria-hidden="true">＋</span>Add photos</label>
+                <span style="font-size:11px;color:var(--text-midtone)">{{ addedPhotosNote }}</span>
+              </div>
+            </div>
             <div style="flex:1 1 420px;min-width:0">
             <div class="v6-facts">
               <sc-for list="{{ v6Fields }}" as="vf" hint-placeholder-count="9">
@@ -111,53 +121,64 @@
                   <sc-if value="{{ vf.viewing }}" hint-placeholder-val="{{ true }}">
                     <div style="display:flex;align-items:center;gap:4px;margin-top:4px;min-height:24px"><span style="font-size:14px;font-weight:600;min-width:0;overflow-wrap:anywhere">{{ vf.display }}</span><sc-if value="{{ vf.canEdit }}" hint-placeholder-val="{{ true }}"><button onClick="{{ vf.start }}" aria-label="Edit {{ vf.label }}" title="Edit" style="flex:none;width:24px;height:24px;padding:0;border:none;background:none;border-radius:6px;cursor:pointer;color:var(--text-midtone);display:flex;align-items:center;justify-content:center" style-hover="background:var(--surface-primary-2);color:var(--text-primary)"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.2 2.3a1.6 1.6 0 0 1 2.3 2.3L5.4 12.7 2.5 13.5l.8-2.9z"></path><path d="M10 3.5l2.5 2.5"></path></svg></button></sc-if></div>
                   </sc-if>
-                  <sc-if value="{{ vf.editing }}" hint-placeholder-val="{{ false }}">
-                    <div style="display:flex;align-items:center;gap:4px;margin-top:2px"><input value="{{ vf.draft }}" onChange="{{ vf.onDraft }}" onKeyDown="{{ vf.onKey }}" aria-label="{{ vf.label }}" autofocus style="flex:1 1 auto;min-width:0;width:100%;height:28px;box-sizing:border-box;padding:0 8px;border:1px solid var(--color-blue-600);border-radius:6px;font-size:14px;font-weight:600;background:#fff;color:var(--text-primary)"><button onClick="{{ vf.confirm }}" aria-label="Save {{ vf.label }}" title="Save" style="flex:none;width:28px;height:28px;padding:0;border:none;border-radius:6px;background:var(--surface-action-primary-default);color:#fff;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center" style-hover="background:var(--surface-action-primary-hover)">✓</button></div>
+                  <sc-if value="{{ vf.editSelect }}" hint-placeholder-val="{{ false }}">
+                    <select autofocus aria-label="{{ vf.label }}" onChange="{{ vf.onPick }}" onBlur="{{ vf.cancel }}" onKeyDown="{{ vf.onKey }}" style="display:block;width:100%;height:28px;margin-top:2px;box-sizing:border-box;padding:0 6px;border:1px solid var(--color-blue-600);border-radius:6px;font-size:14px;font-weight:600;background:#fff;color:var(--text-primary)"><sc-for list="{{ vf.opts }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.v }}</option></sc-for></select>
+                  </sc-if>
+                  <sc-if value="{{ vf.editText }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:flex;align-items:center;gap:4px;margin-top:2px"><input value="{{ vf.draft }}" onChange="{{ vf.onDraft }}" onKeyDown="{{ vf.onKey }}" aria-label="{{ vf.label }}" inputmode="{{ vf.inputmode }}" autofocus style="flex:1 1 auto;min-width:0;width:100%;height:28px;box-sizing:border-box;padding:0 8px;border:1px solid var(--color-blue-600);border-radius:6px;font-size:14px;font-weight:600;background:#fff;color:var(--text-primary)"><button onClick="{{ vf.confirm }}" aria-label="Save {{ vf.label }}" title="Save" style="flex:none;width:28px;height:28px;padding:0;border:none;border-radius:6px;background:var(--surface-action-primary-default);color:#fff;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center" style-hover="background:var(--surface-action-primary-hover)">✓</button></div>
                   </sc-if>
                 </div>
               </sc-for>
-              <div style="min-width:0"><div style="font-size:12px;color:var(--text-midtone)">MDS</div><div style="font-size:14px;font-weight:600;margin-top:4px">32 <span style="color:var(--color-green-700);font-size:10px">▼</span> <span style="font-weight:400;font-size:12px;color:var(--text-midtone)">−6 in last 30d</span></div></div>
-              <div style="min-width:0"><div style="font-size:12px;color:var(--text-midtone)">Deal rating at IMV</div><div style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;margin-top:4px"><span style="width:10px;height:10px;border-radius:60px;background:{{ dealDot }};display:inline-block"></span>{{ dealLabel }}</div></div>
               <sc-if value="{{ isSv }}" hint-placeholder-val="{{ false }}">
               <div style="min-width:0"><div style="font-size:12px;color:var(--text-midtone)">Auction condition report</div><div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px"><span style="font-size:14px;font-weight:600">MMR {{ crGrade }}</span><span style="font-size:12px;padding:2px 8px;border-radius:4px;background:var(--color-yellow-300);color:var(--color-yellow-900)">{{ crIssues }}</span><button onClick="{{ openCr }}" style="border:none;background:none;padding:0;font-size:12px;font-weight:500;color:var(--text-action-link);cursor:pointer;text-decoration:underline">Condition report ↗</button></div></div>
               </sc-if>
-              <div style="min-width:0"><div style="font-size:12px;color:var(--text-midtone)">Vehicle Options</div><div style="margin-top:4px"><button onClick="{{ openSticker }}" style="height:28px;padding:0 12px;border-radius:60px;border:1px solid var(--stroke-secondary-1);background:var(--surface-primary-1);font-size:12px;font-weight:500;color:var(--text-primary);cursor:pointer;white-space:nowrap" style-hover="background:var(--surface-primary-2)">View options and sticker</button></div></div>
+              <div style="min-width:0"><div style="font-size:12px;color:var(--text-midtone)">Vehicle options</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px"><button onClick="{{ openOptions }}" aria-haspopup="dialog" style="height:28px;padding:0 12px;border-radius:60px;border:1px solid var(--stroke-secondary-1);background:var(--surface-primary-1);font-size:12px;font-weight:500;color:var(--text-primary);cursor:pointer;white-space:nowrap" style-hover="background:var(--surface-primary-2)">{{ optBtnLabel }}</button><button onClick="{{ openSticker }}" style="height:28px;padding:0 12px;border-radius:60px;border:1px solid var(--stroke-secondary-1);background:var(--surface-primary-1);font-size:12px;font-weight:500;color:var(--text-primary);cursor:pointer;white-space:nowrap" style-hover="background:var(--surface-primary-2)">Window sticker</button></div></div>
             </div>
             </div>
           </div>
           <sc-if value="{{ show.books }}" hint-placeholder-val="{{ true }}">
-          <div style="padding:0 20px 16px">
-            <div style="padding-top:14px;border-top:1px solid var(--stroke-secondary-1);font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:8px">Book values</div>
-            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start">
-              <sc-for list="{{ books }}" as="bk" hint-placeholder-count="3">
-                <div style="flex:0 0 auto;min-width:0">
-                  <button onClick="{{ bk.toggle }}" aria-expanded="{{ bk.open }}" style="display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--stroke-secondary-1);border-radius:10px;background:var(--surface-primary-1);cursor:pointer;font-family:inherit;text-align:left;color:var(--text-primary)" style-hover="background:var(--surface-primary-2)">
-                    <span style="flex:none;font-size:12px;color:var(--text-midtone)">{{ bk.name }}</span>
-                    <span style="flex:none;font-size:15px;font-weight:600">{{ bk.valueLabel }}</span>
-                    <span style="margin-left:4px;font-size:12px;color:var(--text-action-link);white-space:nowrap">{{ bk.grade }} <span style="color:var(--text-midtone);font-size:10px">{{ bk.chev }}</span></span>
-                  </button>
-                  <sc-if value="{{ bk.open }}" hint-placeholder-val="{{ false }}">
-                    <sc-if value="{{ bk.isSlider }}" hint-placeholder-val="{{ false }}">
-                    <div style="margin-top:6px;padding:10px 12px 8px;border:1px solid var(--stroke-secondary-1);border-radius:10px;background:var(--surface-primary-1);width:280px;max-width:calc(100vw - 80px);box-sizing:border-box">
-                      <div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:12px;color:var(--text-midtone)">Condition grade</span><span style="margin-left:auto;font-size:15px;font-weight:600">{{ bk.gradeNum }}</span><button onClick="{{ bk.resetGrade }}" style="border:none;background:none;padding:0;font-size:11px;font-weight:500;color:var(--text-action-link);cursor:pointer">Reset</button></div>
-                      <input type="range" min="{{ bk.sMin }}" max="{{ bk.sMax }}" step="0.1" value="{{ bk.gradeNum }}" onChange="{{ bk.onSlide }}" aria-label="{{ bk.name }} condition grade" style="display:block;width:100%;margin:8px 0 2px;accent-color:var(--color-blue-600);cursor:pointer">
-                      <div style="font-size:11px;color:var(--text-midtone);margin-top:2px">{{ bk.gradeSrc }}</div>
-                      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-midtone)"><span>{{ bk.sMinLabel }} Rough</span><span>{{ bk.sDefLabel }}</span><span>{{ bk.sMaxLabel }} Excellent</span></div>
+          <div style="padding:0 20px 14px">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding-top:14px;border-top:1px solid var(--stroke-secondary-1)">
+              <span style="font-size:14px;font-weight:600">Valuation books</span>
+              <span style="margin-left:auto;font-size:12px;color:var(--text-midtone)">Condition for all books</span>
+              <span role="group" aria-label="Condition for all books" style="display:inline-flex;gap:6px"><sc-for list="{{ condPills }}" as="cp" hint-placeholder-count="3"><button onClick="{{ cp.pick }}" aria-pressed="{{ cp.on }}" style="{{ cp.style }}">{{ cp.label }}</button></sc-for></span>
+              <button onClick="{{ resetBooks }}" disabled="{{ booksPristine }}" style="{{ resetBooksStyle }}">Reset</button>
+            </div>
+            <div style="margin-top:10px;border:1px solid var(--stroke-secondary-1);border-radius:10px;overflow-x:auto">
+              <div role="table" aria-label="Valuation books" style="min-width:640px">
+                <div role="row" class="v6-bkrow" style="padding-top:8px;padding-bottom:8px;background:var(--surface-primary-2);font-size:12px;font-weight:500;color:var(--text-midtone)"><span role="columnheader">Book</span><span role="columnheader" style="text-align:right;padding-right:9px">Rough</span><span role="columnheader" style="text-align:right;padding-right:9px">Average</span><span role="columnheader" style="text-align:right;padding-right:9px">Clean</span><span role="columnheader" style="padding-left:8px">Other levels</span></div>
+                <sc-for list="{{ books }}" as="bk" hint-placeholder-count="3">
+                  <div role="row" class="v6-bkrow" style="border-top:1px solid var(--stroke-secondary-1)">
+                    <div role="cell" style="min-width:0"><div style="font-size:13px;font-weight:600">{{ bk.name }}</div><div style="font-size:11px;color:var(--text-midtone)">{{ bk.sub }}</div></div>
+                    <sc-for list="{{ bk.cells }}" as="cl" hint-placeholder-count="3"><button role="cell" onClick="{{ cl.pick }}" aria-pressed="{{ cl.on }}" aria-label="{{ cl.aria }}" style="{{ cl.style }}"><span style="display:block;font-size:13px;font-weight:{{ cl.weight }}">{{ cl.value }}</span><span style="display:block;font-size:11px;color:var(--text-midtone);min-height:14px">{{ cl.sub }}</span></button></sc-for>
+                    <div role="cell" style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0;padding-left:8px"><sc-for list="{{ bk.others }}" as="ot" hint-placeholder-count="2"><button onClick="{{ ot.pick }}" aria-pressed="{{ ot.on }}" style="{{ ot.style }}">{{ ot.label }}</button></sc-for><sc-if value="{{ bk.isSlider }}" hint-placeholder-val="{{ false }}"><button onClick="{{ bk.toggle }}" aria-expanded="{{ bk.open }}" style="border:none;background:none;padding:0;font-size:12px;font-weight:500;color:var(--text-action-link);cursor:pointer">{{ bk.setLabel }}</button></sc-if><sc-if value="{{ bk.removable }}" hint-placeholder-val="{{ false }}"><button onClick="{{ bk.remove }}" aria-label="Remove {{ bk.name }}" style="margin-left:auto;border:none;background:none;padding:0;font-size:12px;color:var(--text-midtone);cursor:pointer" style-hover="text-decoration:underline">Remove</button></sc-if></div>
+                  </div>
+                  <sc-if value="{{ bk.showSlider }}" hint-placeholder-val="{{ false }}">
+                    <div style="padding:8px 14px 12px;border-top:1px dashed var(--stroke-secondary-1);background:var(--surface-primary-2)">
+                      <div style="max-width:360px">
+                        <div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:12px;color:var(--text-midtone)">MMR condition grade</span><span style="margin-left:auto;font-size:15px;font-weight:600">{{ bk.gradeNum }}</span><button onClick="{{ bk.resetGrade }}" style="border:none;background:none;padding:0;font-size:11px;font-weight:500;color:var(--text-action-link);cursor:pointer">Reset</button></div>
+                        <input type="range" min="{{ bk.sMin }}" max="{{ bk.sMax }}" step="0.1" value="{{ bk.gradeNum }}" onChange="{{ bk.onSlide }}" aria-label="{{ bk.name }} condition grade" style="display:block;width:100%;margin:8px 0 2px;accent-color:var(--color-blue-600);cursor:pointer">
+                        <div style="font-size:11px;color:var(--text-midtone);margin-top:2px">{{ bk.gradeSrc }}</div>
+                        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-midtone)"><span>{{ bk.sMinLabel }} Rough</span><span>{{ bk.sDefLabel }}</span><span>{{ bk.sMaxLabel }} Excellent</span></div>
+                      </div>
                     </div>
-                    </sc-if>
-                    <sc-if value="{{ bk.isList }}" hint-placeholder-val="{{ true }}">
-                    <div style="display:flex;flex-direction:column;gap:4px;margin-top:6px;width:max-content;min-width:100%;max-width:min(420px,calc(100vw - 80px))">
-                      <sc-for list="{{ bk.grades }}" as="g" hint-placeholder-count="4">
-                        <button onClick="{{ g.pick }}" aria-pressed="{{ g.on }}" style="{{ g.style }}"><span style="font-size:13px;font-weight:600;white-space:nowrap">{{ g.name }}</span><span style="font-size:12px;opacity:.75;white-space:nowrap">{{ g.desc }}</span><span style="margin-left:auto;padding-left:12px;font-size:12px;font-weight:500;white-space:nowrap">{{ g.value }}</span></button>
-                      </sc-for>
-                    </div>
-                    </sc-if>
                   </sc-if>
-                </div>
-              </sc-for>
+                </sc-for>
+              </div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-top:8px">
+              <sc-if value="{{ canAddKbb }}" hint-placeholder-val="{{ true }}"><button onClick="{{ addKbb }}" style="border:none;background:none;padding:0;font-size:13px;font-weight:500;color:var(--text-action-link);cursor:pointer">+ Add Kelley Blue Book</button></sc-if>
+              <span style="font-size:11px;color:var(--text-midtone);text-wrap:pretty">{{ booksNote }}</span>
             </div>
           </div>
           </sc-if>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:12px 20px;border-top:1px solid var(--stroke-secondary-1)">
+            <span style="font-size:14px;font-weight:600">Vehicle history</span>
+            <span style="margin-left:auto;font-weight:700;font-size:12px;letter-spacing:.03rem">CARFAX</span>
+            <span style="font-size:13px;color:var(--text-midtone)">3 owners</span>
+            <span style="font-size:13px;color:var(--color-red-700);font-weight:500">1 accident</span>
+            <button onClick="{{ openCarfax }}" aria-label="View the full CARFAX report" style="border:none;background:none;padding:0;font-size:13px;font-weight:500;color:var(--text-action-link);cursor:pointer">View report ↗</button>
+          </div>
         </div>
 
         <sc-if value="{{ show.reco }}" hint-placeholder-val="{{ true }}">
@@ -199,6 +220,7 @@
         <div style="border:1px solid var(--stroke-secondary-1);border-radius:16px;overflow:hidden;background:var(--surface-primary-1)">
           <button onClick="{{ toggleHx }}" aria-expanded="{{ hxOpen }}" style="width:100%;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:12px 16px;border:none;background:transparent;cursor:pointer;text-align:left;color:var(--text-primary);font-family:inherit">
             <span style="font-weight:600;font-size:15px">Your store's history</span>
+            <span title="Past results for similar vehicles at your store. Shown for reference; they don't set the offer." style="align-self:center;font-size:11px;font-weight:500;padding:2px 8px;border-radius:4px;background:var(--surface-primary-2);color:var(--text-midtone);border:1px solid var(--stroke-secondary-1)">For reference</span>
             <span style="font-size:12px;color:var(--text-midtone)">{{ hxVehicle }} · {{ hxSync }}</span>
             <span style="margin-left:auto;font-size:12px;color:var(--text-midtone)">{{ hxToggleLabel }}</span>
           </button>
@@ -209,7 +231,7 @@
           <div style="border-top:1px solid var(--stroke-secondary-1)">
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 16px;border-bottom:1px solid var(--stroke-secondary-1)">
               <span style="font-size:12px;text-wrap:pretty">{{ hxSimLabel }}</span>
-              <span role="group" aria-label="Condition range" style="margin-left:auto;display:inline-flex;gap:6px">
+              <span role="group" aria-label="Narrow by condition" style="margin-left:auto;display:inline-flex;align-items:center;gap:6px"><span style="font-size:11px;color:var(--text-midtone)">Narrow by condition</span>
                 <sc-for list="{{ hxSpanOpts }}" as="gc" hint-placeholder-count="3"><button onClick="{{ gc.pick }}" aria-pressed="{{ gc.on }}" style="{{ gc.style }}">{{ gc.label }}</button></sc-for>
               </span>
             </div>
@@ -225,9 +247,13 @@
               <div style="padding:22px 20px;font-size:13px;color:var(--text-midtone)">No sold units in this condition range yet. Try a wider range.</div>
             </sc-if>
             <sc-if value="{{ hxHasUnits }}" hint-placeholder-val="{{ true }}">
+            <div style="padding:8px 16px 2px">
+              <div style="display:flex;height:8px;border-radius:60px;overflow:hidden;background:var(--surface-primary-2)" aria-hidden="true"><div style="width:{{ hxWinPct }}%;background:var(--color-green-600, #2e8540)"></div><div style="width:{{ hxLossPct }}%;background:var(--color-red-600, #c62828)"></div></div>
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;margin-top:5px;font-size:12px"><span><span style="font-weight:600;color:var(--color-green-700)">{{ hxWinLabel }}</span> <span style="color:var(--text-midtone)">{{ hxWinSub }}</span></span><span><span style="font-weight:600;color:var(--color-red-700)">{{ hxLossLabel }}</span> <span style="color:var(--text-midtone)">{{ hxLossSub }}</span></span></div>
+            </div>
             <div style="padding:7px 16px 0;font-size:10.5px;font-weight:600;letter-spacing:.04rem;text-transform:uppercase;color:var(--text-midtone)">Averages per unit · {{ hxCountLabel }}</div>
-            <div class="v6-hxstats" style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) minmax(0,1.8fr) repeat(2,minmax(0,1fr));gap:0">
-              <sc-for list="{{ hxStats }}" as="st" hint-placeholder-count="9">
+            <div class="v6-hxstats" style="display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:0">
+              <sc-for list="{{ hxStats }}" as="st" hint-placeholder-count="8">
                 <div title="{{ st.tip }}" style="min-width:0;padding:9px 10px;border-right:1px solid var(--stroke-secondary-1)">
                   <div style="font-size:11px;line-height:13px;min-height:26px;display:flex;align-items:flex-end;color:var(--text-midtone)">{{ st.label }}</div>
                   <div style="font-family:var(--text-family-rund-display);font-weight:600;font-size:16px;line-height:21px;margin-top:1px;white-space:nowrap;color:{{ st.color }}">{{ st.value }}</div>
@@ -254,6 +280,11 @@
             <button onClick="{{ setSmc }}" aria-pressed="{{ protoSmc }}" style="{{ protoSmcStyle }}">Retail</button>
             <button onClick="{{ setSv }}" aria-pressed="{{ protoSv }}" style="{{ protoSvStyle }}">Auction</button>
           </div>
+          <div style="font-size:12px;color:#5b4b8a">Store type:</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            <button onClick="{{ setFranchise }}" aria-pressed="{{ protoFranchise }}" style="{{ protoFranchiseStyle }}">Franchise</button>
+            <button onClick="{{ setIndependent }}" aria-pressed="{{ protoIndep }}" style="{{ protoIndepStyle }}">Independent</button>
+          </div>
         </div>
       </div>
     </main>
@@ -263,27 +294,22 @@
 
       <sc-if value="{{ show.imv }}" hint-placeholder-val="{{ true }}">
       <div style="border:1px solid var(--stroke-secondary-1);border-radius:14px;overflow:hidden;background:var(--surface-primary-1)">
-        <div style="padding:clamp(14px,2vh,22px) clamp(14px,1.6vh,18px) 0">
+        <div style="padding:clamp(14px,2vh,20px) clamp(14px,1.6vh,18px) clamp(10px,1.4vh,14px)">
           <div style="display:flex;align-items:center;gap:8px">
-            <span style="font-weight:600;font-size:clamp(14px,1.6vh,16px);border-bottom:1px dashed var(--text-primary)">Instant Market Value™</span>
-            <span style="margin-left:auto;font-size:clamp(11px,1.25vh,13px);color:var(--text-midtone);white-space:nowrap">MDS <strong style="font-weight:600;color:var(--text-primary)">32</strong> <span style="color:var(--color-green-700);font-size:9px">▼</span> −6 in 30d</span>
+            <span style="font-weight:600;font-size:clamp(14px,1.6vh,16px)">Instant Market Value™</span>
+            <span title="Deal rating at this price" style="margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:60px;background:{{ dealBg }};font-size:12px;font-weight:600;white-space:nowrap"><span aria-hidden="true" style="width:9px;height:9px;border-radius:60px;background:{{ dealDot }};display:inline-block"></span>{{ dealLabel }}</span>
           </div>
-          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;margin-top:clamp(6px,1vh,12px)">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:clamp(6px,1vh,10px)">
             <span style="font-family:var(--text-family-rund-display);font-weight:600;font-size:clamp(24px,3.2vh,32px);line-height:1.25">{{ imvLabel }}</span>
-            <span title="Instant Market Value as a percent of Fair Value" style="display:inline-flex;flex-direction:column;line-height:1.15;margin:0 4px 0 2px"><strong style="font-weight:600;font-size:15px">{{ p2mPct }}</strong><span style="font-size:11px;color:var(--text-midtone)">to market</span></span>
-            <span style="width:10px;height:10px;border-radius:60px;background:{{ dealDot }};display:inline-block"></span>
-            <span style="font-weight:600;font-size:13px">{{ dealLabel }}</span>
+            <span style="display:inline-flex;align-items:center;gap:6px">
+              <span style="display:inline-flex;align-items:center;height:34px;box-sizing:border-box;border:1px solid var(--color-blue-600);border-radius:8px;background:#fff;overflow:hidden"><input value="{{ p2mVal }}" onChange="{{ onP2m }}" onBlur="{{ commitP2m }}" onKeyDown="{{ onP2mKey }}" inputmode="decimal" aria-label="Percent to market" title="Type a percent to market to set the price" style="width:54px;height:100%;border:none;outline:none;padding:0 2px 0 8px;text-align:right;font-size:15px;font-weight:600;background:transparent;color:var(--text-primary)"><span style="padding:0 9px 0 2px;font-size:13px;color:var(--text-midtone)">%</span></span>
+              <span style="font-size:12px;line-height:14px;color:var(--text-midtone)">to<br>market</span>
+            </span>
           </div>
-          <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;margin-top:clamp(2px,0.5vh,6px);font-size:clamp(12px,1.35vh,14px);color:var(--text-midtone)">
-            <span>Fair Value <strong style="font-weight:600;color:var(--text-primary)">{{ fairLabel }}</strong></span>
-            <span>·</span>
-            <span title="{{ rankSub }}">Market rank <strong style="font-weight:600;color:var(--text-primary)">{{ rankLabel }}</strong> {{ rankOf }}</span>
-            <sc-if value="{{ imvMoved }}" hint-placeholder-val="{{ false }}"><button onClick="{{ resetImv }}" style="border:none;background:none;color:var(--text-action-link);font-size:12px;font-weight:500;cursor:pointer;padding:0">Reset</button></sc-if>
-          </div>
-          <sc-if value="{{ show.comps }}" hint-placeholder-val="{{ true }}">
-          <div style="margin-top:clamp(8px,1.2vh,12px)"><button onClick="{{ openCmp }}" style="display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:60px;border:1px solid var(--stroke-secondary-1);background:var(--surface-primary-1);font-size:13px;font-weight:500;color:var(--text-primary);cursor:pointer;white-space:nowrap" style-hover="background:var(--surface-primary-2)">View comparable listings<span style="font-weight:400;color:var(--text-midtone)">{{ cmpCount }}</span><span aria-hidden="true">›</span></button></div>
-          </sc-if>
-          <div style="position:relative;margin-top:clamp(18px,2.8vh,30px);padding-bottom:clamp(44px,5.5vh,56px)">
+          <div style="margin-top:2px;font-size:clamp(12px,1.35vh,14px);color:var(--text-midtone)"><span title="{{ rankSub }}">Market rank <strong style="font-weight:600;color:var(--text-primary)">{{ rankLabel }}</strong> {{ rankOf }}</span></div>
+          <div style="position:relative;margin-top:clamp(30px,4vh,38px);padding-bottom:26px">
+            <span style="position:absolute;left:50%;top:-27px;transform:translateX(-50%);font-size:11.5px;color:var(--text-midtone);white-space:nowrap">Original IMV <strong style="font-weight:600;color:var(--text-primary)">{{ fairLabel }}</strong></span>
+            <span aria-hidden="true" style="position:absolute;left:50%;top:-9px;width:2px;height:26px;margin-left:-1px;background:var(--text-primary);border-radius:1px;z-index:1;pointer-events:none"></span>
             <div style="margin:0 11px;display:flex;height:8px;border-radius:60px;overflow:hidden">
               <div style="flex:7.5;background:var(--color-green-700)"></div>
               <div style="flex:5.5;background:var(--color-green-500)"></div>
@@ -291,22 +317,23 @@
               <div style="flex:6;background:var(--color-orange-500)"></div>
               <div style="flex:5;background:var(--color-red-600)"></div>
             </div>
-            <input data-imv-range type="range" min="{{ imvMin }}" max="{{ imvMax }}" step="10" value="{{ imvSlider }}" onChange="{{ onImvSlide }}" aria-label="Adjust IMV" style="position:absolute;left:0;top:-9px;width:100%;height:26px">
+            <input data-imv-range type="range" min="{{ imvMin }}" max="{{ imvMax }}" step="10" value="{{ imvSlider }}" onChange="{{ onImvSlide }}" aria-label="Adjust IMV" style="position:absolute;left:0;top:-9px;width:100%;height:26px;z-index:2">
             <sc-for list="{{ gLabels }}" as="gl" hint-placeholder-count="4"><span style="{{ gl.style }}">{{ gl.label }}</span></sc-for>
-            <span style="{{ fairTickStyle }}">▲ Fair Value IMV</span>
           </div>
+          <sc-if value="{{ imvMoved }}" hint-placeholder-val="{{ false }}"><button onClick="{{ resetImv }}" style="border:none;background:none;padding:0;font-size:13px;font-weight:500;color:var(--text-action-link);cursor:pointer">Reset to original IMV</button></sc-if>
         </div>
         <sc-if value="{{ show.comps }}" hint-placeholder-val="{{ true }}">
-        <div style="padding:clamp(12px,1.8vh,20px) clamp(14px,1.6vh,18px) clamp(14px,2vh,22px);border-top:1px solid var(--stroke-secondary-1)">
-          <div style="display:flex;align-items:center;gap:8px">
-            <span style="font-weight:600;font-size:13px">Comparable listings</span>
-            <span style="font-size:12px;color:var(--text-midtone)">{{ cmpCount }}</span>
-          </div>
-          <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:clamp(8px,1.2vh,14px)">
-            <div style="min-width:0"><div style="font-size:clamp(11px,1.25vh,13px);color:var(--text-midtone)">Avg price</div><div style="font-weight:600;font-size:clamp(14px,1.7vh,17px);white-space:nowrap">{{ avgPrice }}</div></div>
-            <div style="min-width:0"><div style="font-size:clamp(11px,1.25vh,13px);color:var(--text-midtone)">Median</div><div style="font-weight:600;font-size:clamp(14px,1.7vh,17px);white-space:nowrap">{{ medPrice }}</div></div>
-            <div style="min-width:0"><div style="font-size:clamp(11px,1.25vh,13px);color:var(--text-midtone);white-space:nowrap">Views · 30d</div><div style="font-weight:600;font-size:clamp(14px,1.7vh,17px);white-space:nowrap">{{ avgViews }} <span style="font-weight:400;font-size:11px;color:{{ viewsColor }}">{{ viewsArrow }}{{ viewsDelta }}</span></div></div>
-            <div style="min-width:0"><div style="font-size:clamp(11px,1.25vh,13px);color:var(--text-midtone);white-space:nowrap">Leads · 30d</div><div style="font-weight:600;font-size:clamp(14px,1.7vh,17px);white-space:nowrap">{{ avgLeads }} <span style="font-weight:400;font-size:11px;color:{{ leadsColor }}">{{ leadsArrow }}{{ leadsDelta }}</span></div></div>
+        <div style="padding:clamp(10px,1.6vh,16px) clamp(14px,1.6vh,18px) clamp(12px,1.8vh,18px);border-top:1px solid var(--stroke-secondary-1)">
+          <button onClick="{{ openCmp }}" aria-haspopup="dialog" style="width:100%;display:flex;align-items:center;gap:8px;padding:9px 14px;box-sizing:border-box;border:1px solid var(--color-blue-600);border-radius:10px;background:var(--surface-primary-1);cursor:pointer;font-family:inherit;color:var(--text-primary);text-align:left" style-hover="background:var(--surface-primary-2)">
+            <span style="font-weight:600;font-size:13px">Comparable listings</span><span style="font-size:13px;color:var(--text-midtone)">{{ cmpCountNum }}</span>
+            <span style="margin-left:auto;font-size:13px;font-weight:500;color:var(--text-action-link);white-space:nowrap">View and filter ›</span>
+          </button>
+          <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:clamp(8px,1.2vh,12px)">
+            <div style="min-width:0"><div style="font-size:11px;color:var(--text-midtone);white-space:nowrap">Avg price</div><div style="font-weight:600;font-size:clamp(13px,1.6vh,15px);white-space:nowrap">{{ avgPrice }}</div></div>
+            <div style="min-width:0"><div style="font-size:11px;color:var(--text-midtone);white-space:nowrap">Median</div><div style="font-weight:600;font-size:clamp(13px,1.6vh,15px);white-space:nowrap">{{ medPrice }}</div></div>
+            <div style="min-width:0" title="Market Days Supply: days to sell the current supply at today's pace. Down 6 in the last 30 days."><div style="font-size:11px;color:var(--text-midtone);white-space:nowrap">MDS</div><div style="font-weight:600;font-size:clamp(13px,1.6vh,15px);white-space:nowrap">32 <span style="font-weight:400;font-size:11px;color:var(--color-green-700)">▼6</span></div></div>
+            <div style="min-width:0"><div style="font-size:11px;color:var(--text-midtone);white-space:nowrap">Views · 30d</div><div style="font-weight:600;font-size:clamp(13px,1.6vh,15px);white-space:nowrap">{{ avgViews }} <span style="font-weight:400;font-size:11px;color:{{ viewsColor }}">{{ viewsArrow }}{{ viewsDelta }}</span></div></div>
+            <div style="min-width:0"><div style="font-size:11px;color:var(--text-midtone);white-space:nowrap">Leads · 30d</div><div style="font-weight:600;font-size:clamp(13px,1.6vh,15px);white-space:nowrap">{{ avgLeads }} <span style="font-weight:400;font-size:11px;color:{{ leadsColor }}">{{ leadsArrow }}{{ leadsDelta }}</span></div></div>
           </div>
         </div>
         </sc-if>
@@ -314,11 +341,11 @@
       </sc-if>
 
       <sc-if value="{{ isSmc }}" hint-placeholder-val="{{ false }}">
-        <div style="border:1px solid var(--stroke-secondary-1);border-radius:16px;overflow:hidden;background:var(--surface-primary-1)">
+        <div role="button" tabindex="0" onClick="{{ openOffer }}" onKeyDown="{{ offerKey }}" aria-label="Initial offer to consumer, view details" style="border:1px solid var(--stroke-secondary-1);border-radius:16px;overflow:hidden;background:var(--surface-primary-1);cursor:pointer" style-hover="border-color:var(--stroke-secondary-2);box-shadow:0 1px 4px rgba(13,23,34,.08)">
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--stroke-secondary-1)">
             <span style="font-weight:600;font-size:14px">Initial offer to consumer</span>
-            <span style="font-size:11px;font-weight:500;padding:3px 8px;border-radius:4px;background:var(--surface-primary-2);color:var(--text-midtone);border:1px solid var(--stroke-secondary-1)">Locked</span>
-            <span style="margin-left:auto;font-size:12px;color:var(--text-midtone)">Sent {{ offerSentDate }}</span>
+            <span title="This offer was already sent to the customer, so its numbers are frozen. Your appraisal below can still change." style="font-size:11px;font-weight:500;padding:3px 8px;border-radius:4px;background:var(--surface-primary-2);color:var(--text-midtone);border:1px solid var(--stroke-secondary-1)">Sent · locked</span>
+            <span style="margin-left:auto;font-size:12px;color:var(--text-action-link);font-weight:500">Details ›</span>
           </div>
           <div style="padding:2px 14px 10px;font-size:13px">
             <div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--stroke-secondary-1)"><span style="color:var(--text-midtone)">Starting value — {{ snapBook }}</span><span style="font-weight:500;white-space:nowrap">{{ snapBookValue }}</span></div>
@@ -344,10 +371,11 @@
           <sc-for list="{{ costRows }}" as="cr" hint-placeholder-count="5">
             <div style="display:grid;grid-template-columns:minmax(0,1fr) 112px;column-gap:10px;align-items:center;padding:clamp(2px,0.45vh,6px) 0">
               <div style="min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px"><span style="font-size:clamp(12px,1.3vh,14px);color:var(--text-midtone);white-space:nowrap">{{ cr.label }}</span><sc-if value="{{ cr.adjust }}" hint-placeholder-val="{{ false }}"><button onClick="{{ openRecon }}" style="border:none;background:none;padding:0;font-size:11px;font-weight:500;color:var(--text-action-link);cursor:pointer;text-decoration:underline;white-space:nowrap">Adjust condition</button></sc-if></div>
-              <div style="grid-column:2;grid-row:1;display:flex;align-items:center;width:100%;height:clamp(26px,3vh,36px);box-sizing:border-box;border:1px solid var(--stroke-secondary-2);border-radius:7px;overflow:hidden;background:#fff"><span style="flex:none;align-self:stretch;display:flex;align-items:center;padding:0 8px;border-right:1px solid var(--stroke-secondary-2);background:var(--surface-primary-2);color:var(--text-midtone);font-size:12px">$</span><input value="{{ cr.value }}" onChange="{{ cr.onChange }}" aria-label="{{ cr.label }}" style="flex:1;min-width:0;height:100%;border:none;outline:none;padding:0 8px;text-align:right;font-size:clamp(12px,1.3vh,14px);font-weight:500"></div>
+              <div style="grid-column:2;grid-row:1;display:flex;align-items:center;width:100%;height:clamp(26px,3vh,36px);box-sizing:border-box;border:1px solid var(--stroke-secondary-2);border-radius:7px;overflow:hidden;background:#fff"><span style="flex:none;align-self:stretch;display:flex;align-items:center;padding:0 8px;border-right:1px solid var(--stroke-secondary-2);background:var(--surface-primary-2);color:var(--text-midtone);font-size:12px">$</span><input value="{{ cr.value }}" onChange="{{ cr.onChange }}" aria-label="{{ cr.label }}" inputmode="numeric" style="flex:1;min-width:0;height:100%;border:none;outline:none;padding:0 8px;text-align:right;font-size:clamp(12px,1.3vh,14px);font-weight:500"></div>
               <div style="grid-column:1 / -1;font-size:10px;line-height:12px;color:var(--text-midtone);text-wrap:pretty">{{ cr.hint }}<sc-if value="{{ cr.hasReset }}" hint-placeholder-val="{{ false }}"> <button onClick="{{ cr.onReset }}" style="border:none;background:none;padding:0;font-size:10.5px;font-weight:500;color:var(--text-action-link);cursor:pointer;text-decoration:underline">{{ cr.resetLabel }}</button></sc-if></div>
             </div>
           </sc-for>
+          <sc-if value="{{ calcHasHidden }}" hint-placeholder-val="{{ true }}"><div style="margin:2px 0 4px;padding:5px 8px;border-radius:6px;background:var(--surface-primary-2);font-size:10.5px;line-height:14px;color:var(--text-midtone);text-wrap:pretty">{{ calcHiddenNote }}</div></sc-if>
         </div>
         <div style="margin:2px clamp(14px,1.6vh,18px) 0;border-top:1px solid var(--stroke-secondary-1)"></div>
         <div style="padding:clamp(2px,0.45vh,6px) clamp(14px,1.6vh,18px) clamp(1px,0.3vh,4px)">
@@ -464,14 +492,59 @@
         <button onClick="{{ closeSticker }}" style="margin-left:auto;height:36px;padding:0 18px;border-radius:60px;border:none;background:#fff;color:var(--text-primary);font-size:14px;font-weight:500;cursor:pointer">Close</button>
       </div>
       <div style="width:100%;max-width:1200px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:16px">
-        <div onClick="{{ stop }}" style="flex:1 1 560px;min-width:0;border-radius:8px;overflow:hidden;background:#fff;cursor:default">{{ stickerImgLarge }}</div>
-        <div onClick="{{ stop }}" style="flex:0 0 340px;max-width:100%;box-sizing:border-box;border-radius:8px;background:var(--surface-primary-1);padding:16px 18px;cursor:default;align-self:flex-start">
-          <div style="display:flex;align-items:baseline;gap:8px"><span style="font-family:var(--text-family-rund-display);font-weight:600;font-size:16px">Vehicle options</span><button onClick="{{ resetOpts }}" style="margin-left:auto;border:none;background:none;color:var(--text-action-link);font-size:12px;font-weight:500;cursor:pointer;padding:0;white-space:nowrap">Reset to window sticker</button></div>
-          <div style="font-size:12px;color:var(--text-midtone);margin:2px 0 8px">{{ optSummary }}</div>
-          <sc-for list="{{ optionRows }}" as="o" hint-placeholder-count="12">
-            <label style="display:flex;align-items:center;gap:10px;padding:6px 0;cursor:pointer;font-size:14px"><input type="checkbox" checked="{{ o.checked }}" onChange="{{ o.toggle }}" style="width:16px;height:16px;flex:none;accent-color:var(--color-blue-600)"><span style="min-width:0">{{ o.name }}</span></label>
-          </sc-for>
+        <div onClick="{{ stop }}" style="flex:1 1 100%;min-width:0;border-radius:8px;overflow:hidden;background:#fff;cursor:default">{{ stickerImgLarge }}</div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ optsOpen }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ closeOptions }}" style="position:fixed;inset:0;z-index:118;background:rgba(13,23,34,.7);overflow:auto;display:flex;justify-content:center;padding:24px">
+      <div onClick="{{ stop }}" role="dialog" aria-label="Vehicle options" style="width:100%;max-width:760px;height:fit-content;background:var(--surface-primary-1);border-radius:16px;overflow:hidden">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:18px 24px;border-bottom:1px solid var(--stroke-secondary-1)">
+          <div><div style="font-family:var(--text-family-rund-display);font-weight:600;font-size:20px">Vehicle options</div><div style="font-size:13px;color:var(--text-midtone);margin-top:2px">{{ optSummary }}</div></div>
+          <button onClick="{{ closeOptions }}" aria-label="Close" style="margin-left:auto;width:32px;height:32px;border-radius:60px;border:none;background:transparent;font-size:18px;color:var(--text-midtone);cursor:pointer" style-hover="background:var(--alpha-dark-4)">✕</button>
         </div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 24px;border-bottom:1px solid var(--stroke-secondary-1)">
+          <input value="{{ optQuery }}" onChange="{{ onOptQuery }}" placeholder="Search options" aria-label="Search options" style="flex:1 1 220px;height:34px;box-sizing:border-box;padding:0 12px;border:1px solid var(--stroke-secondary-2);border-radius:60px;font-size:13px;background:#fff">
+          <button onClick="{{ optsToSticker }}" style="border:none;background:none;padding:0;font-size:13px;font-weight:500;color:var(--text-action-link);cursor:pointer">View window sticker</button>
+          <button onClick="{{ resetOpts }}" style="border:none;background:none;padding:0;font-size:13px;font-weight:500;color:var(--text-action-link);cursor:pointer">Reset to window sticker</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 24px;padding:12px 24px 18px">
+          <sc-for list="{{ optGroups }}" as="og" hint-placeholder-count="4">
+            <div style="min-width:0">
+              <div style="font-size:11px;font-weight:600;letter-spacing:.04rem;text-transform:uppercase;color:var(--text-midtone);padding:8px 0 4px;border-bottom:1px solid var(--stroke-secondary-1)">{{ og.label }}</div>
+              <sc-for list="{{ og.rows }}" as="o" hint-placeholder-count="3">
+                <label style="display:flex;align-items:center;gap:10px;padding:7px 0;cursor:pointer;font-size:14px"><input type="checkbox" checked="{{ o.checked }}" onChange="{{ o.toggle }}" style="width:16px;height:16px;flex:none;accent-color:var(--color-blue-600)"><span style="flex:1 1 auto;min-width:0">{{ o.name }}</span><sc-if value="{{ o.sticker }}" hint-placeholder-val="{{ false }}"><span style="flex:none;font-size:11px;color:var(--text-midtone)">On sticker</span></sc-if></label>
+              </sc-for>
+            </div>
+          </sc-for>
+          <sc-if value="{{ optNone }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:var(--text-midtone);padding:12px 0">No options match your search.</div></sc-if>
+        </div>
+        <div style="display:flex;justify-content:flex-end;padding:12px 24px;border-top:1px solid var(--stroke-secondary-1);background:var(--surface-primary-2)"><button onClick="{{ closeOptions }}" style="height:36px;padding:0 22px;border-radius:60px;border:none;background:var(--surface-action-primary-default);color:#fff;font-size:14px;font-weight:500;cursor:pointer" style-hover="background:var(--surface-action-primary-hover)">Done</button></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ offerOpen }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ closeOffer }}" style="position:fixed;inset:0;z-index:118;background:rgba(13,23,34,.7);overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:48px 24px">
+      <div onClick="{{ stop }}" role="dialog" aria-label="Initial offer to consumer" style="width:100%;max-width:560px;background:var(--surface-primary-1);border-radius:16px;overflow:hidden">
+        <div style="display:flex;align-items:center;gap:10px;padding:18px 24px 14px;border-bottom:1px solid var(--stroke-secondary-1)">
+          <div style="font-family:var(--text-family-rund-display);font-weight:600;font-size:20px">Initial offer to consumer</div>
+          <span style="font-size:11px;font-weight:500;padding:3px 8px;border-radius:4px;background:var(--surface-primary-2);color:var(--text-midtone);border:1px solid var(--stroke-secondary-1)">Sent · locked</span>
+          <button onClick="{{ closeOffer }}" aria-label="Close" style="margin-left:auto;width:32px;height:32px;border-radius:60px;border:none;background:transparent;font-size:18px;color:var(--text-midtone);cursor:pointer" style-hover="background:var(--alpha-dark-4)">✕</button>
+        </div>
+        <div style="padding:14px 24px 4px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;font-size:13px">
+          <sc-for list="{{ offerFacts }}" as="of" hint-placeholder-count="6"><div style="min-width:0"><div style="font-size:11px;color:var(--text-midtone)">{{ of.label }}</div><div style="font-weight:500;margin-top:2px;overflow-wrap:anywhere">{{ of.value }}</div></div></sc-for>
+        </div>
+        <div style="margin:14px 24px 0;font-size:11px;font-weight:600;letter-spacing:.04rem;text-transform:uppercase;color:var(--text-midtone)">How the offer was built</div>
+        <div style="padding:4px 24px 14px;font-size:13px">
+          <div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--stroke-secondary-1)"><span style="color:var(--text-midtone)">Starting value — {{ snapBook }}</span><span style="font-weight:500">{{ snapBookValue }}</span></div>
+          <div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--stroke-secondary-1)"><span style="color:var(--text-midtone)">Margin adjustment — preset {{ snapMargin }}</span><span style="font-weight:500;color:var(--color-red-700)">{{ snapMarginDeduct }}</span></div>
+          <div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0 2px"><span style="color:var(--text-midtone)">Less costs at time of offer</span><span style="font-weight:500;color:var(--color-red-700)">{{ snapCosts }}</span></div>
+          <div style="padding:0 0 6px 12px;border-bottom:1px solid var(--stroke-secondary-1);font-size:12px;color:var(--text-midtone)">{{ offerCostsSplit }}</div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding-top:8px"><span style="font-weight:600">Initial offer</span><span style="font-family:var(--text-family-rund-display);font-weight:600;font-size:20px">{{ snapOffer }}</span></div>
+        </div>
+        <div style="padding:10px 24px;border-top:1px solid var(--stroke-secondary-1);background:var(--surface-primary-2);font-size:12px;color:var(--text-midtone);text-wrap:pretty">Sent offers are frozen so the customer's quote stays the same. Your appraisal can still change.</div>
       </div>
     </div>
   </sc-if>
@@ -536,37 +609,51 @@
           <span style="font-size:13px;color:var(--text-midtone)">{{ cmpCountDraft }}</span>
           <button onClick="{{ closeCmp }}" aria-label="Close" style="margin-left:auto;width:32px;height:32px;border-radius:60px;border:none;background:transparent;font-size:18px;color:var(--text-midtone);cursor:pointer" style-hover="background:var(--alpha-dark-4)">✕</button>
         </div>
-        <div style="padding:16px 24px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid var(--stroke-secondary-1)">
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
-            <div style="min-width:0"><label style="display:block;font-size:12px;color:var(--text-midtone);margin-bottom:4px">Years</label><select value="{{ cYear }}" onChange="{{ onCYear }}" style="height:36px;box-sizing:border-box;width:100%;padding:0 8px;border:1px solid var(--stroke-secondary-2);border-radius:4px;background:#fff;font-size:13px;color:var(--text-primary)"><sc-for list="{{ yearOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></div>
-            <div style="min-width:0"><label style="display:block;font-size:12px;color:var(--text-midtone);margin-bottom:4px">Trims</label><select value="{{ cTrim }}" onChange="{{ onCTrim }}" style="height:36px;box-sizing:border-box;width:100%;padding:0 8px;border:1px solid var(--stroke-secondary-2);border-radius:4px;background:#fff;font-size:13px;color:var(--text-primary)"><sc-for list="{{ trimOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></div>
-            <div style="min-width:0"><label style="display:block;font-size:12px;color:var(--text-midtone);margin-bottom:4px">Deal ratings</label><select value="{{ cDeal }}" onChange="{{ onCDeal }}" style="height:36px;box-sizing:border-box;width:100%;padding:0 8px;border:1px solid var(--stroke-secondary-2);border-radius:4px;background:#fff;font-size:13px;color:var(--text-primary)"><sc-for list="{{ dealOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></div>
-            <div style="min-width:0"><label style="display:block;font-size:12px;color:var(--text-midtone);margin-bottom:4px">Type</label><select value="{{ cType }}" onChange="{{ onCType }}" style="height:36px;box-sizing:border-box;width:100%;padding:0 8px;border:1px solid var(--stroke-secondary-2);border-radius:4px;background:#fff;font-size:13px;color:var(--text-primary)"><sc-for list="{{ typeOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></div>
-            <div style="min-width:0"><label style="display:block;font-size:12px;color:var(--text-midtone);margin-bottom:4px">Listing status</label><select value="{{ cStatus }}" onChange="{{ onCStatus }}" style="height:36px;box-sizing:border-box;width:100%;padding:0 8px;border:1px solid var(--stroke-secondary-2);border-radius:4px;background:#fff;font-size:13px;color:var(--text-primary)"><sc-for list="{{ statusOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></div>
-            <div style="min-width:0"><label style="display:block;font-size:12px;color:var(--text-midtone);margin-bottom:4px">Mileage</label><select value="{{ cMiles }}" onChange="{{ onCMiles }}" style="height:36px;box-sizing:border-box;width:100%;padding:0 8px;border:1px solid var(--stroke-secondary-2);border-radius:4px;background:#fff;font-size:13px;color:var(--text-primary)"><sc-for list="{{ milesOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></div>
-            <div style="min-width:0"><label style="display:block;font-size:12px;color:var(--text-midtone);margin-bottom:4px">Distance</label><select value="{{ cDist }}" onChange="{{ onCDist }}" style="height:36px;box-sizing:border-box;width:100%;padding:0 8px;border:1px solid var(--stroke-secondary-2);border-radius:4px;background:#fff;font-size:13px;color:var(--text-primary)"><sc-for list="{{ distOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></div>
-            <div style="min-width:0"><label style="display:block;font-size:12px;color:var(--text-midtone);margin-bottom:4px">Drivetrain</label><select value="{{ cDrive }}" onChange="{{ onCDrive }}" style="height:36px;box-sizing:border-box;width:100%;padding:0 8px;border:1px solid var(--stroke-secondary-2);border-radius:4px;background:#fff;font-size:13px;color:var(--text-primary)"><sc-for list="{{ driveOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></div>
+        <div role="group" aria-label="Summary of the included comps" style="margin:16px 24px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px 16px;padding:14px 18px;border:1px solid var(--color-blue-300, #c9dcff);border-radius:12px;background:#f3f7ff">
+          <sc-for list="{{ cmpSummary }}" as="sm" hint-placeholder-count="5"><div style="min-width:0" title="{{ sm.tip }}"><div style="font-size:12px;color:var(--text-midtone)">{{ sm.label }}</div><div style="font-family:var(--text-family-rund-display);font-weight:600;font-size:20px;margin-top:2px;white-space:nowrap">{{ sm.value }}</div></div></sc-for>
+        </div>
+        <div style="padding:14px 24px 16px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid var(--stroke-secondary-1)">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end">
+            <div style="min-width:0"><label style="display:block;font-size:12px;color:var(--text-midtone);margin-bottom:4px">Years</label><select value="{{ cYear }}" onChange="{{ onCYear }}" aria-label="Years" style="height:36px;box-sizing:border-box;width:100%;padding:0 8px;border:1px solid var(--stroke-secondary-2);border-radius:4px;background:#fff;font-size:13px;color:var(--text-primary)"><sc-for list="{{ yearOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></div>
+            <div style="min-width:0"><label style="display:block;font-size:12px;color:var(--text-midtone);margin-bottom:4px">Trims</label><select value="{{ cTrim }}" onChange="{{ onCTrim }}" aria-label="Trims" style="height:36px;box-sizing:border-box;width:100%;padding:0 8px;border:1px solid var(--stroke-secondary-2);border-radius:4px;background:#fff;font-size:13px;color:var(--text-primary)"><sc-for list="{{ trimOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></div>
+            <div style="min-width:0"><label style="display:block;font-size:12px;color:var(--text-midtone);margin-bottom:4px">Listing status</label><select value="{{ cStatus }}" onChange="{{ onCStatus }}" aria-label="Listing status" style="height:36px;box-sizing:border-box;width:100%;padding:0 8px;border:1px solid var(--stroke-secondary-2);border-radius:4px;background:#fff;font-size:13px;color:var(--text-primary)"><sc-for list="{{ statusOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></div>
+            <sc-if value="{{ cmpShowSold }}" hint-placeholder-val="{{ true }}"><div style="min-width:0"><label style="display:block;font-size:12px;color:var(--text-midtone);margin-bottom:4px">Sold date</label><select value="{{ cSold }}" onChange="{{ onCSold }}" aria-label="Sold date" style="height:36px;box-sizing:border-box;width:100%;padding:0 8px;border:1px solid var(--stroke-secondary-2);border-radius:4px;background:#fff;font-size:13px;color:var(--text-primary)"><sc-for list="{{ soldOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></div></sc-if>
+            <div style="min-width:0"><label style="display:block;font-size:12px;color:var(--text-midtone);margin-bottom:4px">Market area</label><select value="{{ cDist }}" onChange="{{ onCDist }}" aria-label="Market area" style="height:36px;box-sizing:border-box;width:100%;padding:0 8px;border:1px solid var(--stroke-secondary-2);border-radius:4px;background:#fff;font-size:13px;color:var(--text-primary)"><sc-for list="{{ distOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></div>
           </div>
-          <button onClick="{{ resetCmp }}" style="align-self:flex-start;border:none;background:none;padding:0;font-size:13px;color:var(--text-primary);border-bottom:1px solid var(--text-primary);cursor:pointer">Reset filters</button>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px">
+            <button onClick="{{ toggleAdv }}" aria-expanded="{{ cAdv }}" style="height:32px;padding:0 14px;border-radius:60px;border:1px solid var(--color-blue-600);background:var(--surface-primary-1);font-size:13px;font-weight:500;color:var(--text-action-link);cursor:pointer;font-family:inherit">{{ advLabel }}</button>
+            <button onClick="{{ openArea }}" aria-haspopup="dialog" style="border:none;background:none;padding:0;font-size:13px;font-weight:500;color:var(--text-action-link);cursor:pointer">Edit market area</button>
+            <button onClick="{{ resetCmp }}" style="margin-left:auto;border:none;background:none;padding:0;font-size:13px;color:var(--text-primary);border-bottom:1px solid var(--text-primary);cursor:pointer">Reset filters</button>
+          </div>
+          <sc-if value="{{ cAdv }}" hint-placeholder-val="{{ false }}">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:12px;border-radius:10px;background:var(--surface-primary-2)">
+            <div style="min-width:0"><label style="display:block;font-size:12px;color:var(--text-midtone);margin-bottom:4px">Deal ratings</label><select value="{{ cDeal }}" onChange="{{ onCDeal }}" aria-label="Deal ratings" style="height:36px;box-sizing:border-box;width:100%;padding:0 8px;border:1px solid var(--stroke-secondary-2);border-radius:4px;background:#fff;font-size:13px;color:var(--text-primary)"><sc-for list="{{ dealOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></div>
+            <div style="min-width:0"><label style="display:block;font-size:12px;color:var(--text-midtone);margin-bottom:4px">Type</label><select value="{{ cType }}" onChange="{{ onCType }}" aria-label="Type" style="height:36px;box-sizing:border-box;width:100%;padding:0 8px;border:1px solid var(--stroke-secondary-2);border-radius:4px;background:#fff;font-size:13px;color:var(--text-primary)"><sc-for list="{{ typeOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></div>
+            <div style="min-width:0"><label style="display:block;font-size:12px;color:var(--text-midtone);margin-bottom:4px">Mileage</label><select value="{{ cMiles }}" onChange="{{ onCMiles }}" aria-label="Mileage" style="height:36px;box-sizing:border-box;width:100%;padding:0 8px;border:1px solid var(--stroke-secondary-2);border-radius:4px;background:#fff;font-size:13px;color:var(--text-primary)"><sc-for list="{{ milesOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></div>
+            <div style="min-width:0"><label style="display:block;font-size:12px;color:var(--text-midtone);margin-bottom:4px">Exterior color</label><select value="{{ cColor }}" onChange="{{ onCColor }}" aria-label="Exterior color" style="height:36px;box-sizing:border-box;width:100%;padding:0 8px;border:1px solid var(--stroke-secondary-2);border-radius:4px;background:#fff;font-size:13px;color:var(--text-primary)"><sc-for list="{{ colorOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></div>
+            <div style="min-width:0"><label style="display:block;font-size:12px;color:var(--text-midtone);margin-bottom:4px">Drivetrain</label><select value="{{ cDrive }}" onChange="{{ onCDrive }}" aria-label="Drivetrain" style="height:36px;box-sizing:border-box;width:100%;padding:0 8px;border:1px solid var(--stroke-secondary-2);border-radius:4px;background:#fff;font-size:13px;color:var(--text-primary)"><sc-for list="{{ driveOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></div>
+            <div style="min-width:0"><label style="display:block;font-size:12px;color:var(--text-midtone);margin-bottom:4px">Dealers</label><select value="{{ cDealer }}" onChange="{{ onCDealer }}" aria-label="Dealers" style="height:36px;box-sizing:border-box;width:100%;padding:0 8px;border:1px solid var(--stroke-secondary-2);border-radius:4px;background:#fff;font-size:13px;color:var(--text-primary)"><sc-for list="{{ dealerOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></div>
+          </div>
+          </sc-if>
         </div>
 
         <div style="overflow-x:auto">
-          <div style="min-width:1320px">
-            <div style="display:grid;grid-template-columns:minmax(0,2.6fr) 80px 150px 120px 90px 90px 80px 100px minmax(0,1.5fr);gap:10px;align-items:center;padding:10px 24px;background:var(--surface-primary-2);border-bottom:1px solid var(--stroke-secondary-1)">
-              <button onClick="{{ sort_listing }}" style="display:flex;align-items:center;gap:4px;border:none;background:none;padding:0;font-size:12px;font-weight:600;color:var(--text-primary);cursor:pointer;text-align:left">Listing<span style="color:var(--text-midtone)">{{ arrow_listing }}</span></button><button onClick="{{ sort_drive }}" style="display:flex;align-items:center;gap:4px;border:none;background:none;padding:0;font-size:12px;font-weight:600;color:var(--text-primary);cursor:pointer;text-align:left">Drivetrain<span style="color:var(--text-midtone)">{{ arrow_drive }}</span></button><button onClick="{{ sort_color }}" style="display:flex;align-items:center;gap:4px;border:none;background:none;padding:0;font-size:12px;font-weight:600;color:var(--text-primary);cursor:pointer;text-align:left">Color<span style="color:var(--text-midtone)">{{ arrow_color }}</span></button><button onClick="{{ sort_deal }}" style="display:flex;align-items:center;gap:4px;border:none;background:none;padding:0;font-size:12px;font-weight:600;color:var(--text-primary);cursor:pointer;text-align:left">Deal rating<span style="color:var(--text-midtone)">{{ arrow_deal }}</span></button><button onClick="{{ sort_price }}" style="display:flex;align-items:center;gap:4px;border:none;background:none;padding:0;font-size:12px;font-weight:600;color:var(--text-primary);cursor:pointer;text-align:left;justify-content:flex-end;width:100%">Price<span style="color:var(--text-midtone)">{{ arrow_price }}</span></button><button onClick="{{ sort_miles }}" style="display:flex;align-items:center;gap:4px;border:none;background:none;padding:0;font-size:12px;font-weight:600;color:var(--text-primary);cursor:pointer;text-align:left;justify-content:flex-end;width:100%">Mileage<span style="color:var(--text-midtone)">{{ arrow_miles }}</span></button><button onClick="{{ sort_dist }}" style="display:flex;align-items:center;gap:4px;border:none;background:none;padding:0;font-size:12px;font-weight:600;color:var(--text-primary);cursor:pointer;text-align:left;justify-content:flex-end;width:100%">Distance<span style="color:var(--text-midtone)">{{ arrow_dist }}</span></button><button onClick="{{ sort_days }}" style="display:flex;align-items:center;gap:4px;border:none;background:none;padding:0;font-size:12px;font-weight:600;color:var(--text-primary);cursor:pointer;text-align:left">Days listed<span style="color:var(--text-midtone)">{{ arrow_days }}</span></button><button onClick="{{ sort_dealer }}" style="display:flex;align-items:center;gap:4px;border:none;background:none;padding:0;font-size:12px;font-weight:600;color:var(--text-primary);cursor:pointer;text-align:left">Dealer<span style="color:var(--text-midtone)">{{ arrow_dealer }}</span></button>
+          <div style="min-width:1220px">
+            <div style="display:grid;grid-template-columns:44px minmax(0,2.4fr) 130px 118px 96px 90px 78px 150px minmax(0,1.4fr);gap:10px;align-items:center;padding:10px 24px;background:var(--surface-primary-2);border-bottom:1px solid var(--stroke-secondary-1)">
+              <input type="checkbox" checked="{{ cmpAllIn }}" onChange="{{ cmpToggleAll }}" aria-label="Include all listings shown" title="Include or exclude every listing that matches the filters" style="width:16px;height:16px;margin:0;accent-color:var(--color-blue-600);cursor:pointer"><button onClick="{{ sort_listing }}" style="display:flex;align-items:center;gap:4px;border:none;background:none;padding:0;font-size:12px;font-weight:600;color:var(--text-primary);cursor:pointer;text-align:left">Listing<span style="color:var(--text-midtone)">{{ arrow_listing }}</span></button><button onClick="{{ sort_color }}" style="display:flex;align-items:center;gap:4px;border:none;background:none;padding:0;font-size:12px;font-weight:600;color:var(--text-primary);cursor:pointer;text-align:left">Color<span style="color:var(--text-midtone)">{{ arrow_color }}</span></button><button onClick="{{ sort_deal }}" style="display:flex;align-items:center;gap:4px;border:none;background:none;padding:0;font-size:12px;font-weight:600;color:var(--text-primary);cursor:pointer;text-align:left">Deal rating<span style="color:var(--text-midtone)">{{ arrow_deal }}</span></button><button onClick="{{ sort_price }}" title="Asking price on the listing. For sold listings, the last list price before the sale." style="display:flex;align-items:center;gap:4px;border:none;background:none;padding:0;font-size:12px;font-weight:600;color:var(--text-primary);cursor:pointer;text-align:left;justify-content:flex-end;width:100%">List price<span style="color:var(--text-midtone)">{{ arrow_price }}</span></button><button onClick="{{ sort_miles }}" style="display:flex;align-items:center;gap:4px;border:none;background:none;padding:0;font-size:12px;font-weight:600;color:var(--text-primary);cursor:pointer;text-align:left;justify-content:flex-end;width:100%">Mileage<span style="color:var(--text-midtone)">{{ arrow_miles }}</span></button><button onClick="{{ sort_dist }}" style="display:flex;align-items:center;gap:4px;border:none;background:none;padding:0;font-size:12px;font-weight:600;color:var(--text-primary);cursor:pointer;text-align:left;justify-content:flex-end;width:100%">Distance<span style="color:var(--text-midtone)">{{ arrow_dist }}</span></button><button onClick="{{ sort_days }}" style="display:flex;align-items:center;gap:4px;border:none;background:none;padding:0;font-size:12px;font-weight:600;color:var(--text-primary);cursor:pointer;text-align:left">Age<span style="color:var(--text-midtone)">{{ arrow_days }}</span></button><button onClick="{{ sort_dealer }}" style="display:flex;align-items:center;gap:4px;border:none;background:none;padding:0;font-size:12px;font-weight:600;color:var(--text-primary);cursor:pointer;text-align:left">Dealer<span style="color:var(--text-midtone)">{{ arrow_dealer }}</span></button>
             </div>
             <sc-if value="{{ cmpEmpty }}" hint-placeholder-val="{{ false }}"><div style="padding:32px 24px;text-align:center;color:var(--text-midtone);font-size:14px">No listings match these filters.</div></sc-if>
             <sc-for list="{{ cmpPageRows }}" as="c" hint-placeholder-count="8">
-              <div style="display:grid;grid-template-columns:minmax(0,2.6fr) 80px 150px 120px 90px 90px 80px 100px minmax(0,1.5fr);gap:10px;align-items:center;padding:10px 24px;border-bottom:1px solid var(--stroke-secondary-1);font-size:13px">
-                <div style="display:flex;align-items:center;gap:10px;min-width:0"><button onClick="{{ c.openPhoto }}" aria-label="{{ c.photoAria }}" title="View photos" style="flex:none;width:64px;height:48px;padding:0;border:none;border-radius:4px;overflow:hidden;background:var(--surface-primary-2);cursor:zoom-in">{{ c.img }}</button><div style="min-width:0"><span style="color:var(--text-action-link);text-decoration:underline;text-wrap:pretty">{{ c.title }}</span><div style="font-size:12px;color:var(--text-midtone);margin-top:2px">VIN {{ c.vin }}</div><div style="font-size:12px;color:var(--text-midtone)">{{ c.spec }}</div><div style="font-size:12px;color:var(--text-midtone);text-wrap:pretty">{{ c.pkgs }}</div></div></div>
-                <div style="font-weight:500">{{ c.drive }}</div>
+              <div style="display:grid;grid-template-columns:44px minmax(0,2.4fr) 130px 118px 96px 90px 78px 150px minmax(0,1.4fr);gap:10px;align-items:center;padding:10px 24px;border-bottom:1px solid var(--stroke-secondary-1);font-size:13px;{{ c.rowFade }}">
+                <input type="checkbox" checked="{{ c.included }}" onChange="{{ c.toggle }}" aria-label="{{ c.inclAria }}" style="width:16px;height:16px;margin:0;accent-color:var(--color-blue-600);cursor:pointer">
+                <div style="display:flex;align-items:center;gap:10px;min-width:0"><button onClick="{{ c.openPhoto }}" aria-label="{{ c.photoAria }}" title="View photos" style="flex:none;width:64px;height:48px;padding:0;border:none;border-radius:4px;overflow:hidden;background:var(--surface-primary-2);cursor:zoom-in">{{ c.img }}</button><div style="min-width:0"><span title="Opens the listing on CarGurus. Where a sold listing should link is still to be decided." style="color:var(--text-action-link);font-weight:500;text-wrap:pretty;cursor:pointer">{{ c.title }} ↗</span><div style="font-size:12px;color:var(--text-midtone);margin-top:2px">{{ c.spec }}</div><div style="font-size:12px;color:var(--text-midtone)">VIN {{ c.vin }}</div><div style="font-size:12px;color:var(--text-midtone);text-wrap:pretty">{{ c.pkgs }}</div></div></div>
                 <div style="display:flex;align-items:center;gap:8px;min-width:0"><span style="{{ c.swatchStyle }}" role="img" aria-label="{{ c.colorName }} swatch"></span><span>{{ c.colorName }}</span></div>
                 <div style="display:flex;align-items:center;gap:6px"><span style="{{ c.dealStyle }}" role="img" aria-label="{{ c.dealLabel }}"><span style="{{ c.arrowStyle }}">←</span></span><span>{{ c.dealLabel }}</span></div>
                 <div style="text-align:right;font-weight:600">{{ c.price }}</div>
                 <div style="text-align:right">{{ c.miles }}</div>
                 <div style="text-align:right">{{ c.distLabel }}</div>
-                <div>{{ c.days }}</div>
-                <div style="min-width:0">{{ c.dealer }}</div>
+                <div><div style="font-weight:500">{{ c.age1 }}</div><div style="font-size:12px;color:var(--text-midtone)">{{ c.age2 }}</div></div>
+                <div style="min-width:0">{{ c.dealer }}<sc-if value="{{ c.core }}" hint-placeholder-val="{{ false }}"><div><span style="display:inline-block;margin-top:3px;font-size:11px;font-weight:500;padding:1px 7px;border-radius:4px;background:var(--color-blue-300, #dbe8ff);color:var(--color-blue-700)">Core competitor</span></div></sc-if></div>
               </div>
             </sc-for>
           </div>
@@ -580,9 +667,42 @@
           </div>
         </div>
         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:14px 24px;border-top:1px solid var(--stroke-secondary-1);background:var(--surface-primary-2)">
-          <span style="font-size:12px;color:var(--text-midtone)">Filter changes only apply to the appraisal when you click Apply.</span>
+          <span style="font-size:12px;color:var(--text-midtone)">Filter changes and included comps apply to the appraisal when you click Apply.</span>
           <button onClick="{{ closeCmp }}" style="margin-left:auto;height:36px;padding:0 20px;border-radius:60px;border:1px solid var(--stroke-secondary-2);background:var(--surface-primary-1);font-size:14px;font-weight:500;color:var(--text-primary);cursor:pointer">Cancel</button>
-          <button onClick="{{ applyCmp }}" style="height:36px;padding:0 24px;border-radius:60px;border:none;background:var(--surface-action-primary-default);color:#fff;font-size:14px;font-weight:500;cursor:pointer" style-hover="background:var(--surface-action-primary-hover)">Apply filters</button>
+          <button onClick="{{ applyCmp }}" style="height:36px;padding:0 24px;border-radius:60px;border:none;background:var(--surface-action-primary-default);color:#fff;font-size:14px;font-weight:500;cursor:pointer" style-hover="background:var(--surface-action-primary-hover)">Apply</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ areaOpen }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ closeArea }}" style="position:fixed;inset:0;z-index:125;background:rgba(13,23,34,.6);overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:48px 24px">
+      <div onClick="{{ stop }}" role="dialog" aria-label="Comp market area" style="width:100%;max-width:560px;background:var(--surface-primary-1);border-radius:16px;overflow:hidden">
+        <div style="display:flex;align-items:center;gap:12px;padding:18px 24px;border-bottom:1px solid var(--stroke-secondary-1)">
+          <div><div style="font-family:var(--text-family-rund-display);font-weight:600;font-size:20px">Comp market area</div><div style="font-size:12px;color:var(--text-midtone);margin-top:2px">Store setting · used as the default "My area" for every appraisal</div></div>
+          <button onClick="{{ closeArea }}" aria-label="Close" style="margin-left:auto;width:32px;height:32px;border-radius:60px;border:none;background:transparent;font-size:18px;color:var(--text-midtone);cursor:pointer" style-hover="background:var(--alpha-dark-4)">✕</button>
+        </div>
+        <div style="padding:16px 24px 6px;display:flex;flex-direction:column;gap:18px">
+          <div>
+            <div style="font-size:14px;font-weight:600">Radius around your store</div>
+            <div role="group" aria-label="Radius" style="display:flex;gap:6px;margin-top:8px"><sc-for list="{{ areaRadii }}" as="ar" hint-placeholder-count="3"><button onClick="{{ ar.pick }}" aria-pressed="{{ ar.on }}" style="{{ ar.style }}">{{ ar.label }}</button></sc-for></div>
+          </div>
+          <div>
+            <div style="font-size:14px;font-weight:600">Plus ZIP codes</div>
+            <div style="font-size:12px;color:var(--text-midtone);margin-top:2px">Extend the area past the radius, for example along a highway corridor.</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"><sc-for list="{{ areaZips }}" as="z" hint-placeholder-count="3"><span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 6px 0 10px;border-radius:60px;background:var(--surface-primary-2);font-size:13px">{{ z.label }}<button onClick="{{ z.remove }}" aria-label="Remove ZIP {{ z.label }}" style="width:20px;height:20px;border:none;border-radius:60px;background:none;cursor:pointer;color:var(--text-midtone)">✕</button></span></sc-for></div>
+            <div style="display:flex;gap:8px;margin-top:8px"><input value="{{ areaZipVal }}" onChange="{{ onAreaZip }}" onKeyDown="{{ onAreaZipKey }}" inputmode="numeric" maxlength="5" placeholder="Add a ZIP code" aria-label="Add a ZIP code" style="width:150px;height:34px;box-sizing:border-box;padding:0 10px;border:1px solid var(--stroke-secondary-2);border-radius:8px;font-size:13px;background:#fff"><button onClick="{{ addZip }}" disabled="{{ zipInvalid }}" style="{{ addZipStyle }}">Add</button></div>
+          </div>
+          <div>
+            <div style="font-size:14px;font-weight:600">Core competitors</div>
+            <div style="font-size:12px;color:var(--text-midtone);margin-top:2px">Tagged stores show a "Core competitor" label in comps and can be filtered on their own.</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"><sc-for list="{{ areaDealers }}" as="d" hint-placeholder-count="2"><span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 6px 0 10px;border-radius:60px;background:var(--color-blue-300, #dbe8ff);color:var(--color-blue-700);font-size:13px">{{ d.label }}<button onClick="{{ d.remove }}" aria-label="Remove {{ d.label }}" style="width:20px;height:20px;border:none;border-radius:60px;background:none;cursor:pointer;color:inherit">✕</button></span></sc-for></div>
+            <select value="" onChange="{{ addDealer }}" aria-label="Tag a dealership" style="margin-top:8px;height:34px;box-sizing:border-box;width:100%;max-width:300px;padding:0 8px;border:1px solid var(--stroke-secondary-2);border-radius:8px;background:#fff;font-size:13px;color:var(--text-primary)"><option value="">+ Tag a dealership</option><sc-for list="{{ dealerChoices }}" as="o" hint-placeholder-count="4"><option value="{{ o }}">{{ o }}</option></sc-for></select>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;padding:16px 24px;margin-top:10px;border-top:1px solid var(--stroke-secondary-1);background:var(--surface-primary-2)">
+          <button onClick="{{ closeArea }}" style="height:36px;padding:0 20px;border-radius:60px;border:1px solid var(--stroke-secondary-2);background:var(--surface-primary-1);font-size:14px;font-weight:500;color:var(--text-primary);cursor:pointer">Cancel</button>
+          <button onClick="{{ saveArea }}" style="height:36px;padding:0 22px;border-radius:60px;border:none;background:var(--surface-action-primary-default);color:#fff;font-size:14px;font-weight:500;cursor:pointer" style-hover="background:var(--surface-action-primary-hover)">Save as default</button>
         </div>
       </div>
     </div>
@@ -601,22 +721,31 @@
 
   <sc-if value="{{ reconOpen }}" hint-placeholder-val="{{ false }}">
   <div onClick="{{ closeRecon }}" style="position:fixed;inset:0;background:var(--alpha-dark-50);display:flex;align-items:center;justify-content:center;padding:24px;z-index:60">
-    <div onClick="{{ stop }}" role="dialog" aria-label="Adjust vehicle condition" style="background:var(--surface-primary-1);border-radius:16px;width:100%;max-width:600px;max-height:88vh;display:flex;flex-direction:column;overflow:hidden">
+    <div onClick="{{ stop }}" role="dialog" aria-label="Reconditioning" style="background:var(--surface-primary-1);border-radius:16px;width:100%;max-width:600px;max-height:88vh;display:flex;flex-direction:column;overflow:hidden">
       <div style="display:flex;align-items:center;gap:16px;padding:20px 24px 12px">
-        <div style="font-family:var(--text-family-rund-display);font-weight:600;font-size:22px">Adjust vehicle condition</div>
+        <div style="font-family:var(--text-family-rund-display);font-weight:600;font-size:22px">Reconditioning</div>
         <button onClick="{{ closeRecon }}" aria-label="Close" style="margin-left:auto;width:32px;height:32px;border-radius:60px;border:none;background:transparent;font-size:18px;cursor:pointer;color:var(--text-midtone)" style-hover="background:var(--alpha-dark-4)">✕</button>
       </div>
       <div style="padding:0 24px;overflow:auto">
-        <div style="border:1px solid var(--stroke-secondary-1);border-radius:12px;overflow:hidden">
-          <div style="display:grid;grid-template-columns:24px minmax(0,1fr) 110px;gap:12px;padding:9px 14px;background:var(--surface-primary-2);font-size:11px;letter-spacing:.02rem;color:var(--text-midtone)"><span></span><span>CONDITION</span><span style="text-align:right">ADDED COST</span></div>
-          <sc-for list="{{ reconRows }}" as="r" hint-placeholder-count="19">
-            <div style="display:grid;grid-template-columns:24px minmax(0,1fr) 110px;gap:12px;align-items:center;padding:8px 14px;border-top:1px solid var(--stroke-secondary-1)">
+        <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:var(--surface-primary-2)">
+          <div style="flex:1 1 auto;min-width:0"><label for="recon-start" style="font-size:14px;font-weight:600">Starting estimate</label><div style="font-size:12px;color:var(--text-midtone);margin-top:2px">{{ reconStartSrc }}</div></div>
+          <div style="flex:none;display:flex;align-items:center;gap:4px;width:120px;height:36px;box-sizing:border-box;border:1px solid var(--stroke-secondary-2);border-radius:6px;padding:0 10px;background:#fff"><span style="color:var(--text-midtone);font-size:13px">$</span><input id="recon-start" value="{{ reconStartVal }}" onChange="{{ onReconStart }}" inputmode="numeric" style="width:100%;min-width:0;border:none;outline:none;font-size:14px;font-weight:600;text-align:right"></div>
+        </div>
+        <div style="font-size:12px;color:var(--text-midtone);margin:8px 2px 4px;text-wrap:pretty">Check anything this car needs beyond the starting estimate. Each item adds its cost.</div>
+        <sc-for list="{{ reconGroups }}" as="rg" hint-placeholder-count="2">
+          <div style="font-size:14px;font-weight:600;padding:12px 0 6px;border-bottom:1px solid var(--stroke-secondary-1)">{{ rg.label }}</div>
+          <sc-for list="{{ rg.rows }}" as="r" hint-placeholder-count="5">
+            <div style="display:grid;grid-template-columns:24px minmax(0,1fr) 110px;gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid var(--stroke-secondary-1)">
               <input type="checkbox" checked="{{ r.on }}" onChange="{{ r.toggle }}" aria-label="{{ r.name }}" style="width:16px;height:16px;accent-color:var(--color-blue-600)">
               <span style="font-size:14px">{{ r.name }}</span>
-              <div style="display:flex;align-items:center;gap:4px;height:34px;box-sizing:border-box;border:1px solid var(--stroke-secondary-2);border-radius:4px;padding:0 10px;background:#fff;opacity:{{ r.opacity }}"><span style="color:var(--text-midtone);font-size:13px">$</span><input value="{{ r.amt }}" onChange="{{ r.setAmt }}" aria-label="{{ r.name }} cost" style="width:100%;min-width:0;border:none;outline:none;font-size:14px;text-align:right"></div>
+              <div style="display:flex;align-items:center;gap:4px;height:34px;box-sizing:border-box;border:1px solid var(--stroke-secondary-2);border-radius:4px;padding:0 10px;background:#fff;opacity:{{ r.opacity }}"><span style="color:var(--text-midtone);font-size:13px">$</span><input value="{{ r.amt }}" onChange="{{ r.setAmt }}" aria-label="{{ r.name }} cost" inputmode="numeric" style="width:100%;min-width:0;border:none;outline:none;font-size:14px;text-align:right"></div>
             </div>
           </sc-for>
+        </sc-for>
+        <div style="padding:12px 0 4px"><button onClick="{{ toggleReconImport }}" aria-expanded="{{ reconImportOpen }}" style="border:none;background:none;padding:0;font-size:13px;font-weight:500;color:var(--text-action-link);cursor:pointer">+ Import from inspection tool</button>
+          <sc-if value="{{ reconImportOpen }}" hint-placeholder-val="{{ false }}"><div style="margin-top:6px;font-size:12px;color:var(--text-midtone);text-wrap:pretty">A mechanical inspection tool such as AppraisalPro or BlueDriver could fill in the mechanical items. It isn't connected in this prototype.</div></sc-if>
         </div>
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:12px 0 4px;border-top:1px solid var(--stroke-secondary-1);margin-top:8px"><span style="font-size:15px;font-weight:600">Total reconditioning</span><span style="font-family:var(--text-family-rund-display);font-weight:600;font-size:20px">{{ reconDraftTotal }}</span></div>
       </div>
       <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:16px 24px;border-top:1px solid var(--stroke-secondary-1);margin-top:16px">
         <span style="font-size:13px;color:var(--text-midtone)">{{ reconSummary }}</span>
@@ -669,14 +798,13 @@ const AI_ISSUES = [
   { name: "Windshield chip, passenger side", sev: "Minor", conf: 76, cost: 180 },
   { name: "Driver seat bolster wear", sev: "Minor", conf: 69, cost: 150 }
 ];
-const DEFAULTS = [
-  ["Not driveable", "Excluded if disclosed"], ["Bad tires", "$800"], ["Windshield damage", "$700"], ["Faded paint", "$750"],
-  ["Rust", "$1,000"], ["Hail damage", "$800"], ["Exterior damage", "No deduction"], ["Accidents", "No deduction"],
-  ["Rough condition", "$1,200"], ["Smoker", "$500"], ["Dents", "$350"], ["One key only", "$200"],
-  ["Mechanical defects", "$2,000"], ["Scratches", "$350"], ["Dings", "$200"], ["Chips", "$150"],
-  ["Scuffs", "$150"], ["Aftermarket parts", "No deduction"], ["Manual transmission", "No deduction"]
-  , ["Brakes", "Per your history"], ["Detail", "Per your history"]
-].map(([name, value]) => ({ name, value }));
+// Reconditioning items, split into cosmetic and mechanical. Items that aren't a repair (accidents, aftermarket parts,
+// manual transmission, "not driveable") are left to the valuation books instead of being deducted here.
+const RECON_GROUPS = [["Exterior and cosmetic", [["Windshield damage", "$700"], ["Faded paint", "$750"], ["Rust", "$1,000"], ["Hail damage", "$800"], ["Dents", "$350"],
+    ["Scratches", "$350"], ["Dings", "$200"], ["Chips", "$150"], ["Scuffs", "$150"], ["Smoker", "$500"], ["Detail", "Per your history"]]],
+  ["Mechanical", [["Bad tires", "$800"], ["Brakes", "Per your history"], ["Mechanical defects", "$2,000"], ["One key only", "$200"]]]];
+const DEFAULTS = RECON_GROUPS.flatMap(([, rows]) => rows).map(([name, value]) => ({ name, value }));
+const STORE_RECON_DEFAULT = 750; // starting estimate when the store has no history for this model
 // ---- Your store's history: SAMPLE DATA (mock DMS + Rapid Recon feed) ----
 const HX_DW = { label: "All models (dealer-wide)", sync: "Today, 9:42 AM", warranty: 150,
   retail: { n: 168, recon: 1150, lo: 300, hi: 2900, front: 1890, back: 1220, lossN: 27, lossAvg: 1320 },
@@ -696,8 +824,21 @@ const HX = {
   loading: { label: "2018\u20132022 GMC Yukon" }
 };
 const HX_SCEN = [["yukon", "Connected \u00b7 14 units"], ["sparse", "Sparse data \u00b7 3 units"], ["none", "No history for this model"], ["off", "Not connected"], ["loading", "Loading"]];
-const SMC_OFFER = { sent: "Sep 12", book: "CarGurus IMV", bookValue: 35500, marginPct: 20, costs: 2950, prep: 1650, odo: "38,000" };
-const BOOKS = [["CarGurus IMV", 33480], ["Predicted Retail", 38900], ["MMR", 32100], ["J.D. Power", 32150], ["Black Book", 32550]];
+const SMC_OFFER = { sent: "Sep 12", book: "CarGurus IMV", bookValue: 35500, marginPct: 20, costs: 2950, prep: 1650, odo: "38,000",
+  customer: "Fran Okafor", contact: "(617) 555-0142 · fran.okafor@email.com", by: "D. Mercer", status: "Expired · no reply from customer", validUntil: "Sep 19, 2026 (7 days)" };
+const BOOKS = [["CarGurus IMV", 33480], ["Predicted Retail", 38900], ["MMR", 32100], ["J.D. Power", 32150], ["Black Book", 32550], ["Kelley Blue Book", 32300]];
+const OPTIONAL_BOOKS = ["Kelley Blue Book"]; // shown only once the dealer adds them
+// One condition setting moves every book. MMR works by grade, so its Rough/Average/Clean grades are a placeholder mapping to confirm.
+const COND_COLS = ["Rough", "Average", "Clean"];
+const COND_MAP = { Rough: { "MMR": "2.0", "J.D. Power": "Trade-in Rough", "Black Book": "Rough", "Kelley Blue Book": "Fair" },
+  Average: { "MMR": "3.0", "J.D. Power": "Trade-in Average", "Black Book": "Average", "Kelley Blue Book": "Good" },
+  Clean: { "MMR": "3.8", "J.D. Power": "Trade-in Clean", "Black Book": "Clean", "Kelley Blue Book": "Very Good" } };
+// Choices from the VIN decode (sample), so edits pick from a list instead of free text.
+const FIELD_OPTS = { trim: ["xDrive40i", "sDrive40i", "M50i", "xDrive45e"], engine: ["3.0L 6-Cylinder", "3.0L 6-Cylinder Plug-in Hybrid", "4.4L V8 Twin-Turbo"],
+  color: ["Alpine White", "Mineral White", "Brooklyn Grey", "Dravit Grey", "Black Sapphire", "Carbon Black", "Phytonic Blue", "Arctic Grey"], intColor: ["Black", "Coffee", "Ivory White", "Cognac", "Tartufo"] };
+const OPT_GROUPS = [["Packages", ["Premium Package", "Executive Package", "M Sport Package"]], ["Technology and safety", ["Driving Assistance Package", "Parking Assistance Package", "Head-Up Display"]],
+  ["Interior", ["Heated Front Seats", "Harman Kardon Surround Sound", "Wireless Charging", "Rear Entertainment"]], ["Exterior and mechanical", ["Panoramic Moonroof", "Tow Hitch"]]];
+const APPRAISER = { name: "D. Mercer", id: "4471", started: "Dec 21, 2026, 9:14 AM" };
 const OPTIONS = [["Premium Package", true], ["Driving Assistance Package", true], ["Executive Package", true], ["Panoramic Moonroof", true], ["Harman Kardon Surround Sound", true], ["Heated Front Seats", true], ["Parking Assistance Package", true],
   ["M Sport Package", false], ["Tow Hitch", false], ["Wireless Charging", false], ["Head-Up Display", false], ["Rear Entertainment", false]];
 const REPRICE = r => [...r.slice(0, 6), Math.round(r[6] * 0.72 / 50) * 50, ...r.slice(7)]; // sample comps re-priced to sit around this vehicle's Fair Value IMV
@@ -722,8 +863,11 @@ const CMP = [
   [2020, "sDrive40i", "Used", 2, 33200, 31, 44800, 22, "BMW of Sudbury"], [2020, "M50i", "Used", 3, 36100, 46, 62900, 30, "BMW of Westwood"],
   [2020, "xDrive45e", "Used", 1, 30100, 55, 48700, 14, "Foreign Motors West"]
 ].map(REPRICE);
+CMP.forEach((c, i) => { c.id = "a" + i; }); SOLD.forEach((c, i) => { c.id = "s" + i; }); // stable ids for include / exclude
+const listedDays = c => c[9] ? 10 + (compMeta(c).h % 33) : c[7]; // sample: how long a sold car was listed before it sold
+const AREA_DEF = { radius: 25, zips: ["01581", "01545", "01532"], dealers: ["BMW of Sudbury", "Herb Chambers BMW"] };
 const DEALS = [["Great Deal", "var(--color-green-700)", 0], ["Good Deal", "var(--color-green-500)", -45], ["Fair Deal", "var(--color-yellow-500)", 0], ["High Priced", "var(--color-orange-500)", 45], ["Overpriced", "var(--color-red-700)", 90]];
-const CMP_DEF = { cYear: "2020", cTrim: "xDrive40i", cDeal: "all", cType: "all", cMiles: "0", cDist: "50", cStatus: "sold", cDrive: "all" };
+const CMP_DEF = { cYear: "2020", cTrim: "xDrive40i", cDeal: "all", cType: "all", cMiles: "0", cDist: "area", cStatus: "sold", cDrive: "all", cSold: "60", cColor: "all", cDealer: "all", cExcl: [] };
 // Sample comp attributes derived from the listing: sDrive trims are RWD, everything else AWD (no FWD X5 exists); exterior color is a stable pick per listing.
 const COMP_COLORS = [["Alpine White", "#f4f4f1"], ["Mineral White", "#e6e5df"], ["Brooklyn Grey", "#8b8f94"], ["Dravit Grey", "#5f6368"], ["Black Sapphire", "#15181d"], ["Carbon Black", "#26282c"], ["Phytonic Blue", "#1f4b8e"], ["Arctic Grey", "#b9bcc0"]];
 const compMeta = c => { const h = (c[4] * 7 + c[6] * 3 + c[5] * 11 + c[7]) >>> 0, rwd = String(c[1]).startsWith("sDrive"), col = COMP_COLORS[h % COMP_COLORS.length];
@@ -733,10 +877,11 @@ const GRADE_ADJ = { "MMR": [1500, 700, 0, -1900], "J.D. Power": [1300, 600, 0, -
 // per-book condition options: [name, description, $ adjustment vs. the book's base value]
 const BOOK_GRADES = { "J.D. Power": [["Trade-in Rough", "Below-average trade-in value", -1700], ["Trade-in Average", "Typical trade-in value", 0],
   ["Trade-in Clean", "Above-average trade-in value", 600], ["Retail", "Retail market value", 4200], ["Loan", "Loan / finance value", -1000]],
-  "Black Book": [["Rough", "Below-average condition", -2100], ["Average", "Typical wear and tear", 0], ["Clean", "Above-average condition", 800], ["Extra Clean", "Excellent condition", 1700]] };
+  "Black Book": [["Rough", "Below-average condition", -2100], ["Average", "Typical wear and tear", 0], ["Clean", "Above-average condition", 800], ["Extra Clean", "Excellent condition", 1700]],
+  "Kelley Blue Book": [["Fair", "Visible wear", -1500], ["Good", "Typical wear", 0], ["Very Good", "Minor wear", 700], ["Excellent", "Like new", 1500]] };
 const gradesFor = name => BOOK_GRADES[name] || GRADES.map((g, i) => [g, "", (GRADE_ADJ[name] || [0, 0, 0, 0])[i]]);
 const SLIDER_BOOKS = { "MMR": { min: 1, max: 5, def: 3, perPoint: 900 } }; // numeric condition grade, $ per 1.0 vs. 3.0
-const defaultGrade = name => SLIDER_BOOKS[name] ? SLIDER_BOOKS[name].def.toFixed(1) : gradesFor(name).some(g => g[0] === "Trade-in Average") ? "Trade-in Average" : "Average";
+const defaultGrade = name => SLIDER_BOOKS[name] ? SLIDER_BOOKS[name].def.toFixed(1) : COND_MAP.Average[name] || "Average";
 // Your store's history: SAMPLE sold units [vehicle, miles, sold, days to sell, recon $, total gross $, MMR grade, back-end gross $, sale price $, stock source]
 // front-end gross = total gross - back-end; total cost (acquisition + recon) = sale price - front-end gross
 const HX_UNITS = [
@@ -748,17 +893,17 @@ const HX_UNITS = [
   ["2020 BMW X5 xDrive40i", "47,300 mi", "Mar 2, 2026", 63, 1360, 390, 2.9, 700, 35400, "Auction"], ["2018 BMW X5 xDrive40i", "61,400 mi", "Feb 9, 2026", 96, 1710, -2280, 2.2, 400, 29800, "Auction"],
   ["2020 BMW X5 xDrive40i", "35,800 mi", "Jan 16, 2026", 29, 940, 3350, 3.8, 1250, 37900, "Trade-in"], ["2021 BMW X5 xDrive40i", "33,100 mi", "Dec 20, 2025", 36, 1000, 2980, 3.7, 1100, 39100, "Auction"]
 ];
-const HX_SPANS = [[0.5, "\u00b10.5"], [1, "\u00b11.0"], [0, "All"]]; // grade span around this car; 0 = any condition
+const HX_SPANS = [[0, "All"], [1, "\u00b11.0"], [0.5, "\u00b10.5"]]; // grade span around this car; 0 = any condition
 const HX_MIN_SIMILAR = 3, HX_LOW_SAMPLE = 5;
-const hxAgg = us => { const n = us.length, sum = f => us.reduce((a, u) => a + f(u), 0), loss = us.filter(u => u[5] < 0);
-  return { n, recon: n ? sum(u => u[4]) / n : 0, gross: n ? sum(u => u[5]) / n : 0, lossN: loss.length, lossAvg: loss.length ? -loss.reduce((a, u) => a + u[5], 0) / loss.length : 0,
+const hxAgg = us => { const n = us.length, sum = f => us.reduce((a, u) => a + f(u), 0), loss = us.filter(u => u[5] < 0), win = us.filter(u => u[5] >= 0);
+  return { n, winN: win.length, winAvg: win.length ? win.reduce((a, u) => a + u[5], 0) / win.length : 0, recon: n ? sum(u => u[4]) / n : 0, gross: n ? sum(u => u[5]) / n : 0, lossN: loss.length, lossAvg: loss.length ? -loss.reduce((a, u) => a + u[5], 0) / loss.length : 0,
     back: n ? sum(u => u[7]) / n : 0, front: n ? sum(u => u[5] - u[7]) / n : 0, sale: n ? sum(u => u[8]) / n : 0, cost: n ? sum(u => u[8] - (u[5] - u[7])) / n : 0,
     trade: us.filter(u => u[9] === "Trade-in").length, auction: us.filter(u => u[9] === "Auction").length,
     days: n ? sum(u => u[3]) / n : 0, fast: us.filter(u => u[3] <= 30).length, slow: us.filter(u => u[3] >= 60).length }; };
 const AUCTION_CR_GRADE = "3.8"; // auction condition report grade (MMR scale) used as MMR default in the Auction scenario
 const gradeAdj = (name, g) => SLIDER_BOOKS[name] ? Math.round(((parseFloat(g) || SLIDER_BOOKS[name].def) - SLIDER_BOOKS[name].def) * SLIDER_BOOKS[name].perPoint) : (gradesFor(name).find(x => x[0] === g) || gradesFor(name).find(x => x[0] === defaultGrade(name)) || [0, 0, 0])[2];
 const LAYOUT_DEFAULT = { books: true, history: true, reco: true, imv: true, comps: true, notes: true };
-const LAYOUT_LABELS = { books: "Book values", history: "Your store's history", reco: "Recommendation", imv: "Instant Market Value", comps: "Comparable listings", notes: "Notes" };
+const LAYOUT_LABELS = { books: "Valuation books", history: "Your store's history", reco: "Recommendation", imv: "Instant Market Value", comps: "Comparable listings", notes: "Notes" };
 const LAYOUT_KEY = "cg-appraisal-layout-v1";
 const PHOTOS = [["front", "Front 3/4"], ["rear", "Rear 3/4"], ["headlight", "Headlight"], ["grille", "Front grille"], ["wheel", "Wheel & brakes"], ["interior", "Interior"]];
 
@@ -771,12 +916,16 @@ class Component extends DCLogic {
     recon: "1,630", cert: "1,150", trans: "0", pack: "500", auctionFee: "385",
     bookGrade: {}, bookOpen: null, bookInUse: "CarGurus IMV", marginMode: "percent", marginPct: "20", marginAmt: "6,500",
     appraisedOverride: null, profitOv: null, marginTxt: null, overrideReason: "", editingAppraised: false,
-    imvPct: 100, carfaxOpen: false, photoIdx: 0, opts: OPTIONS.map(o => ({ name: o[0], sticker: o[1], on: o[1] })),
-    savedFlag: false, cmpModal: false, draft: null, cSort: { key: "dist", dir: 1 }, cPage: 0, carfaxModal: false, tab: "overview", layout: { ...LAYOUT_DEFAULT }, customizeOpen: false, stickerFull: false, photoFull: false, retailDraft: null, crModal: false, hxSpan: 0.5, calcSpan: null, editVehicle: false, editField: null, editDraft: "", ...CMP_DEF,
+    imvPct: 100, p2mDraft: null, carfaxOpen: false, photoIdx: 0, opts: OPTIONS.map(o => ({ name: o[0], sticker: o[1], on: o[1] })),
+    area: { ...AREA_DEF }, areaOpen: false, areaDraft: null, areaZip: "", cAdv: false,
+    savedFlag: false, cmpModal: false, draft: null, cSort: { key: "dist", dir: 1 }, cPage: 0, carfaxModal: false, tab: "overview", layout: { ...LAYOUT_DEFAULT }, customizeOpen: false, stickerFull: false, photoFull: false, retailDraft: null, crModal: false, hxSpan: 0, calcSpan: null, editVehicle: false, editField: null, editDraft: "", ...CMP_DEF,
+    storeType: "franchise", reconStartOv: null, reconImportOpen: false,
+    kbb: false, optsOpen: false, optQuery: "", extraPhotos: [], lastSaved: null,
     showCustomer: false, defaultsOpen: false, reconOpen: false, reconDraft: null, reconCond: { on: {}, amt: {} }, reconExtra: 0, notes: "Clean vehicle, needs tires"
   };
 
   money(n) { return "$" + Math.round(n).toLocaleString("en-US"); }
+  allPhotos() { return PHOTOS.map(([k, label]) => ({ src: "assets/x5-" + k + ".jpg?v=3", label })).concat(this.state.extraPhotos); }
   num(v) { const n = parseInt(String(v).replace(/[^0-9]/g, ""), 10); return isNaN(n) ? 0 : n; }
   bind(k) { return e => this.setState({ [k]: e.target.value }); }
   field(k) { return e => this.setState(s => ({ fields: { ...s.fields, [k]: e.target.value } })); }
@@ -800,15 +949,17 @@ class Component extends DCLogic {
     const money = n => "$" + Math.round(n).toLocaleString("en-US");
     const median = a => { const b = [...a].sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
     const setK = k => e => this.setState({ draft: { ...dr, [k]: e.target.value }, cPage: 0 });
-    const pick = x => ({ cYear: x.cYear, cTrim: x.cTrim, cDeal: x.cDeal, cType: x.cType, cMiles: x.cMiles, cDist: x.cDist, cStatus: x.cStatus, cDrive: x.cDrive });
-    const filt = x => { const mi = Number(x.cMiles), dist = Number(x.cDist);
+    const pick = x => Object.fromEntries(Object.keys(CMP_DEF).map(k => [k, x[k]]));
+    const area = s.area, inArea = c => c[5] <= area.radius || (c[5] <= 50 && compMeta(c).h % 5 < area.zips.length); // sample: some listings sit in the added ZIP codes
+    const filt = x => { const mi = Number(x.cMiles);
       return (x.cStatus === "active" ? CMP : x.cStatus === "sold" ? SOLD : [...CMP, ...SOLD]).filter(c =>
         (x.cYear === "all" || String(c[0]) === x.cYear) && (x.cTrim === "all" || c[1] === x.cTrim) &&
         (x.cDeal === "all" || String(c[3]) === x.cDeal) && (x.cType === "all" || c[2] === x.cType) && (x.cDrive === "all" || compMeta(c).drv === x.cDrive) &&
-        (!mi || c[4] <= mi) && c[5] <= dist); };
-    const committed = filt(s);
-    const rows = filt(dr);
-    const SORTV = { listing: c => c[0] * 100 + c[1].length + c[1].charCodeAt(0) / 1000, deal: c => c[3], price: c => c[6], miles: c => c[4], dist: c => c[5], days: c => c[7], dealer: c => c[8], drive: c => compMeta(c).drvLabel, color: c => compMeta(c).colorName };
+        (x.cColor === "all" || compMeta(c).colorName === x.cColor) && (x.cDealer === "all" || area.dealers.includes(c[8])) &&
+        (!c[9] || c[7] <= Number(x.cSold)) && (!mi || c[4] <= mi) && (x.cDist === "area" ? inArea(c) : c[5] <= Number(x.cDist))); };
+    const committed = filt(s).filter(c => !s.cExcl.includes(c.id));
+    const rows = filt(dr), included = rows.filter(c => !dr.cExcl.includes(c.id));
+    const SORTV = { listing: c => c[0] * 100 + c[1].length + c[1].charCodeAt(0) / 1000, deal: c => c[3], price: c => c[6], miles: c => c[4], dist: c => c[5], days: c => listedDays(c), dealer: c => c[8], color: c => compMeta(c).colorName };
     const sv = SORTV[s.cSort.key];
     rows.sort((a, b) => { const x = sv(a), y = sv(b); return (x < y ? -1 : x > y ? 1 : 0) * s.cSort.dir || a[5] - b[5]; });
     const PS = 8, pages = Math.max(1, Math.ceil(rows.length / PS)), page = Math.min(s.cPage, pages - 1);
@@ -826,7 +977,35 @@ class Component extends DCLogic {
       typeOpts: opt([["all", "Used & CPO"], ["Used", "Used"], ["CPO", "CPO"]]),
       driveOpts: opt([["all", "All"], ["awd", "AWD/4WD"], ["fwd", "FWD"], ["rwd", "RWD"]]),
       milesOpts: opt([["0", "Any"], ["20000", "Under 20,000 mi"], ["40000", "Under 40,000 mi"], ["60000", "Under 60,000 mi"]]),
-      distOpts: opt([["25", "25 miles"], ["50", "50 miles"], ["100", "100 miles"], ["250", "250 miles"], ["500", "500 miles"]]),
+      distOpts: opt([["area", "My area · " + area.radius + " mi + " + area.zips.length + (area.zips.length === 1 ? " ZIP" : " ZIPs")], ["25", "25 miles"], ["50", "50 miles"], ["100", "100 miles"], ["250", "250 miles"], ["500", "500 miles"]]),
+      soldOpts: opt([["30", "Sold within 30 days"], ["60", "Sold within 60 days"], ["90", "Sold within 90 days"]]),
+      colorOpts: opt([["all", "All colors"], ...COMP_COLORS.map(c => [c[0], c[0]])]),
+      dealerOpts: opt([["all", "All dealers"], ["core", "Core competitors only"]]),
+      cSold: dr.cSold, onCSold: setK("cSold"), cColor: dr.cColor, onCColor: setK("cColor"), cDealer: dr.cDealer, onCDealer: setK("cDealer"), cmpShowSold: dr.cStatus !== "active",
+      cAdv: !!s.cAdv, toggleAdv: () => this.setState({ cAdv: !s.cAdv }),
+      advLabel: (() => { const n = ["cDeal", "cType", "cMiles", "cColor", "cDrive", "cDealer"].filter(k => dr[k] !== CMP_DEF[k]).length; return (s.cAdv ? "Hide advanced filters" : "+ Advanced filters") + (n ? " (" + n + ")" : ""); })(),
+      cmpSummary: (() => { const av = f => included.length ? included.reduce((t, c) => t + f(c), 0) / included.length : 0;
+        return [{ label: "Included", value: included.length + " of " + rows.length, tip: "Uncheck a listing to leave it out of these numbers and the appraisal" },
+          { label: "Avg list price", value: included.length ? money(av(c => c[6])) : "\u2013", tip: "Average asking price of the included listings" },
+          { label: "Median", value: included.length ? money(median(included.map(c => c[6]))) : "\u2013", tip: "Median asking price of the included listings" },
+          { label: "Avg mileage", value: included.length ? Math.round(av(c => c[4])).toLocaleString("en-US") : "\u2013", tip: "" },
+          { label: "Avg days listed", value: included.length ? String(Math.round(av(listedDays))) : "\u2013", tip: "For sold listings, how long they were listed before selling" }]; })(),
+      cmpAllIn: rows.length > 0 && included.length === rows.length,
+      cmpToggleAll: () => { const ids = rows.map(c => c.id), all = included.length === rows.length;
+        this.setState({ draft: { ...dr, cExcl: all ? [...new Set([...dr.cExcl, ...ids])] : dr.cExcl.filter(x => !ids.includes(x)) } }); },
+      ...(() => { const ad = s.areaDraft || area, setA = patch => this.setState({ areaDraft: { ...ad, ...patch } }), zipOk = /^\d{5}$/.test(s.areaZip || "") && !ad.zips.includes(s.areaZip);
+        const all = [...new Set([...CMP, ...SOLD].map(c => c[8]))].sort();
+        return { areaOpen: !!s.areaOpen, openArea: () => this.setState({ areaOpen: true, areaDraft: { ...area }, areaZip: "" }), closeArea: () => this.setState({ areaOpen: false, areaDraft: null }),
+          saveArea: () => this.setState({ area: ad, areaOpen: false, areaDraft: null, cPage: 0 }),
+          areaRadii: [25, 50, 100].map(r => ({ label: r + " mi", on: ad.radius === r, pick: () => setA({ radius: r }),
+            style: "height:32px;padding:0 16px;border-radius:60px;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;border:1px solid " + (ad.radius === r ? "var(--color-blue-600);background:var(--color-blue-600);color:#fff" : "var(--stroke-secondary-2);background:var(--surface-primary-1);color:var(--text-primary)") })),
+          areaZips: ad.zips.map(z => ({ label: z, remove: () => setA({ zips: ad.zips.filter(x => x !== z) }) })),
+          areaZipVal: s.areaZip || "", onAreaZip: e => this.setState({ areaZip: e.target.value.replace(/[^0-9]/g, "").slice(0, 5) }), zipInvalid: !zipOk,
+          addZip: () => { if (zipOk) this.setState({ areaDraft: { ...ad, zips: [...ad.zips, s.areaZip] }, areaZip: "" }); },
+          onAreaZipKey: e => { if (e.key === "Enter" && zipOk) { e.preventDefault(); this.setState({ areaDraft: { ...ad, zips: [...ad.zips, s.areaZip] }, areaZip: "" }); } },
+          addZipStyle: "height:34px;padding:0 16px;border-radius:60px;border:1px solid var(--stroke-secondary-2);background:var(--surface-primary-1);font-size:13px;font-weight:500;color:var(--text-primary);" + (zipOk ? "cursor:pointer" : "opacity:.4;cursor:default"),
+          areaDealers: ad.dealers.map(d => ({ label: d, remove: () => setA({ dealers: ad.dealers.filter(x => x !== d) }) })),
+          dealerChoices: all.filter(d => !ad.dealers.includes(d)), addDealer: e => { const v = e.target.value; if (v) setA({ dealers: [...ad.dealers, v] }); } }; })(),
       resetCmp: () => this.setState({ draft: { ...CMP_DEF }, cPage: 0 }),
       kYear: s.cYear, onKYear: ck("cYear"), kTrim: s.cTrim, onKTrim: ck("cTrim"), kDeal: s.cDeal, onKDeal: ck("cDeal"),
       kType: s.cType, onKType: ck("cType"), kMiles: s.cMiles, onKMiles: ck("cMiles"), kDist: s.cDist, onKDist: ck("cDist"),
@@ -835,8 +1014,8 @@ class Component extends DCLogic {
       ...(() => {
         const n = committed.length, rank = 1 + committed.filter(c => c[6] < imv).length, tot = n + 1;
         const ord = k => k + ((k % 100 >= 11 && k % 100 <= 13) ? "th" : (["th", "st", "nd", "rd"][k % 10] || "th"));
-        return n ? { rankLabel: ord(rank), rankOf: "of " + tot, rankSub: "Lowest price ranks 1st · vs. " + n + (n === 1 ? " comparable listing" : " comparable listings") }
-          : { rankLabel: "–", rankOf: "", rankSub: "No comparable listings match the current filters" };
+        return n ? { rankLabel: ord(rank), rankOf: "of " + tot, rankShort: ord(rank) + " of " + tot, rankSub: "Lowest price ranks 1st · vs. " + n + (n === 1 ? " comparable listing" : " comparable listings") }
+          : { rankLabel: "–", rankOf: "", rankShort: "No rank", rankSub: "No comparable listings match the current filters" };
       })(),
       avgPrice: committed.length ? money(committed.reduce((t, c) => t + c[6], 0) / committed.length) : "–",
       medPrice: committed.length ? money(median(committed.map(c => c[6]))) : "–",
@@ -861,8 +1040,9 @@ class Component extends DCLogic {
       })(),
       ...(() => { const pr = this.recoPrediction(), nc = committed.length;
         return { recoReason: "Turn time is based on " + nc + (nc === 1 ? " similar listing" : " similar listings") + " and " + pr.n + " of your store's sales" + pr.note + "; profit is from your bid, costs and retail price." }; })(),
-      cmpCount: committed.length + (committed.length === 1 ? " listing" : " listings"), cmpEmpty: rows.length === 0,
+      cmpCount: committed.length + (committed.length === 1 ? " listing" : " listings"), cmpCountNum: committed.length, cmpEmpty: rows.length === 0,
       cmpPageRows: rows.slice(page * PS, page * PS + PS).map((c, i) => {
+        const inc = !dr.cExcl.includes(c.id), ld = listedDays(c);
         const d = DEALS[c[3]];
         const h = (c[4] * 7 + c[6] * 3 + c[5] * 11 + c[7]) >>> 0, AL = "ABCDEFGHJKLMNPRSTUVWXYZ0123456789";
         const vin = "5UXCR6C0" + (c[0] === 2020 ? "L" : c[0] === 2021 ? "M" : "K") + AL[h % 33] + AL[(h >> 3) % 33] + String(100000 + (h * 37) % 899999);
@@ -871,7 +1051,10 @@ class Component extends DCLogic {
         const meta = compMeta(c), drv = meta.drvLabel, pi = meta.h % 2;
         return {
           vin, spec: drv + " · 8-speed automatic · " + (c[1] === "M50i" ? "4.4L V8 turbo" : c[1] === "xDrive45e" ? "3.0L plug-in hybrid" : "3.0L I6 turbo"), pkgs: pk.join(" · "),
-          title: c[0] + " BMW X5 " + c[1], price: "$" + c[6].toLocaleString("en-US"), miles: c[4].toLocaleString("en-US") + " mi", days: c[9] ? "Sold " + c[7] + " days ago" : c[7] + " days", dealer: c[8], distLabel: c[5] + " mi",
+          title: c[0] + " BMW X5 " + c[1], price: "$" + c[6].toLocaleString("en-US"), miles: c[4].toLocaleString("en-US") + " mi", dealer: c[8], distLabel: c[5] + " mi",
+          age1: c[9] ? "Sold " + c[7] + (c[7] === 1 ? " day ago" : " days ago") : "Active", age2: c[9] ? "Listed for " + ld + (ld === 1 ? " day" : " days") : ld + (ld === 1 ? " day listed" : " days listed"),
+          core: area.dealers.includes(c[8]), included: inc, rowFade: inc ? "" : "opacity:.5", inclAria: (inc ? "Exclude " : "Include ") + c[0] + " BMW X5 " + c[1] + " at " + c[8],
+          toggle: () => this.setState({ draft: { ...dr, cExcl: inc ? [...dr.cExcl, c.id] : dr.cExcl.filter(x => x !== c.id) } }),
           dealLabel: d[0], dealStyle: "flex:none;width:20px;height:20px;border-radius:60px;background:" + d[1] + ";display:flex;align-items:center;justify-content:center",
           arrowStyle: "color:#fff;font-size:12px;font-weight:700;line-height:1;display:block;transform:rotate(" + d[2] + "deg)",
           img: React.createElement("img", { src: "assets/x5-" + PHOTOS[pi][0] + ".jpg?v=3", alt: "", style: { width: "100%", height: "100%", objectFit: "cover", display: "block" } }),
@@ -884,8 +1067,8 @@ class Component extends DCLogic {
     };
   }
   componentDidMount() {
-    this.onKey = e => { if (e.key === "Escape") { if (this.state.photoFull) this.setState({ photoFull: false, photoCtx: null }); else if (this.state.cmpModal && !this.state.carfaxModal) this.setState({ cmpModal: false }); else if (this.state.carfaxModal) this.setState({ carfaxModal: false }); else if (this.state.stickerFull) this.setState({ stickerFull: false }); else if (this.state.hxSalesOpen) this.setState({ hxSalesOpen: false }); else if (this.state.crModal) this.setState({ crModal: false }); }
-      if (this.state.photoFull && (e.key === "ArrowRight" || e.key === "ArrowLeft")) { const n = PHOTOS.length; this.setState({ photoIdx: (this.state.photoIdx + (e.key === "ArrowRight" ? 1 : n - 1)) % n }); } };
+    this.onKey = e => { if (e.key === "Escape") { if (this.state.offerOpen) this.setState({ offerOpen: false }); else if (this.state.areaOpen) this.setState({ areaOpen: false, areaDraft: null }); else if (this.state.photoFull) this.setState({ photoFull: false, photoCtx: null }); else if (this.state.cmpModal && !this.state.carfaxModal) this.setState({ cmpModal: false }); else if (this.state.carfaxModal) this.setState({ carfaxModal: false }); else if (this.state.stickerFull) this.setState({ stickerFull: false }); else if (this.state.optsOpen) this.setState({ optsOpen: false }); else if (this.state.hxSalesOpen) this.setState({ hxSalesOpen: false }); else if (this.state.crModal) this.setState({ crModal: false }); }
+      if (this.state.photoFull && (e.key === "ArrowRight" || e.key === "ArrowLeft")) { const n = this.state.photoCtx ? PHOTOS.length : this.allPhotos().length; this.setState({ photoIdx: (this.state.photoIdx + (e.key === "ArrowRight" ? 1 : n - 1)) % n }); } };
     document.addEventListener("keydown", this.onKey);
     this.onEnter = e => { const t = e.target; if (e.key === "Enter" && t && t.tagName === "INPUT" && this.isTyping(t) && t.closest(".v6-aside")) { t.blur(); setTimeout(() => this.syncReco(), 0); } };
     this.onFocusOut = () => setTimeout(() => this.syncReco(), 0);
@@ -951,16 +1134,18 @@ class Component extends DCLogic {
   reconDefault() {
     const c = this.hxCtx(), agg = hxAgg(this.hxCalc().units);
     if (c.hasModel && agg.n) return { value: Math.round((agg.recon - (c.view === "wholesale" ? c.warranty : 0)) / 10) * 10, n: agg.n, src: "history", status: agg.n < 5 ? "sparse" : c.status };
-    return { value: c.d.recon, n: c.d.n, src: c.hasModel ? "history" : "dealer", status: c.hasModel ? "none" : c.status };
+    return { value: STORE_RECON_DEFAULT, n: 0, src: "dealer", status: c.hasModel ? "none" : c.status };
   }
-  reconNow() { return this.state.reconSrc === "history" ? this.reconDefault().value : this.num(this.state.recon); }
-  resetRecon() { this.setState({ reconSrc: "history", reconCond: { on: {}, amt: {} }, reconExtra: 0, aiApplied: false }); }
+  // Recon = a starting estimate (store history, else the store default) plus any items checked for this car.
+  reconItems(rc) { return DEFAULTS.reduce((t, r) => t + (rc.on[r.name] ? this.num(rc.amt[r.name] != null ? rc.amt[r.name] : r.value) : 0), 0); }
+  reconStart() { return this.state.reconStartOv != null ? this.state.reconStartOv : this.reconDefault().value; }
+  reconNow() { const s = this.state; return s.reconSrc === "manual" || s.reconSrc === "ai" ? this.num(s.recon) : this.reconStart() + this.reconItems(s.reconCond); }
+  resetRecon() { this.setState({ reconSrc: "history", reconCond: { on: {}, amt: {} }, reconStartOv: null, reconExtra: 0, aiApplied: false }); }
   addRepair(rp) {
     const s = this.state, rc = s.reconCond, on = !rc.on[rp.line];
     const nOn = { ...rc.on, [rp.line]: on }, nAmt = { ...rc.amt, [rp.line]: String(rp.avg) };
-    const total = DEFAULTS.reduce((tt, r) => tt + (nOn[r.name] ? this.num(nAmt[r.name] != null ? nAmt[r.name] : r.value) : 0), 0);
     const any = Object.values(nOn).some(Boolean);
-    this.setState({ reconCond: { on: nOn, amt: nAmt }, reconExtra: total, recon: total.toLocaleString("en-US"), reconSrc: any ? "items" : "history" });
+    this.setState({ reconCond: { on: nOn, amt: nAmt }, reconSrc: any || s.reconStartOv != null ? "items" : "history" });
   }
   setHxScenario(v) {
     const load = v !== "loading" && v !== "off";
@@ -1052,12 +1237,14 @@ class Component extends DCLogic {
             { label: "Total cost", value: this.money(A.cost), sub: "Acquisition + recon", color: "var(--text-primary)" },
             { label: "Recon", value: this.money(A.recon), sub: "Rapid Recon", color: "var(--text-primary)" },
             { label: "Front-end", value: sm(A.front), sub: "Sale \u2212 cost", color: A.front < 0 ? "var(--color-red-700)" : "var(--text-primary)" },
-            { label: "Back-end", value: sm(A.back), sub: "F&I products", color: "var(--text-primary)" },
+            { label: "Back-end", value: sm(A.back), sub: "F&I \u00b7 needs DMS data", tip: "F&I products. Sample figure: real back-end gross needs a DMS connection.", color: "var(--text-primary)" },
             { label: "Total gross", value: sm(A.gross), sub: "Front + back", color: A.gross < 0 ? "var(--color-red-700)" : "var(--text-primary)" },
-            { label: "Similar vehicles sold at a loss", tip: "Share of your past sales of similar vehicles that closed below your cost.", value: rate + "%", sub: A.lossN + " of " + A.n + (A.lossAvg ? " \u00b7 avg \u2212" + this.money(A.lossAvg) : ""), color: "var(--text-primary)" },
             { label: "Time to sell", value: Math.round(A.days) + "d", sub: A.fast + " in \u226430d \u00b7 " + A.slow + " sat 60+", color: "var(--text-primary)" },
             { label: "Trade / Auction", value: A.trade + " / " + A.auction, sub: "Stock source", color: "var(--text-primary)" }
           ].map(st => ({ ...st, tip: st.tip || st.sub })); })() : [],
+          hxWinPct: A.n ? Math.round(A.winN / A.n * 100) : 0, hxLossPct: A.n ? 100 - Math.round(A.winN / A.n * 100) : 0,
+          hxWinLabel: A.winN + " sold at a profit", hxWinSub: A.winN ? "avg +" + this.money(A.winAvg) : "",
+          hxLossLabel: A.lossN + " sold at a loss", hxLossSub: A.lossN ? "avg \u2212" + this.money(A.lossAvg) : "",
           hxCountLabel: A.n + (A.n === 1 ? " sold unit" : " sold units"), hxHasUnits: A.n > 0, hxNoUnits: A.n === 0, hxFilterLabel: hf.label,
           hxSpanOpts: HX_SPANS.map(([sp, l]) => { const on = hf.span === sp; return { label: l, on, pick: () => this.setState({ hxSpan: sp, hxPage: 0 }),
             style: "height:26px;padding:0 12px;border-radius:60px;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;font-family:inherit;border:1px solid " + (on ? "var(--color-blue-600);background:var(--color-blue-600);color:#fff" : "var(--stroke-secondary-2);background:var(--surface-primary-1);color:var(--text-primary)") }; }),
@@ -1085,13 +1272,18 @@ class Component extends DCLogic {
       v6Fields: [["Year", "year"], ["Make", "make"], ["Model", "model"], ["Series / trim", "trim"], ["Engine", "engine"], ["Transmission", "trans"], ["Exterior color", "color"], ["Interior color", "intColor"], ["Body type", "body"], ["Mileage", "odo"]].map(([label, k]) => {
         const editing = s.editField === k, raw = f[k] || "";
         const confirm = () => this.setState(st => ({ fields: { ...st.fields, [k]: st.editDraft }, editField: null }));
-        return { label, canEdit: !["year", "make", "model"].includes(k), editing, viewing: !editing, display: raw ? (k === "odo" ? raw + " mi" : raw) : "\u2014", draft: s.editDraft,
+        const opts = FIELD_OPTS[k], pickV = v => this.setState(st => ({ fields: { ...st.fields, [k]: v }, editField: null }));
+        return { label, canEdit: !["year", "make", "model"].includes(k), editing, viewing: !editing, editSelect: editing && !!opts, editText: editing && !opts, inputmode: k === "odo" ? "numeric" : "text",
+          opts: (opts || []).concat(opts && raw && !opts.includes(raw) ? [raw] : []).map(v => ({ v, sel: v === raw })), onPick: e => pickV(e.target.value), cancel: () => this.setState({ editField: null }),
+          display: raw ? (k === "odo" ? raw + " mi" : raw) : "\u2014", draft: s.editDraft,
           start: () => this.setState({ editField: k, editDraft: raw }),
           onDraft: e => this.setState({ editDraft: e.target.value }), confirm,
           onKey: e => { if (e.key === "Enter") { e.preventDefault(); confirm(); } else if (e.key === "Escape") { e.stopPropagation(); this.setState({ editField: null }); } } };
       }),
       ...(() => { const ps = on => "height:30px;padding:0 14px;border-radius:60px;cursor:pointer;font-size:13px;font-weight:600;font-family:inherit;white-space:nowrap;border:1px solid " + (on ? "#7c3aed;background:#7c3aed;color:#fff" : "#c4b5fd;background:#fff;color:#4c1d95");
-        return { protoWalk: s.mode === "walkin", protoSmc: s.mode === "smc", protoSv: s.mode === "sv", protoWalkStyle: ps(s.mode === "walkin"), protoSmcStyle: ps(s.mode === "smc"), protoSvStyle: ps(s.mode === "sv") }; })(),
+        return { protoFranchise: s.storeType === "franchise", protoIndep: s.storeType === "independent", protoFranchiseStyle: ps(s.storeType === "franchise"), protoIndepStyle: ps(s.storeType === "independent"),
+          setFranchise: () => this.setState({ storeType: "franchise" }), setIndependent: () => this.setState({ storeType: "independent" }),
+          protoWalk: s.mode === "walkin", protoSmc: s.mode === "smc", protoSv: s.mode === "sv", protoWalkStyle: ps(s.mode === "walkin"), protoSmcStyle: ps(s.mode === "smc"), protoSvStyle: ps(s.mode === "sv") }; })(),
       ...(() => {
         const sevStyle = v => "display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:4px;" + (v === "Light" ? "background:var(--surface-primary-2);color:var(--text-midtone)" : v === "Moderate" ? "background:var(--color-yellow-300);color:var(--color-yellow-900)" : "background:var(--color-red-300);color:var(--color-red-700)");
         const DMG = [["Front bumper", "Scratches, 2\u20134 in.", "Light", 250], ["Hood", "Stone chips", "Light", 150], ["Left rear door", "Dent, no paint damage, 1 in.", "Moderate", 175],
@@ -1118,9 +1310,43 @@ class Component extends DCLogic {
           onRetailBlur: commit, onRetailKey: e => { if (e.key === "Enter") { e.preventDefault(); e.target.blur(); } else if (e.key === "Escape") { e.stopPropagation(); this.setState({ retailDraft: null }); } } }; })(),
       editVehicle: s.editVehicle, toggleEditVehicle: () => this.setState({ editVehicle: !s.editVehicle }), editVehicleLabel: s.editVehicle ? "Done editing" : "Edit vehicle details" };
   }
+  shownBooks() { return BOOKS.map(b => b[0]).filter(n => n !== "CarGurus IMV" && n !== "Predicted Retail" && (!OPTIONAL_BOOKS.includes(n) || this.state.kbb)); }
+  booksVals() {
+    const s = this.state, names = this.shownBooks(), curOf = n => s.bookGrade[n] || this.bookDefault(n);
+    const valAt = (n, g) => this.bookTotal(n) - gradeAdj(n, curOf(n)) + gradeAdj(n, g);
+    const pill = on => "height:28px;padding:0 12px;border-radius:60px;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;font-family:inherit;border:1px solid " + (on ? "var(--color-blue-600);background:var(--color-blue-600);color:#fff" : "var(--stroke-secondary-2);background:var(--surface-primary-1);color:var(--text-primary)");
+    const colOn = c => names.every(n => curOf(n) === COND_MAP[c][n]);
+    const pristine = Object.keys(s.bookGrade).length === 0;
+    return {
+      condPills: COND_COLS.map(c => ({ label: c, on: colOn(c), style: pill(colOn(c)), pick: () => this.setState({ bookGrade: Object.fromEntries(names.map(n => [n, COND_MAP[c][n]])) }) })),
+      resetBooks: () => this.setState({ bookGrade: {}, bookOpen: null }), booksPristine: pristine,
+      resetBooksStyle: "border:none;background:none;padding:0;font-size:12px;font-weight:500;color:var(--text-action-link);" + (pristine ? "opacity:.4;cursor:default" : "cursor:pointer"),
+      canAddKbb: !s.kbb, addKbb: () => this.setState({ kbb: true }),
+      booksNote: "MMR works by grade, so Rough, Average and Clean use grades 2.0, 3.0 and 3.8 (placeholder mapping)." + (s.mode === "sv" ? " In an auction, MMR starts at the condition report grade." : ""),
+      books: names.map(name => {
+        const cur = curOf(name), sb = SLIDER_BOOKS[name], open = s.bookOpen === name, mapped = COND_COLS.map(c => COND_MAP[c][name]);
+        const set = g => this.setState({ bookGrade: { ...s.bookGrade, [name]: g } });
+        const cellStyle = on => "display:block;width:100%;text-align:right;padding:5px 8px;border-radius:8px;cursor:pointer;font-family:inherit;color:var(--text-primary);border:1px solid " + (on ? "var(--color-blue-600);background:var(--color-blue-300, #dbe8ff)" : "transparent;background:transparent");
+        const others = sb ? (mapped.includes(cur) ? [] : [{ label: "Grade " + cur + " " + this.money(valAt(name, cur)), on: true, pick: () => {} }])
+          : gradesFor(name).filter(g => !mapped.includes(g[0])).map(([g]) => ({ label: g.replace(/^Trade-in /, "") + " " + this.money(valAt(name, g)), on: g === cur, pick: () => set(g) }));
+        return { name, sub: sb ? "By condition grade" : name === "J.D. Power" ? "Trade-in values" : "", isSlider: !!sb, open, showSlider: !!sb && open,
+          setLabel: open ? "Hide grade \u25b4" : "Set grade \u25be", toggle: () => this.setState({ bookOpen: open ? null : name }),
+          removable: OPTIONAL_BOOKS.includes(name), remove: () => { const bg = { ...s.bookGrade }; delete bg[name]; this.setState({ kbb: false, bookGrade: bg }); },
+          cells: COND_COLS.map((c, ci) => { const g = mapped[ci], on = g === cur;
+            return { value: this.money(valAt(name, g)), sub: sb ? "Grade " + g : "", on, weight: on ? 600 : 400, style: cellStyle(on), aria: name + " " + c + " " + this.money(valAt(name, g)), pick: () => set(g) }; }),
+          others: others.map(o => ({ ...o, style: "border:none;background:none;padding:0;font-size:12px;font-family:inherit;cursor:pointer;color:" + (o.on ? "var(--text-primary);font-weight:600" : "var(--text-midtone)") })),
+          gradeSrc: sb && s.mode === "sv" && !s.bookGrade[name] ? "From auction condition report" : "", gradeNum: cur, sMin: sb ? sb.min : 0, sMax: sb ? sb.max : 0,
+          sMinLabel: sb ? sb.min.toFixed(1) : "", sMaxLabel: sb ? sb.max.toFixed(1) : "", sDefLabel: sb ? sb.def.toFixed(1) : "",
+          onSlide: e => set((Math.round(parseFloat(e.target.value) * 10) / 10).toFixed(1)),
+          resetGrade: () => { const bg = { ...s.bookGrade }; delete bg[name]; this.setState({ bookGrade: bg }); } };
+      })
+    };
+  }
+  // Which cost fields apply: certification only at franchise stores, auction fees only at auction, no transportation for walk-ins.
+  calcFields() { const s = this.state; return { cert: s.storeType === "franchise", auction: s.mode === "sv", trans: s.mode !== "walkin" }; }
   costsTotal() {
-    const s = this.state;
-    return this.reconNow() + this.num(s.cert) + this.num(s.trans) + this.num(s.pack) + (s.mode === "sv" ? this.num(s.auctionFee) : 0);
+    const s = this.state, v = this.calcFields();
+    return this.reconNow() + (v.cert ? this.num(s.cert) : 0) + (v.trans ? this.num(s.trans) : 0) + this.num(s.pack) + (v.auction ? this.num(s.auctionFee) : 0);
   }
   decode() {
     this.setState({ decoding: true });
@@ -1162,28 +1388,29 @@ class Component extends DCLogic {
       { label: "Inventory Fit", ...chip("High", 2), metric: "" }
     ];
 
-    const rd = s.reconDraft || s.reconCond;
+    const rd = s.reconDraft || { ...s.reconCond, start: String(this.reconStart()) };
     const amtOf = r => rd.amt[r.name] != null ? rd.amt[r.name] : String(parseInt(String(r.value).replace(/[^0-9]/g, "")) || 0);
-    const reconRows = DEFAULTS.map(r => ({ name: r.name, on: !!rd.on[r.name], opacity: rd.on[r.name] ? 1 : 0.5, amt: amtOf(r),
+    const rowOf = r => ({ name: r.name, on: !!rd.on[r.name], opacity: rd.on[r.name] ? 1 : 0.5, amt: amtOf(r),
       toggle: e => this.setState({ reconDraft: { ...rd, on: { ...rd.on, [r.name]: e.target.checked } } }),
-      setAmt: e => this.setState({ reconDraft: { ...rd, amt: { ...rd.amt, [r.name]: e.target.value } } }) }));
-    const draftTotal = DEFAULTS.reduce((t, r) => t + (rd.on[r.name] ? this.num(amtOf(r)) : 0), 0);
+      setAmt: e => this.setState({ reconDraft: { ...rd, amt: { ...rd.amt, [r.name]: e.target.value } } }) });
+    const reconGroups = RECON_GROUPS.map(([label, rows]) => ({ label, rows: rows.map(([name]) => rowOf(DEFAULTS.find(d => d.name === name))) }));
+    const itemsDraft = DEFAULTS.reduce((t, r) => t + (rd.on[r.name] ? this.num(amtOf(r)) : 0), 0), draftTotal = this.num(rd.start) + itemsDraft;
     const n = DEFAULTS.filter(r => rd.on[r.name]).length;
     const costRows = [
       (() => {
         const rdf = this.reconDefault(), nIt = Object.values(s.reconCond.on).filter(Boolean).length, dn = this.money(rdf.value);
         const hist = rdf.src === "history";
-        const hint = s.reconSrc === "manual" ? "Manual override \u00b7 " + (hist ? "history" : "dealer-wide") + " default " + dn
-          : s.reconSrc === "items" ? "Itemized from your history \u00b7 " + nIt + (nIt === 1 ? " repair" : " repairs") + " added"
+        const hint = s.reconSrc === "manual" ? "Typed in \u00b7 starting estimate would be " + dn
+          : s.reconSrc === "items" ? "Starting estimate " + this.money(this.reconStart()) + (nIt ? " + " + nIt + (nIt === 1 ? " item " : " items ") + this.money(this.reconItems(s.reconCond)) : " (edited)")
           : s.reconSrc === "ai" ? "From condition findings"
-          : hist ? (rdf.status === "sparse" ? "Default from your history \u00b7 only " + rdf.n + " units, rough guide" : "Default from your history \u00b7 " + rdf.n + " sold units")
-          : (rdf.status === "none" ? "Dealer-wide default \u00b7 no history for this model" : rdf.status === "loading" ? "Dealer-wide default \u00b7 syncing history\u2026" : "Dealer-wide default \u00b7 history not connected");
+          : hist ? (rdf.status === "sparse" ? "Starting estimate from your history \u00b7 only " + rdf.n + " units, rough guide" : "Starting estimate from your history \u00b7 " + rdf.n + " sold units")
+          : "Store default " + dn + " \u00b7 " + (rdf.status === "none" ? "no history for this model" : rdf.status === "loading" ? "syncing history\u2026" : "history not connected");
         return { label: "Reconditioning", adjust: true, hint, value: this.reconNow().toLocaleString("en-US"), onChange: e => this.setState({ recon: e.target.value, reconSrc: "manual" }),
-          hasReset: s.reconSrc !== "history", resetLabel: "Reset to " + (hist ? "history" : "dealer-wide") + " default", onReset: () => this.resetRecon() };
+          hasReset: s.reconSrc !== "history", resetLabel: "Reset to " + (hist ? "history" : "store") + " default", onReset: () => this.resetRecon() };
       })(),
-      { label: "Certification", hint: "", value: s.cert, onChange: this.bind("cert") },
-      ...(mode === "sv" ? [{ label: "Auction fees", hint: "Pre-populated by auction", value: s.auctionFee, onChange: this.bind("auctionFee") }] : []),
-      { label: "Transportation", hint: "", value: s.trans, onChange: this.bind("trans") },
+      ...(this.calcFields().cert ? [{ label: "Certification", hint: "", value: s.cert, onChange: this.bind("cert") }] : []),
+      ...(this.calcFields().auction ? [{ label: "Auction fees", hint: "Pre-populated by auction", value: s.auctionFee, onChange: this.bind("auctionFee") }] : []),
+      ...(this.calcFields().trans ? [{ label: "Transportation", hint: "", value: s.trans, onChange: this.bind("trans") }] : []),
       { label: "Other", hint: "", value: s.pack, onChange: this.bind("pack") }
     ];
 
@@ -1191,7 +1418,7 @@ class Component extends DCLogic {
       mode, customerFirst: s.customer.first, dealerName: "Prime Motors", appraiser: "D. Mercer", vin: s.vin,
       year: f.year, make: f.make, model: f.model, trim: f.trim, odo: f.odo, engine: f.engine, trans: f.trans, body: f.body, color: f.color,
       bookName: s.bookInUse, bookValue: base, bookBasis: "Trade-in", repairs: costs, offer: appraisedValue,
-      books: BOOKS.filter(([n]) => n !== "CarGurus IMV" && n !== "Predicted Retail").map(([n]) => ({ name: n, value: this.bookTotal(n) })),
+      books: this.shownBooks().map(n => ({ name: n, value: this.bookTotal(n) })),
       marginPct: this.num(s.marginPct), marginDeduct,
       initial: mode === "smc" ? {
         sent: SMC_OFFER.sent, bookName: SMC_OFFER.book, bookValue: SMC_OFFER.bookValue, marginPct: SMC_OFFER.marginPct,
@@ -1203,8 +1430,9 @@ class Component extends DCLogic {
       inspection: null,
       costItems: [
         ...(s.aiApplied ? [] : [{ name: "Reconditioning", cost: this.reconNow() }]),
-        { name: "Certification", cost: this.num(s.cert) },
-        { name: "Transportation", cost: this.num(s.trans) },
+        ...(this.calcFields().cert ? [{ name: "Certification", cost: this.num(s.cert) }] : []),
+        ...(this.calcFields().auction ? [{ name: "Auction fees", cost: this.num(s.auctionFee) }] : []),
+        ...(this.calcFields().trans ? [{ name: "Transportation", cost: this.num(s.trans) }] : []),
         { name: "Pack", cost: this.num(s.pack) }
       ]
     };
@@ -1228,7 +1456,8 @@ class Component extends DCLogic {
         { label: "Appraisal calculator", checked: true, pinned: true, cursor: "default", toggle: () => {} }
       ],
       saveLabel: s.savedFlag ? "Saved ✓" : "Save appraisal",
-      saveAppraisal: () => { this.setState({ savedFlag: true }); clearTimeout(this._st); this._st = setTimeout(() => this.setState({ savedFlag: false }), 2000); },
+      apprLine: "Appraised by " + APPRAISER.name + " (ID " + APPRAISER.id + ") · Started " + APPRAISER.started + " · " + (s.lastSaved ? "Last saved " + new Date(s.lastSaved).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : "Not saved yet"),
+      saveAppraisal: () => { this.setState({ savedFlag: true, lastSaved: Date.now() }); clearTimeout(this._st); this._st = setTimeout(() => this.setState({ savedFlag: false }), 2000); },
       carfaxModal: s.carfaxModal, openCarfax: () => this.setState({ carfaxModal: true }), closeCarfax: () => this.setState({ carfaxModal: false }),
       carfaxImg: React.createElement("img", { src: "assets/carfax-report.png", alt: "CARFAX vehicle history report", style: { width: "100%", height: "auto", display: "block" } }),
       isOverview: true, isComps: s.tab === "comps",
@@ -1263,48 +1492,48 @@ class Component extends DCLogic {
       recoColor: hi ? "var(--color-green-700)" : mid ? "var(--color-yellow-900)" : "var(--color-red-700)",
       recoRows, recoWhy, recoFlip, recoHeadline,
 
-      books: BOOKS.filter(([n]) => n !== "CarGurus IMV" && n !== "Predicted Retail").map(([name]) => {
-        const cur = s.bookGrade[name] || this.bookDefault(name), open = s.bookOpen === name;
-        const sb = SLIDER_BOOKS[name];
-        return { name, grade: sb ? "Grade " + cur : cur, open, chev: open ? "▲" : "▼", valueLabel: this.money(this.bookTotal(name)),
-          isSlider: !!sb, isList: !sb, gradeSrc: sb && s.mode === "sv" && !s.bookGrade[name] ? "From auction condition report" : "", gradeNum: cur, sMin: sb ? sb.min : 0, sMax: sb ? sb.max : 0,
-          sMinLabel: sb ? sb.min.toFixed(1) : "", sMaxLabel: sb ? sb.max.toFixed(1) : "", sDefLabel: sb ? sb.def.toFixed(1) : "",
-          onSlide: e => this.setState({ bookGrade: { ...s.bookGrade, [name]: (Math.round(parseFloat(e.target.value) * 10) / 10).toFixed(1) } }),
-          resetGrade: () => { const bg = { ...s.bookGrade }; delete bg[name]; this.setState({ bookGrade: bg }); },
-          toggle: () => this.setState({ bookOpen: open ? null : name }),
-          grades: sb ? [] : gradesFor(name).map(([g, desc, adj]) => { const on = g === cur;
-            return { name: g, desc: desc ? "\u2014 " + desc : "", on, value: this.money(this.bookTotal(name) - gradeAdj(name, cur) + adj),
-              style: "display:flex;align-items:baseline;gap:8px;width:100%;padding:7px 10px;border-radius:8px;cursor:pointer;text-align:left;font-family:inherit;border:1px solid " + (on ? "var(--color-blue-600);background:var(--color-blue-600);color:#fff" : "var(--stroke-secondary-2);background:var(--surface-primary-1);color:var(--text-primary)"),
-              pick: () => this.setState({ bookGrade: { ...s.bookGrade, [name]: g } }) }; }) }; }),
+      ...this.booksVals(),
       bookInUse: s.bookInUse, bookInUseValue: this.money(base),
 
       imvLabel: this.money(imv),
       dealDot: deal[2], dealLabel: deal[1], p2mPct: (imv / fair * 100).toFixed(1) + "%", fairLabel: this.money(fair),
-      imvMoved: s.imvPct !== 100, resetImv: () => this.setState({ imvPct: 100 }),
+      dealBg: { "Great Deal": "var(--color-green-300)", "Good Deal": "var(--color-green-300)", "Fair Deal": "var(--color-yellow-300)", "High Priced": "var(--color-orange-300, #ffe1c7)", "Overpriced": "var(--color-red-300)" }[deal[1]],
+      // Percent to market is editable: it sets the price, the slider and everything downstream.
+      ...(() => { const commit = () => { const d = this.state.p2mDraft; if (d == null) return; const v = parseFloat(String(d).replace(/[^0-9.]/g, ""));
+          this.setState(isNaN(v) ? { p2mDraft: null } : { p2mDraft: null, imvPct: Math.max(85, Math.min(115, v)) }); };
+        return { p2mVal: s.p2mDraft != null ? s.p2mDraft : (imv / fair * 100).toFixed(1), onP2m: e => this.setState({ p2mDraft: e.target.value }), commitP2m: commit,
+          onP2mKey: e => { if (e.key === "Enter") { e.preventDefault(); e.target.blur(); } else if (e.key === "Escape") { e.stopPropagation(); this.setState({ p2mDraft: null }); } } }; })(),
+      imvMoved: s.imvPct !== 100, resetImv: () => this.setState({ imvPct: 100, p2mDraft: null }),
       imvMin: Math.round(fair * 0.85), imvMax: Math.round(fair * 1.15), imvSlider: imv,
       onImvSlide: e => this.setState({ imvPct: (this.num(e.target.value) / fair) * 100 }),
-      gLabels: [0.925, 0.98, 1.04, 1.10].map(t => ({ label: g(t), style: lblStyle(((t - 0.85) / 0.30) * 100, 13) })),
-      fairTickStyle: lblStyle(50, 26) + ";font-weight:600;color:var(--text-primary);font-size:10.5px",
+      gLabels: [0.925, 0.98, 1.04, 1.10].map(t => ({ label: g(t), style: lblStyle(((t - 0.85) / 0.30) * 100, 14) })),
 
 
       toggleCarfax: () => this.setState({ carfaxOpen: !s.carfaxOpen }), carfaxOpen: s.carfaxOpen, carfaxToggleLabel: s.carfaxOpen ? "Hide report ▴" : "View report ▾",
       optSummary: s.opts.filter(o => o.on).length + " of " + s.opts.length + " selected · " + s.opts.filter(o => o.sticker).length + " on the sticker",
+      optBtnLabel: "Options · " + s.opts.filter(o => o.on).length + " of " + s.opts.length,
+      optsOpen: s.optsOpen, openOptions: () => this.setState({ optsOpen: true, optQuery: "" }), closeOptions: () => this.setState({ optsOpen: false }),
+      optsToSticker: () => this.setState({ optsOpen: false, stickerFull: true }),
+      optQuery: s.optQuery, onOptQuery: e => this.setState({ optQuery: e.target.value }),
+      ...(() => { const q = s.optQuery.trim().toLowerCase(), groups = OPT_GROUPS.map(([label, names]) => ({ label, rows: names.map(nm => s.opts.findIndex(o => o.name === nm)).filter(i => i >= 0 && s.opts[i].name.toLowerCase().includes(q))
+          .map(i => ({ name: s.opts[i].name, checked: s.opts[i].on, sticker: s.opts[i].sticker, toggle: () => this.setState(st => ({ opts: st.opts.map((x, j) => j === i ? { ...x, on: !x.on } : x) })) })) })).filter(g => g.rows.length);
+        return { optGroups: groups, optNone: groups.length === 0 }; })(),
       resetOpts: () => this.setState({ opts: OPTIONS.map(o => ({ name: o[0], sticker: o[1], on: o[1] })) }),
       optionRows: s.opts.map((o, i) => ({
         name: o.name, checked: o.on, toggle: () => this.setState(st => ({ opts: st.opts.map((x, j) => j === i ? { ...x, on: !x.on } : x) })),
       })),
 
-      photoNum: s.photoIdx + 1, photoCount: PHOTOS.length, photoLabel: (s.photoCtx ? s.photoCtx + " \u2014 " : "") + PHOTOS[s.photoIdx][1],
-      photoMain: React.createElement("img", { src: "assets/x5-" + PHOTOS[s.photoIdx][0] + ".jpg?v=3", alt: PHOTOS[s.photoIdx][1], style: { width: "100%", height: "100%", objectFit: "cover", display: "block" } }),
-      prevPhoto: () => this.setState({ photoIdx: (s.photoIdx + PHOTOS.length - 1) % PHOTOS.length }),
-      nextPhoto: () => this.setState({ photoIdx: (s.photoIdx + 1) % PHOTOS.length }),
+      ...(() => { const ph = s.photoCtx ? this.allPhotos().slice(0, PHOTOS.length) : this.allPhotos(), n = ph.length, cur = ph[Math.min(s.photoIdx, n - 1)];
+        return { photoNum: Math.min(s.photoIdx, n - 1) + 1, photoCount: n, photoLabel: (s.photoCtx ? s.photoCtx + " \u2014 " : "") + cur.label,
+          photoMain: React.createElement("img", { src: cur.src, alt: cur.label, style: { width: "100%", height: "100%", objectFit: "cover", display: "block" } }),
+          prevPhoto: () => this.setState({ photoIdx: (s.photoIdx + n - 1) % n }), nextPhoto: () => this.setState({ photoIdx: (s.photoIdx + 1) % n }),
+          thumbs: ph.map((p, i) => ({ label: p.label, pick: () => this.setState({ photoIdx: i }),
+            img: React.createElement("img", { src: p.src, alt: "", style: { width: "100%", height: "100%", objectFit: "cover", display: "block" } }),
+            style: "flex:none;width:72px;height:50px;padding:0;border-radius:6px;overflow:hidden;cursor:pointer;background:none;border:2px solid " + (i === s.photoIdx ? "var(--color-blue-600)" : "var(--stroke-secondary-1)") })) }; })(),
+      addedPhotosNote: s.extraPhotos.length ? s.extraPhotos.length + (s.extraPhotos.length === 1 ? " photo added" : " photos added") : "Take or upload photos of the vehicle",
+      onAddPhotos: e => { const files = [...(e.target.files || [])].filter(f => /^image\//.test(f.type)); e.target.value = "";
+        if (files.length) this.setState(st => ({ extraPhotos: st.extraPhotos.concat(files.map((f, i) => ({ src: URL.createObjectURL(f), label: "Added photo " + (st.extraPhotos.length + i + 1) }))) })); },
       onPhotoKey: e => { if (e.key === "ArrowRight") { e.preventDefault(); this.setState({ photoIdx: (s.photoIdx + 1) % PHOTOS.length }); } else if (e.key === "ArrowLeft") { e.preventDefault(); this.setState({ photoIdx: (s.photoIdx + PHOTOS.length - 1) % PHOTOS.length }); } },
-      thumbs: PHOTOS.map((p, i) => ({
-        label: p[1], pick: () => this.setState({ photoIdx: i }),
-        img: React.createElement("img", { src: "assets/x5-" + p[0] + ".jpg?v=3", alt: "", style: { width: "100%", height: "100%", objectFit: "cover", display: "block" } }),
-        style: "flex:none;width:72px;height:50px;padding:0;border-radius:6px;overflow:hidden;cursor:pointer;background:none;border:2px solid " + (i === s.photoIdx ? "var(--color-blue-600)" : "var(--stroke-secondary-1)")
-      })),
-
       calcTitle: mode === "sv" ? "Bid Calculator" : mode === "smc" ? "Offer Calculator" : "Appraisal Calculator",
       solvingFor: solvingProfit ? "Projected profit" : (mode === "sv" ? "Max bid" : mode === "smc" ? "Final offer" : "Appraised value"),
       solvingMaxBid: !solvingProfit, solvingProfit, inkColor: "var(--text-primary)",
@@ -1312,6 +1541,8 @@ class Component extends DCLogic {
       onProfit: e => { const v = String(e.target.value); const neg = /^\s*[-−]/.test(v); this.setState({ profitOv: this.num(v) * (neg ? -1 : 1), appraisedOverride: null }); },
       finalLabel: mode === "sv" ? "Max bid" : mode === "smc" ? "Final offer" : "Appraised value",
       costRows, reconTotalLabel: this.money(costs),
+      ...(() => { const v = this.calcFields(), hid = [!v.cert && "certification (franchise stores only)", !v.auction && "auction fees", !v.trans && "transportation"].filter(Boolean);
+        return { calcHasHidden: hid.length > 0, calcHiddenNote: "Not used for this store and scenario: " + hid.join(", ") + "." }; })(),
 
       appraised: String(appraisedValue), appraisedLabel: this.money(appraisedValue),
       onAppraised: e => this.setState({ appraisedOverride: this.num(e.target.value), profitOv: null }),
@@ -1332,13 +1563,24 @@ class Component extends DCLogic {
       snapMargin: "−" + SMC_OFFER.marginPct + "%",
       snapMarginDeduct: "−" + this.money(Math.round(SMC_OFFER.bookValue * SMC_OFFER.marginPct / 100)),
       snapCosts: "−" + this.money(SMC_OFFER.costs), snapOffer: this.money(initialOffer),
+      offerOpen: !!s.offerOpen, openOffer: () => this.setState({ offerOpen: true }), closeOffer: () => this.setState({ offerOpen: false }),
+      offerKey: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setState({ offerOpen: true }); } },
+      offerCostsSplit: "Prep " + this.money(SMC_OFFER.prep) + " · other costs " + this.money(SMC_OFFER.costs - SMC_OFFER.prep),
+      offerFacts: [{ label: "Customer", value: SMC_OFFER.customer }, { label: "Contact", value: SMC_OFFER.contact },
+        { label: "Sent", value: SMC_OFFER.sent + ", 2026 · by " + SMC_OFFER.by }, { label: "Status", value: SMC_OFFER.status },
+        { label: "Valid until", value: SMC_OFFER.validUntil }, { label: "Odometer as reported", value: SMC_OFFER.odo + " mi (customer)" }],
 
       notes: s.notes, onNotes: this.bind("notes"), notesCount: s.notes.length,
 
-      openRecon: () => this.setState({ reconOpen: true, reconDraft: { on: { ...s.reconCond.on }, amt: { ...s.reconCond.amt } } }),
+      openRecon: () => this.setState({ reconOpen: true, reconImportOpen: false, reconDraft: { on: { ...s.reconCond.on }, amt: { ...s.reconCond.amt }, start: String(this.reconStart()) } }),
       closeRecon: () => this.setState({ reconOpen: false, reconDraft: null }),
-      reconOpen: s.reconOpen, reconRows, reconSummary: n + (n === 1 ? " condition" : " conditions") + " selected · +" + this.money(draftTotal),
-      applyRecon: () => this.setState({ reconOpen: false, reconDraft: null, reconCond: rd, reconExtra: draftTotal, recon: draftTotal.toLocaleString("en-US") }),
+      reconOpen: s.reconOpen, reconGroups, reconDraftTotal: this.money(draftTotal),
+      reconStartVal: rd.start, onReconStart: e => this.setState({ reconDraft: { ...rd, start: e.target.value } }),
+      reconStartSrc: (() => { const d = this.reconDefault(); return d.src === "history" ? "From your store history \u00b7 " + d.n + " similar units \u00b7 default " + this.money(d.value) : "Store default " + this.money(d.value) + " \u00b7 no history for this model yet"; })(),
+      reconImportOpen: !!s.reconImportOpen, toggleReconImport: () => this.setState({ reconImportOpen: !s.reconImportOpen }),
+      reconSummary: n + (n === 1 ? " item" : " items") + " checked",
+      applyRecon: () => { const st = this.num(rd.start), def = this.reconDefault().value, ov = st === def ? null : st, any = DEFAULTS.some(r => rd.on[r.name]);
+        this.setState({ reconOpen: false, reconDraft: null, reconCond: { on: rd.on, amt: rd.amt }, reconStartOv: ov, reconSrc: any || ov != null ? "items" : "history", aiApplied: false }); },
       openDefaults: () => this.setState({ defaultsOpen: true }), closeDefaults: () => this.setState({ defaultsOpen: false }),
       defaultsOpen: s.defaultsOpen, stop: e => e.stopPropagation(), defaults: DEFAULTS
     };
