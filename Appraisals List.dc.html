@@ -90,6 +90,8 @@
   .cp-filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 10px; margin-top: 14px; }
   .cp-sel { display: block; width: 100%; height: 34px; box-sizing: border-box; padding: 0 28px 0 10px; border: 1px solid var(--color-livid-500, #6b7480); border-radius: 6px; font-size: 15px; color: var(--text-primary); cursor: pointer; -webkit-appearance: none; appearance: none;
     background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%230d1722' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 9px center; }
+  .ap-comps { scroll-margin-top: 72px; }
+  .cp-sum { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: var(--surface-primary-2); }
   .cp-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; margin-top: 14px; }
   .cp-stats > div { padding: 0 12px; border-left: 1px solid var(--stroke-secondary-1); white-space: nowrap; min-width: 0; }
   .cp-stats > div:first-child { padding-left: 0; border-left: none; }
@@ -226,6 +228,7 @@
           <sc-if value="{{ p.isFull }}" hint-placeholder-val="{{ false }}"><span class="ap-hst" title="{{ p.stLine }}"><span style="{{ p.stPill }}">{{ p.stLabel }}</span><span style="{{ p.stMetaStyle }}">{{ p.stMeta }}</span></span></sc-if>
         </div>
         <div style="font-size:14px;color:var(--text-midtone);margin-top:6px">{{ p.sub }}</div>
+        <div style="font-size:13px;color:var(--text-midtone);margin-top:3px">{{ p.apprLine }}</div>
       </div>
       <sc-if value="{{ p.isFull }}" hint-placeholder-val="{{ false }}">
       <div class="ap-ctas">
@@ -375,7 +378,7 @@
     <section class="sp-card" aria-labelledby="smc-h" style="margin-top:20px;padding:0;overflow:hidden">
       <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--stroke-secondary-1)">
         <h3 id="smc-h" style="margin:0;font-size:15px;font-weight:600">Original SMC offer</h3>
-        <span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;padding:3px 8px;border-radius:4px;background:var(--surface-primary-2);color:var(--text-midtone);border:1px solid var(--stroke-secondary-1)"><span aria-hidden="true">🔒</span>Locked</span>
+        <span title="This offer was already sent to the customer, so its numbers are frozen. Your appraisal can still change the final offer." style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;padding:3px 8px;border-radius:4px;background:var(--surface-primary-2);color:var(--text-midtone);border:1px solid var(--stroke-secondary-1)"><span aria-hidden="true">🔒</span>Sent · locked</span>
         <span style="margin-left:auto;font-size:12px;color:var(--text-midtone)">{{ p.smcSent }}</span>
       </div>
 
@@ -461,6 +464,7 @@
           <div style="font-family:var(--text-family-rund-display);font-weight:600;font-size:26px">{{ p.imv }}</div>
           <span style="display:inline-flex;align-items:center;gap:5px;font-size:14px;font-weight:600"><span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--color-yellow-500);color:#fff;font-size:11px">➔</span>Fair Deal</span>
         </div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:6px;font-size:14px"><span title="Where this vehicle's IMV ranks by price among the comps you've included. 1 is the lowest price.">Market rank <strong>{{ p.cRankText }}</strong></span><button onClick="{{ p.toComps }}" class="sp-link" style="font-size:14px">{{ p.cCompsLink }}</button></div>
         <div style="position:relative;margin-top:34px;height:10px">
           <div aria-hidden="true" style="position:absolute;left:50%;top:-24px;transform:translateX(-50%);text-align:center;font-size:12px;font-weight:600;line-height:12px">IMV<div style="width:0;height:0;margin:2px auto 0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid var(--text-primary)"></div></div>
           <div style="display:flex;height:10px;border-radius:60px;overflow:hidden"><sc-for list="{{ p.segs }}" as="g" hint-placeholder-count="5"><div style="{{ g }}"></div></sc-for></div>
@@ -472,14 +476,18 @@
             <sc-for list="{{ p.dealRows }}" as="d" hint-placeholder-count="5"><div style="display:flex;align-items:center;gap:8px;padding:6px 0;font-size:13px"><span style="{{ d.dot }}"></span><span>{{ d.label }}</span><span style="margin-left:auto;color:var(--text-midtone)">{{ d.range }}</span></div></sc-for>
           </div>
         </sc-if>
-        <div style="display:flex;align-items:center;gap:10px;margin-top:14px;padding-top:16px;border-top:1px solid var(--stroke-secondary-1)">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:14px;padding-top:16px;border-top:1px solid var(--stroke-secondary-1)">
+          <span style="font-size:15px;font-weight:600">Valuation books</span>
+          <span role="group" aria-label="Condition for both books" style="margin-left:auto;display:inline-flex;align-items:center;gap:6px"><span style="font-size:13px;color:var(--text-midtone)">Condition</span><sc-for list="{{ p.condPills }}" as="cp" hint-placeholder-count="3"><button onClick="{{ cp.pick }}" aria-pressed="{{ cp.on }}" disabled="{{ cp.locked }}" style="{{ cp.style }}">{{ cp.label }}</button></sc-for></span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:6px;padding-top:12px">
           <span aria-hidden="true" style="flex:none;display:inline-flex;align-items:center;justify-content:center;width:24px;height:14px;border-radius:2px;background:#111;color:#fff;font-size:5px;font-weight:700;line-height:5px;text-align:center">BLACK<br>BOOK</span>
-          <span style="font-size:15px">Adj. Black Book</span>
+          <span style="font-size:15px">Adj. Black Book <span style="font-size:13px;color:var(--text-midtone)">· {{ p.bbLevel }}</span></span>
           <span style="margin-left:auto;font-size:16px;font-weight:600">{{ p.bb }}</span>
         </div>
         <div style="display:flex;align-items:center;gap:10px;margin-top:6px;padding-top:16px">
           <span aria-hidden="true" style="flex:none;font-size:13px;font-weight:800;color:#1a3a7a;letter-spacing:-.02rem">MMR</span>
-          <span style="font-size:15px">Adj. MMR</span>
+          <span style="font-size:15px">Adj. MMR <span style="font-size:13px;color:var(--text-midtone)">· {{ p.mmrLevel }}</span></span>
           <button onClick="{{ p.toCalc }}" class="sp-link" style="margin-left:4px">Calculator</button><span aria-hidden="true" style="font-size:12px;color:var(--text-midtone)">↗</span>
           <span style="margin-left:auto;font-size:16px;font-weight:600">{{ p.mmr }}</span>
         </div>
@@ -509,9 +517,18 @@
         <sc-if value="{{ p.isFull }}" hint-placeholder-val="{{ false }}"><h2 style="margin:0 0 4px;font-size:17px;font-weight:600">Comps</h2></sc-if>
         <div style="font-size:15px;color:var(--text-midtone)">Compare your inventory to similar listings</div>
         <div class="cp-filters">
-          <sc-for list="{{ p.cFilters }}" as="f" hint-placeholder-count="7"><div style="min-width:0"><label for="{{ f.id }}" style="display:block;font-size:14px;margin-bottom:4px">{{ f.label }}</label><select id="{{ f.id }}" class="cp-sel" value="{{ f.value }}" onChange="{{ f.onChange }}" style="{{ f.style }}"><sc-for list="{{ f.opts }}" as="o" hint-placeholder-count="4"><option value="{{ o.value }}" selected="{{ o.selected }}">{{ o.label }}</option></sc-for></select></div></sc-for>
+          <sc-for list="{{ p.cFilters }}" as="f" hint-placeholder-count="5"><div style="min-width:0"><label for="{{ f.id }}" style="display:block;font-size:14px;margin-bottom:4px">{{ f.label }}</label><select id="{{ f.id }}" class="cp-sel" value="{{ f.value }}" onChange="{{ f.onChange }}" style="{{ f.style }}"><sc-for list="{{ f.opts }}" as="o" hint-placeholder-count="4"><option value="{{ o.value }}" selected="{{ o.selected }}">{{ o.label }}</option></sc-for></select></div></sc-for>
         </div>
+        <div style="margin-top:10px"><button onClick="{{ p.cToggleAdv }}" aria-expanded="{{ p.cAdv }}" class="sp-link" style="font-size:14px">{{ p.cAdvLabel }}</button></div>
+        <sc-if value="{{ p.cAdv }}" hint-placeholder-val="{{ false }}">
+        <div class="cp-filters" style="margin-top:8px">
+          <sc-for list="{{ p.cFiltersAdv }}" as="f" hint-placeholder-count="3"><div style="min-width:0"><label for="{{ f.id }}" style="display:block;font-size:14px;margin-bottom:4px">{{ f.label }}</label><select id="{{ f.id }}" class="cp-sel" value="{{ f.value }}" onChange="{{ f.onChange }}" style="{{ f.style }}"><sc-for list="{{ f.opts }}" as="o" hint-placeholder-count="4"><option value="{{ o.value }}" selected="{{ o.selected }}">{{ o.label }}</option></sc-for></select></div></sc-for>
+        </div>
+        </sc-if>
         <div style="display:flex;align-items:center;margin-top:16px"><span style="font-size:14px;font-weight:600">{{ p.cCount }}</span><button onClick="{{ p.cReset }}" class="sp-link" style="margin-left:auto;font-size:14px;color:var(--text-primary)">Reset filters</button></div>
+        <div class="cp-sum" aria-label="Summary of included comps">
+          <sc-for list="{{ p.cSummary }}" as="m" hint-placeholder-count="4"><div><div style="font-size:13px;color:var(--text-midtone)" title="{{ m.tip }}">{{ m.label }}</div><div style="font-size:16px;font-weight:600;margin-top:2px">{{ m.value }}</div></div></sc-for>
+        </div>
 
         <div class="cp-stats">
           <div><div style="font-size:14px">Avg Views <span style="color:var(--text-midtone)">(last 30d)</span></div><div style="margin-top:2px"><span style="font-size:20px;font-weight:600">{{ p.cViews }}</span> <span style="font-size:13px;color:var(--color-green-700)">{{ p.cViewsDelta }}</span></div><div style="font-size:13px;margin-top:2px">{{ p.cYourViews }}</div></div>
@@ -526,17 +543,18 @@
 
         <div style="margin-top:20px" role="table" aria-label="Comparable listings">
           <div class="cp-row" role="row" style="font-size:14px;font-weight:600;padding-bottom:10px;border-bottom:1px solid var(--stroke-secondary-2)">
-            <sc-for list="{{ p.cCols }}" as="c" hint-placeholder-count="5"><div role="columnheader" aria-sort="{{ c.aria }}"><sc-if value="{{ c.sortable }}" hint-placeholder-val="{{ true }}"><button onClick="{{ c.pick }}" style="display:inline-flex;align-items:center;gap:6px;padding:0;border:none;background:none;font-size:14px;font-weight:600;color:var(--text-primary);cursor:pointer">{{ c.label }}<span aria-hidden="true">{{ c.arrow }}</span></button></sc-if><sc-if value="{{ c.plain }}" hint-placeholder-val="{{ false }}">{{ c.label }}</sc-if></div></sc-for>
+            <sc-for list="{{ p.cCols }}" as="c" hint-placeholder-count="5"><div role="columnheader" aria-sort="{{ c.aria }}" title="{{ c.tip }}"><sc-if value="{{ c.sortable }}" hint-placeholder-val="{{ true }}"><button onClick="{{ c.pick }}" style="display:inline-flex;align-items:center;gap:6px;padding:0;border:none;background:none;font-size:14px;font-weight:600;color:var(--text-primary);cursor:pointer">{{ c.label }}<span aria-hidden="true">{{ c.arrow }}</span></button></sc-if><sc-if value="{{ c.plain }}" hint-placeholder-val="{{ false }}">{{ c.label }}</sc-if></div></sc-for>
           </div>
           <sc-for list="{{ p.cRows }}" as="r" hint-placeholder-count="5">
-            <div class="cp-row" role="row" style="padding:12px 0;border-bottom:1px solid var(--stroke-secondary-1);font-size:14px;line-height:20px">
+            <div class="cp-row" role="row" style="{{ r.rowStyle }}">
               <div role="cell" style="display:flex;align-items:center;gap:10px;min-width:0">
+                <input type="checkbox" checked="{{ r.inc }}" onChange="{{ r.toggleInc }}" aria-label="{{ r.incLabel }}" title="Include in the comps summary and market rank" style="flex:none;width:16px;height:16px;margin:0;accent-color:var(--surface-action-primary-default);cursor:pointer">
                 <span aria-hidden="true" style="{{ r.thumbStyle }}"><svg width="30" height="16" viewBox="0 0 30 16"><path d="M3 11.5V9l3-1 3.5-4.2c.6-.7 1.4-1.1 2.3-1.1h6.6c.9 0 1.7.4 2.3 1.1L24 8l3 .8V11.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="8.5" cy="12" r="2.2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="21.5" cy="12" r="2.2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>
                 <span style="min-width:0">{{ r.name }}<sc-if value="{{ r.yours }}" hint-placeholder-val="{{ false }}"><span style="display:block;font-size:12px;font-weight:600;color:var(--color-blue-600)">Your vehicle</span></sc-if></span>
               </div>
               <div role="cell"><span style="display:inline-flex;align-items:center;gap:6px"><span title="{{ r.deal }}" aria-label="{{ r.deal }}" style="{{ r.dealStyle }}">{{ r.dealGlyph }}</span>{{ r.price }}</span><sc-if value="{{ r.hasFee }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:var(--text-midtone);margin-left:26px">{{ r.fee }}</div></sc-if></div>
               <div role="cell">{{ r.miles }}</div>
-              <div role="cell">{{ r.lot }}</div>
+              <div role="cell">{{ r.lot }}<div style="color:var(--text-midtone);font-size:13px">{{ r.lot2 }}</div></div>
               <div role="cell" style="min-width:0">{{ r.dealer }}<div style="color:var(--text-midtone);font-size:13px">{{ r.where }}</div></div>
             </div>
           </sc-for>
@@ -574,6 +592,7 @@
           </div>
           <div class="bc-right">
             <sc-for list="{{ p.bcRows }}" as="r" hint-placeholder-count="7"><div class="bc-row"><div style="flex:1 1 auto;min-width:0"><label for="{{ r.id }}" title="{{ r.tip }}" style="{{ r.labelStyle }}">{{ r.label }}</label><sc-if value="{{ r.hasNote }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:var(--text-midtone);margin-top:2px;line-height:16px">{{ r.note }} <sc-if value="{{ r.hasUse }}" hint-placeholder-val="{{ false }}"><button onClick="{{ r.use }}" class="sp-link" style="font-size:12px;color:var(--text-action-link)">Use walk-around total</button></sc-if></div></sc-if></div><input id="{{ r.id }}" class="bc-in" value="{{ r.value }}" onInput="{{ r.onInput }}" disabled="{{ r.locked }}" inputmode="decimal" autocomplete="off"></div></sc-for>
+            <sc-if value="{{ p.bcHasHidden }}" hint-placeholder-val="{{ false }}"><div style="margin-top:8px;padding:7px 10px;border-radius:6px;background:var(--surface-primary-2);font-size:12px;line-height:16px;color:var(--text-midtone);text-wrap:pretty">{{ p.bcHiddenNote }}</div></sc-if>
             <sc-if value="{{ p.bcEditable }}" hint-placeholder-val="{{ true }}">
             <div style="display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:14px">
               <span style="font-size:13px;color:var(--color-green-700)">{{ p.bcSavedMsg }}</span>
@@ -587,6 +606,7 @@
         <sc-if value="{{ p.bcDefaultsOpen }}" hint-placeholder-val="{{ false }}">
         <div style="padding:16px 20px 18px">
           <div style="font-size:14px;color:var(--text-midtone);text-wrap:pretty">Default costs and target profit for your store. They fill in any appraisal that doesn't have its own values saved.</div>
+          <div class="bc-row" style="flex-wrap:wrap"><div style="flex:1 1 auto;min-width:0"><div style="font-size:16px;font-weight:600">Store type</div><div style="font-size:12px;color:var(--text-midtone);margin-top:2px">Certification only applies at franchise stores.</div></div><span role="group" aria-label="Store type" style="display:inline-flex;gap:6px"><sc-for list="{{ p.bcStoreTypes }}" as="t" hint-placeholder-count="2"><button onClick="{{ t.pick }}" aria-pressed="{{ t.on }}" style="{{ t.style }}">{{ t.label }}</button></sc-for></span></div>
           <sc-for list="{{ p.bcDefRows }}" as="r" hint-placeholder-count="6"><div class="bc-row"><label for="{{ r.id }}" style="font-size:16px;font-weight:600">{{ r.label }}</label><input id="{{ r.id }}" class="bc-in" value="{{ r.value }}" onInput="{{ r.onInput }}" inputmode="numeric" autocomplete="off"></div></sc-for>
           <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:14px">
             <button onClick="{{ p.bcToggleDefaults }}" style="height:38px;padding:0 14px;border:none;border-radius:60px;background:none;font-size:15px;font-weight:500;cursor:pointer" style-hover="background:var(--surface-primary-2)">Cancel</button>
@@ -826,8 +846,12 @@ const CHOICES = {
 };
 // SAMPLE store defaults for the bid calculator. Max bid = retail − costs − target profit, where target profit is a margin
 // (% of retail) unless a dollar profit is typed in. SMC appraisals start from the margin their instant offer used.
-const CALC_COSTS = [["recon", "Reconditioning"], ["cert", "Certification"], ["auction", "Auction"], ["transport", "Transportation"], ["other", "Other"]];
-const CALC_DEFAULTS = { recon: 600, cert: 600, auction: 300, transport: 150, other: 0, margin: 12 };
+const CALC_COSTS = [["recon", "Reconditioning"], ["cert", "Certification"], ["auction", "Auction fees"], ["transport", "Transportation"], ["other", "Other"]];
+const CALC_DEFAULTS = { recon: 600, cert: 600, auction: 300, transport: 150, other: 0, margin: 12, storeType: "franchise" };
+// Costs that don't apply: certification outside franchise stores, auction fees unless it's an auction buy (SV), transportation for walk-ins.
+const hiddenCosts = (source, storeType) => [...(storeType === "independent" ? ["cert"] : []), ...(source !== "SV" ? ["auction"] : []), ...(source === "Walk-in" ? ["transport"] : [])];
+// SAMPLE: one condition setting moves both books. MMR works by grade, so its grades here are a placeholder mapping.
+const BOOK_CONDS = [["rough", "Rough", 0.95, "2.0"], ["average", "Average", 1, "3.0"], ["clean", "Clean", 1.03, "3.8"]];
 const APPRAISAL_TYPES =["Not specified", "Trade-in", "Purchase", "Lease return"];
 const MAX_ODO = 500000; // anything higher is almost certainly a typo
 const VALUE_FLOOR = 500; // SAMPLE: market values never drop below scrap value, however extreme the edits
@@ -851,7 +875,7 @@ const vinHash = v => [...v].reduce((h, c, i) => (h * 31 + c.charCodeAt(0) * (i +
 const DEMO_NEEDS_DETAILS = "1FTEW1E44KFB31275";
 const needsDetails = v => v === DEMO_NEEDS_DETAILS || vinHash(v) % 4 === 0;
 const STATE_KEY = "cg-list-state"; // everything else the dealer changes on this page, kept on this device
-const PERSIST = ["notes", "edits", "calc", "ratings", "bookmarks", "calcDefaults", "rowPatch", "deleted", "smcResent", "noticeSeen"];
+const PERSIST = ["notes", "edits", "calc", "ratings", "bookmarks", "calcDefaults", "rowPatch", "deleted", "smcResent", "noticeSeen", "bookCond", "cExcl"];
 const loadSaved = () => { try { const o = JSON.parse(localStorage.getItem(STATE_KEY) || "{}"); return PERSIST.reduce((m, k) => (o[k] != null ? { ...m, [k]: o[k] } : m), {}); } catch (e) { return {}; } };
 const ADDED_KEY = "cg-new-appraisals"; // appraisals started in the prototype, kept on this device so they survive a refresh
 const loadAdded = () => { try { return JSON.parse(localStorage.getItem(ADDED_KEY) || "[]"); } catch (e) { return []; } };
@@ -864,7 +888,7 @@ class Component extends DCLogic {
   state = { q: "", status: "all", source: "all", last30: false, sortKey: "saved", sortDir: "asc",
     open: null, tab: "overview", imvTable: false, bookmarks: {}, ratings: {}, notes: {}, noteDraft: null, noteSavedId: null, calc: {},
     edits: {}, editing: false, form: null, optOpen: false, justSaved: null,
-    cf: null, cSort: { key: "lot", dir: 1 }, cPage: 0, cPer: 5,
+    cf: null, cSort: { key: "lot", dir: 1 }, cPage: 0, cPer: 5, bookCond: {}, cExcl: {}, cAdv: false,
     calcDraft: null, calcSavedId: null, calcDefaults: { ...CALC_DEFAULTS }, defaultsOpen: false, defaultsDraft: null,
     added: loadAdded(), nv: null, wa: null, waScale: 1, full: false, rowPatch: {}, deleted: {}, smcResent: {}, noticeSeen: {}, expiring: false, bookmarkedOnly: false, confirm: null, toast: null,
     ...loadSaved() };
@@ -1136,7 +1160,7 @@ class Component extends DCLogic {
   // Negative amounts print as "−$1,200", never "$-1,200"; `|| 0` turns −0 into 0.
   money(n) { if (n == null) return "—"; const r = Math.round(n) || 0; return (r < 0 ? "−$" : "$") + Math.abs(r).toLocaleString("en-US"); }
   age(d) { return d === 0 ? "Today" : d === 1 ? "Yesterday" : d + " days ago"; }
-  panelReset() { return { confirm: null, tab: "overview", imvTable: false, noteDraft: null, noteSavedId: null, editing: false, form: null, optOpen: false, justSaved: null, cf: null, cSort: { key: "lot", dir: 1 }, cPage: 0, calcDraft: null, calcSavedId: null, defaultsOpen: false, defaultsDraft: null, smcOpen: false }; }
+  panelReset() { return { confirm: null, tab: "overview", imvTable: false, noteDraft: null, noteSavedId: null, editing: false, form: null, optOpen: false, justSaved: null, cf: null, cAdv: false, cSort: { key: "lot", dir: 1 }, cPage: 0, calcDraft: null, calcSavedId: null, defaultsOpen: false, defaultsDraft: null, smcOpen: false }; }
   // ---------- Side panel ↔ full page ↔ list. The URL says which: ?open=<id> is the panel, &view=full the full page. ----------
   urlFor(id, full) { return location.pathname + (id == null ? "" : "?open=" + encodeURIComponent(id) + (full ? "&view=full" : "")); }
   syncFromUrl() {
@@ -1174,6 +1198,11 @@ class Component extends DCLogic {
     return { ...a, trim, eng, odo, options, type, adj, imv: fl(a.imv + adj), bb: fl(a.bb + r100(adj * 0.85)), mmr: fl(a.mmr + r100(adj * 0.85)) };
   }
 
+  books(a) {
+    const c = BOOK_CONDS.find(x => x[0] === ((this.state.bookCond || {})[a.id] || "average"));
+    return { cond: c, bb: Math.max(VALUE_FLOOR, r100(a.bb * c[2])), mmr: Math.max(VALUE_FLOOR, r100(a.mmr * c[2])) };
+  }
+
   // SAMPLE comparable listings, generated once per vehicle from a fixed seed so they stay put between renders.
   genComps(a) {
     this._comps = this._comps || {};
@@ -1203,24 +1232,33 @@ class Component extends DCLogic {
   compsVals(base, a) {
     const s = this.state, E = React.createElement, ch = choicesOf(base);
     const all = this.genComps(base);
-    const def = { year: String(base.year), trim: "all", deal: "all", type: "all", miles: "any", radius: "any", status: "all" };
+    const def = { year: String(base.year), trim: "all", deal: "all", type: "all", miles: "any", radius: "any", status: "all", sold: "90" };
+    // SAMPLE: how long ago a sold comp sold, derived from its seed so it stays put.
+    const soldAgo = c => 1 + ((c.i * 37 + base.id * 11) % 88);
     const cf = { ...def, ...(s.cf || {}) };
     const setCf = k => e => { const v = e.target.value; this.setState(st => ({ cf: { ...def, ...(st.cf || {}), [k]: v }, cPage: 0 })); };
     const years = [...new Set(all.map(c => c.year))].sort((x, y) => y - x);
     const list = all.filter(c => (cf.year === "all" || c.year === +cf.year) && (cf.trim === "all" || c.trim === cf.trim) && (cf.deal === "all" || c.deal === +cf.deal)
       && (cf.type === "all" || c.type === cf.type) && (cf.miles === "any" || Math.abs(c.miles - a.odo) <= +cf.miles)
-      && (cf.radius === "any" || c.dist <= +cf.radius) && (cf.status === "all" || c.status === cf.status));
+      && (cf.radius === "any" || c.dist <= +cf.radius) && (cf.status === "all" || c.status === cf.status)
+      && (c.status !== "Sold" || cf.sold === "any" || soldAgo(c) <= +cf.sold));
+    // Comps the appraiser unchecks (outliers, wrong spec) stay in the table but leave the summary, chart and market rank.
+    const excl = (s.cExcl || {})[base.id] || [];
+    const setExcl = next => this.setState(st => ({ cExcl: { ...(st.cExcl || {}), [base.id]: next } }));
+    const incList = list.filter(c => !excl.includes(c.i));
     const mk = (key, label, opts) => ({ id: "cp-" + key, label, value: cf[key], onChange: setCf(key),
       opts: opts.map(([v, l]) => ({ value: v, label: l, selected: cf[key] === v })), style: cf[key] === "all" ? "color:var(--color-livid-500)" : "" });
     const avg = (xs, k) => xs.length ? xs.reduce((t, c) => t + c[k], 0) / xs.length : 0;
-    const mine = list.filter(c => c.yours);
-    const views = Math.round(avg(list, "views")), leads = Math.round(avg(list, "leads") * 10) / 10;
+    const mine = incList.filter(c => c.yours);
+    const views = Math.round(avg(incList, "views")), leads = Math.round(avg(incList, "leads") * 10) / 10;
+    const prices = incList.map(c => c.price).sort((x, y) => x - y), median = prices.length ? (prices.length % 2 ? prices[(prices.length - 1) / 2] : (prices[prices.length / 2 - 1] + prices[prices.length / 2]) / 2) : 0;
+    const rankN = incList.filter(c => c.price < a.imv).length + 1, rankOf = incList.length + 1;
 
     // --- price vs. mileage chart ---
     // The full page is wide, so it gets a short, wide chart instead of a scaled-up panel chart.
     const wide = s.full && window.innerWidth > 1040;
     const W = wide ? 700 : 460, H = wide ? 230 : 310, L = 62, R = 12, T = 12, B = 34;
-    const xs = list.map(c => c.miles).concat(a.odo), ys = list.map(c => c.price).concat(a.imv);
+    const xs = list.map(c => c.miles).concat(a.odo), ys = list.map(c => c.price).concat(a.imv), inc = incList;
     const nice = raw => { const p = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 2.5, 5, 10].map(m => m * p).find(v => v >= raw); };
     const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
     const ys_ = nice((maxY - minY) / 4 || 1000), xs_ = nice((maxX - minX) / 3 || 1000);
@@ -1235,15 +1273,16 @@ class Component extends DCLogic {
     }
     kids.push(E("line", { key: "ax", x1: L, x2: W - R, y1: H - B, y2: H - B, stroke: "var(--color-livid-500)", strokeWidth: 1 }));
     kids.push(E("line", { key: "ay", x1: L, x2: L, y1: T, y2: H - B, stroke: "var(--color-livid-500)", strokeWidth: 1 }));
-    if (list.length >= 2) {
-      const mx = avg(list, "miles"), my = avg(list, "price");
-      const num = list.reduce((t, c) => t + (c.miles - mx) * (c.price - my), 0), den = list.reduce((t, c) => t + (c.miles - mx) ** 2, 0) || 1;
-      const m = num / den, lo = Math.min(...list.map(c => c.miles)), hi = Math.max(...list.map(c => c.miles));
+    if (inc.length >= 2) {
+      const mx = avg(inc, "miles"), my = avg(inc, "price");
+      const num = inc.reduce((t, c) => t + (c.miles - mx) * (c.price - my), 0), den = inc.reduce((t, c) => t + (c.miles - mx) ** 2, 0) || 1;
+      const m = num / den, lo = Math.min(...inc.map(c => c.miles)), hi = Math.max(...inc.map(c => c.miles));
       kids.push(E("line", { key: "trend", x1: sx(lo), y1: sy(my + m * (lo - mx)), x2: sx(hi), y2: sy(my + m * (hi - mx)), stroke: "#666", strokeWidth: 1.2 }));
     }
     const tri = (x, y, r) => "M" + x + " " + (y - r) + "L" + (x + r * 0.95) + " " + (y + r * 0.65) + "L" + (x - r * 0.95) + " " + (y + r * 0.65) + "Z";
     const tip = c => [c.year, base.make, base.model, c.trim].join(" ") + " · " + this.money(c.price) + " · " + c.miles.toLocaleString("en-US") + " mi · " + DEAL_NAMES[c.deal] + (c.yours ? " · your vehicle" : "");
-    list.filter(c => !c.yours).forEach(c => kids.push(E("circle", { key: "c" + c.i, cx: sx(c.miles), cy: sy(c.price), r: 4.5, fill: DEAL_COLORS[c.deal] }, E("title", null, tip(c)))));
+    list.filter(c => !c.yours && excl.includes(c.i)).forEach(c => kids.push(E("circle", { key: "x" + c.i, cx: sx(c.miles), cy: sy(c.price), r: 4, fill: "none", stroke: "var(--color-livid-400, #9aa1aa)", strokeWidth: 1.2 }, E("title", null, tip(c) + " · excluded"))));
+    inc.filter(c => !c.yours).forEach(c => kids.push(E("circle", { key: "c" + c.i, cx: sx(c.miles), cy: sy(c.price), r: 4.5, fill: DEAL_COLORS[c.deal] }, E("title", null, tip(c)))));
     mine.forEach(c => kids.push(E("path", { key: "m" + c.i, d: tri(sx(c.miles), sy(c.price), 7), fill: DEAL_COLORS[c.deal], stroke: "#0d1722", strokeWidth: 1.2 }, E("title", null, tip(c)))));
     kids.push(E("path", { key: "me", d: tri(sx(a.odo), sy(a.imv), 10), fill: "#4caf50", stroke: "#1b3d12", strokeWidth: 2 },
       E("title", null, "This vehicle · IMV " + this.money(a.imv) + " · " + a.odo.toLocaleString("en-US") + " mi")));
@@ -1254,41 +1293,63 @@ class Component extends DCLogic {
     const sorted = list.slice().sort((x, y) => sd * (x[sk] - y[sk]) || x.i - y.i);
     const per = s.cPer, pages = Math.max(1, Math.ceil(sorted.length / per)), page = Math.min(s.cPage, pages - 1);
     const startPg = Math.max(0, Math.min(page - 1, pages - 3));
-    const cols = [["vehicle", "Vehicle", false], ["price", "Price", true], ["miles", "Mileage", true], ["lot", "On lot", true], ["dealer", "Dealership", false]];
+    const cols = [["vehicle", "Vehicle", false, "Uncheck a comp to leave it out of the summary, chart and market rank"], ["price", "List price", true, "The dealer's advertised price, not a sale price"],
+      ["miles", "Mileage", true, ""], ["lot", "Age", true, "Active: days listed so far. Sold: when it sold and how long it was listed"], ["dealer", "Dealership", false, ""]];
 
+    const advKeys = ["deal", "type", "miles"], advOn = advKeys.filter(k => cf[k] !== def[k]).length;
+    const nOut = list.length - incList.length, advShown = !!s.cAdv || advOn > 0;
     return {
       cFilters: [
         mk("year", "Year", [["all", "All"], ...years.map(y => [String(y), String(y)])]),
         mk("trim", "Trim", [["all", "All"], ...ch.trims.map(t => [t[0], t[0]])]),
+        mk("status", "Listing status", [["all", "All"], ["Active", "Active"], ["Sold", "Sold"]]),
+        ...(cf.status !== "Active" ? [mk("sold", "Sold within", [["30", "30 days"], ["60", "60 days"], ["90", "90 days"], ["any", "Any time"]])] : []),
+        mk("radius", "Radius", [["25", "25 mi"], ["50", "50 mi"], ["100", "100 mi"], ["250", "250 mi"], ["500", "500 mi"], ["any", "1,000+"]])
+      ],
+      cFiltersAdv: [
         mk("deal", "Deal ratings", [["all", "All"], ...DEAL_NAMES.map((n, i) => [String(i), n])]),
         mk("type", "Type", [["all", "All"], ["Used", "Used"], ["Certified", "Certified"]]),
-        mk("miles", "Mileage", [["any", "Any"], ["5000", "± 5,000 mi"], ["10000", "± 10,000 mi"], ["20000", "± 20,000 mi"]]),
-        mk("radius", "Radius", [["25", "25 mi"], ["50", "50 mi"], ["100", "100 mi"], ["250", "250 mi"], ["500", "500 mi"], ["any", "1,000+"]]),
-        mk("status", "Listing status", [["all", "All"], ["Active", "Active"], ["Sold", "Sold"]])
+        mk("miles", "Mileage", [["any", "Any"], ["5000", "± 5,000 mi"], ["10000", "± 10,000 mi"], ["20000", "± 20,000 mi"]])
       ],
-      cCount: list.length + (list.length === 1 ? " listing" : " listings"),
-      cReset: () => this.setState({ cf: null, cPage: 0 }),
+      cAdv: advShown, cAdvLabel: (advShown ? "− Fewer filters" : "+ More filters") + (advOn ? " (" + advOn + " on)" : ""),
+      cToggleAdv: () => this.setState({ cAdv: !advShown }),
+      cCount: list.length + (list.length === 1 ? " listing" : " listings") + (nOut ? " · " + incList.length + " included" : ""),
+      cReset: () => this.setState(st => ({ cf: null, cPage: 0, cExcl: { ...(st.cExcl || {}), [base.id]: [] } })),
+      cSummary: [
+        { label: "Avg list price", value: incList.length ? this.money(Math.round(avg(incList, "price") / 10) * 10) : "—", tip: "Dealers' advertised prices for the included comps" },
+        { label: "Median", value: incList.length ? this.money(Math.round(median / 10) * 10) : "—", tip: "Middle list price, less affected by outliers" },
+        { label: "Avg mileage", value: incList.length ? (Math.round(avg(incList, "miles") / 10) * 10).toLocaleString("en-US") + " mi" : "—", tip: "" },
+        { label: "Avg days listed", value: incList.length ? String(Math.round(avg(incList, "lot"))) : "—", tip: "Active comps: days so far. Sold comps: days listed before they sold" }
+      ],
+      cRankText: incList.length ? rankN + " of " + rankOf : "—",
+      cCompsLink: (s.full ? "See comps" : "View comps") + " (" + incList.length + ") ›",
       cViews: list.length ? String(views) : "—", cViewsDelta: list.length ? "↗ " + Math.max(1, Math.round(views * 0.2)) : "",
       cLeads: list.length ? String(leads) : "—", cLeadsDelta: list.length ? "↗ " + (Math.max(1, Math.round(leads * 3)) / 10) : "",
       cYourViews: mine.length ? "Your listings: " + Math.round(avg(mine, "views")) + " (" + Math.round(avg(mine, "lot")) + "d on lot)" : "Your listings: none",
       cYourLeads: mine.length ? "Your listings: " + (Math.round(avg(mine, "leads") * 10) / 10) + " (" + Math.round(avg(mine, "lot")) + "d on lot)" : "Your listings: none",
-      cRank: list.length ? (list.filter(c => c.price < a.imv).length + 1) + "/" + (list.length + 1) : "—",
+      cRank: incList.length ? rankN + "/" + rankOf : "—",
       cChart: chart,
       cLegend: [
         { label: "This vehicle", glyph: "▲", style: "font-size:15px;color:#4caf50;-webkit-text-stroke:1px #1b3d12" },
         { label: "Your Vehicles", glyph: "△", style: "font-size:15px;color:#0d1722" },
         ...DEAL_NAMES.map((n, i) => ({ label: n, glyph: "", style: "display:inline-block;width:10px;height:10px;border-radius:50%;background:" + DEAL_COLORS[i] }))
       ],
-      cCols: cols.map(([k, l, sortable]) => ({ label: l, sortable, plain: !sortable, arrow: sk === k ? (sd === 1 ? "↓" : "↑") : "",
+      cCols: cols.map(([k, l, sortable, tip]) => ({ label: l, tip: tip || "", sortable, plain: !sortable, arrow: sk === k ? (sd === 1 ? "↓" : "↑") : "",
         aria: sk === k ? (sd === 1 ? "ascending" : "descending") : "none",
         pick: () => this.setState(st => ({ cSort: st.cSort.key === k ? { key: k, dir: -st.cSort.dir } : { key: k, dir: 1 }, cPage: 0 })) })),
       cRows: sorted.slice(page * per, page * per + per).map(c => ({
         name: [c.year, base.make, base.model, c.trim, base.drive].join(" "), yours: c.yours,
+        inc: !excl.includes(c.i), incLabel: "Include " + [c.year, c.trim].join(" ") + " at " + this.money(c.price),
+        toggleInc: () => setExcl(excl.includes(c.i) ? excl.filter(x => x !== c.i) : [...excl, c.i]),
+        rowStyle: "padding:12px 0;border-bottom:1px solid var(--stroke-secondary-1);font-size:14px;line-height:20px" + (excl.includes(c.i) ? ";opacity:.45" : ""),
         thumbStyle: "flex:none;display:inline-flex;align-items:center;justify-content:center;width:58px;height:40px;border-radius:4px;background:var(--color-livid-200, #e6e8eb);color:var(--color-livid-500, #6b7480)",
         deal: DEAL_NAMES[c.deal], dealGlyph: DEAL_GLYPHS[c.deal],
         dealStyle: "flex:none;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;font-size:12px;font-weight:700;color:#fff;background:" + DEAL_COLORS[c.deal],
         price: this.money(c.price), hasFee: c.fee > 0, fee: this.money(c.fee) + " fee incl",
-        miles: c.miles.toLocaleString("en-US") + " mi", lot: c.lot + (c.lot === 1 ? " day" : " days"), dealer: c.dealer, where: c.where
+        miles: c.miles.toLocaleString("en-US") + " mi",
+        lot: c.status === "Sold" ? "Sold " + soldAgo(c) + (soldAgo(c) === 1 ? " day ago" : " days ago") : "Active",
+        lot2: c.status === "Sold" ? "Listed " + c.lot + (c.lot === 1 ? " day" : " days") : c.lot + (c.lot === 1 ? " day" : " days") + " listed",
+        dealer: c.dealer, where: c.where
       })),
       cEmpty: list.length === 0,
       cAtFirst: page === 0, cAtLast: page >= pages - 1,
@@ -1389,7 +1450,7 @@ class Component extends DCLogic {
       vin: a.vin, year: String(a.year), make: a.make, model: a.model, trim: a.trim, odo: a.odo.toLocaleString("en-US"),
       engine: a.eng, trans: a.trans, body: "", color: "", img: a.img || null,
       bookName: "CarGurus IMV", bookValue: a.imv, repairs: calc.v.recon || 0, offer,
-      books: [{ name: "MMR", value: a.mmr }, { name: "Black Book", value: a.bb }],
+      books: (bk => [{ name: "MMR", value: bk.mmr }, { name: "Black Book", value: bk.bb }])(this.books(a)),
       initial: o ? { sent: new Date(Date.now() - o.sent * DAY).toLocaleDateString("en-US"), offer: initial } : null,
       lineItems: {
         options: a.options.map(n => ({ label: n, note: "An option buyers look for, which adds value.", amount: deltaOf(ch.options, n) })),
@@ -1414,16 +1475,17 @@ class Component extends DCLogic {
     const below = { ...defaults, ...smcSeed, ...inspRecon, solve: "bid" };
     const v = { ...below, ...saved, ...draft };
     const retail = v.retail != null ? v.retail : a.imv;
-    const costs = CALC_COSTS.reduce((t, [k]) => t + (v[k] || 0), 0);
+    const hidden = hiddenCosts(base.source, defaults.storeType);
+    const costs = CALC_COSTS.reduce((t, [k]) => t + (hidden.includes(k) ? 0 : v[k] || 0), 0);
     const target = v.profit != null ? v.profit : Math.round(retail * (v.margin || 0) / 100 / 10) * 10;
     const bid = v.solve === "bid" ? retail - costs - target : v.bid;
     const profit = v.solve === "bid" ? target : retail - costs - v.bid;
-    return { saved, draft, insp, inspRecon, below, v, retail, costs, bid, profit, target, smcSeed };
+    return { saved, draft, insp, inspRecon, below, v, retail, costs, bid, profit, target, smcSeed, hidden };
   }
 
   calcVals(base, a) {
     const s = this.state;
-    const { saved, draft, insp, inspRecon, below, v, retail, costs, bid, profit, smcSeed } = this.calcState(base, a);
+    const { saved, draft, insp, inspRecon, below, v, retail, costs, bid, profit, smcSeed, hidden } = this.calcState(base, a);
     const locked = base.status === "completed";
     const num = raw => { const s2 = String(raw), n = parseInt(s2.replace(/[^0-9]/g, ""), 10); return isNaN(n) ? 0 : (/^\s*[-−]/.test(s2) ? -n : n); };
     const pct = raw => { const n = parseFloat(String(raw).replace(/[^0-9.]/g, "")); return isNaN(n) ? 0 : Math.min(60, n); };
@@ -1456,10 +1518,15 @@ class Component extends DCLogic {
         : "Type a projected profit to solve for " + bidWord.toLowerCase() + " instead.",
       bcRows: [
         row("retail", "Retail", this.money(retail), e => setDraft({ retail: num(e.target.value) })),
-        ...CALC_COSTS.map(([k, l]) => row(k, l, this.money(v[k] || 0), e => setDraft({ [k]: num(e.target.value) }), k === "recon" ? reconNote : "",
+        ...CALC_COSTS.filter(([k]) => !hidden.includes(k)).map(([k, l]) => row(k, l, this.money(v[k] || 0), e => setDraft({ [k]: num(e.target.value) }), k === "recon" ? reconNote : "",
           k === "recon" && reconTyped && inspTotal != null && v.recon !== inspTotal && !locked ? { hasUse: true, use: () => setDraft({ recon: inspTotal }) } : null)),
         row("margin", "Target margin", (v.margin || 0) + "%", e => setDraft({ margin: pct(e.target.value), profit: null, solve: "bid" }), marginNote)
       ],
+      bcHasHidden: hidden.length > 0,
+      bcHiddenNote: "Not used for this " + (base.source === "SV" ? "auction buy" : base.source === "SMC" ? "Sell My Car lead" : "walk-in") + ": " + hidden.map(k => ({ cert: "certification (franchise stores only)", auction: "auction fees", transport: "transportation" })[k]).join(", ") + ".",
+      bcStoreTypes: [["franchise", "Franchise"], ["independent", "Independent"]].map(([k, l]) => { const on = (defs.storeType || "franchise") === k; return { label: l, on,
+        pick: () => this.setState(st => ({ defaultsDraft: { ...(st.defaultsDraft || {}), storeType: k } })),
+        style: "height:30px;padding:0 14px;border-radius:60px;font-size:14px;font-weight:500;cursor:pointer;border:1px solid " + (on ? "#0d1722;background:#0d1722;color:#fff" : "var(--stroke-secondary-2);background:#fff;color:var(--text-primary)") }; }),
       bcClean: !dirty, bcSavedMsg: s.calcSavedId === base.id && !dirty ? "Saved" : "",
       bcSave: () => { if (!dirty || locked) return; this.setState(st => ({ calc: { ...st.calc, [base.id]: { ...(st.calc[base.id] || {}), ...st.calcDraft } }, calcDraft: null, calcSavedId: base.id })); this.touch(base.id); },
       bcSaveStyle: "height:38px;padding:0 20px;border:none;border-radius:60px;font-size:15px;font-weight:500;cursor:" + (dirty ? "pointer" : "default") + ";background:" + (dirty ? "var(--surface-action-primary-default)" : "var(--color-livid-200, #e6e8eb)") + ";color:" + (dirty ? "#fff" : "var(--text-midtone)"),
@@ -1617,6 +1684,9 @@ class Component extends DCLogic {
       thumbBoxStyle: "flex:none;border-radius:" + (s.full ? 8 : 4) + "px;overflow:hidden;background:var(--color-livid-200, #e6e8eb);width:" + (s.full ? 160 : 120) + "px;height:" + (s.full ? 90 : 56) + "px",
       showTabs: !s.full,
       sub: a.odo.toLocaleString("en-US") + " mi • " + a.vin,
+      apprLine: (() => { const who = base.appraiser || APPRAISERS[base.id]; const t = new Date(Date.now() - (base.saved || 0) * DAY);
+        const when = (base.saved || 0) < 1 ? "today" : t.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+        return base.status === "new" ? "Not started yet · lead received " + when : "Appraised by " + (who || APPRAISER_ME) + " · last updated " + when; })(),
       thumb: a.img ? E("img", { src: a.img, alt: "", style: { width: "100%", height: "100%", objectFit: "cover", display: "block" } }) : null,
       saved: !!s.bookmarks[a.id], saveFill: s.bookmarks[a.id] ? "currentColor" : "none",
       toggleSave: () => this.setState(st => ({ bookmarks: { ...st.bookmarks, [a.id]: !st.bookmarks[a.id] } })),
@@ -1652,7 +1722,13 @@ class Component extends DCLogic {
       toggleImvTable: () => this.setState(st => ({ imvTable: !st.imvTable })),
       dealRows: DEAL_BANDS.map((b, i) => ({ label: b[0], dot: "width:10px;height:10px;border-radius:50%;background:" + b[1],
         range: i === 0 ? "Under " + this.money(r10(a.imv * DEAL_CUTS[0])) : i === 4 ? "Over " + this.money(r10(a.imv * DEAL_CUTS[3])) : this.money(r10(a.imv * DEAL_CUTS[i - 1])) + " – " + this.money(r10(a.imv * DEAL_CUTS[i]) - 10) })),
-      bb: this.money(a.bb), mmr: this.money(a.mmr), toCalc: () => { if (s.full) { const el = document.getElementById("ap-calc"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); } else this.setState({ tab: "calc" }); },
+      ...(() => { const bk = this.books(a), locked = base.status === "completed";
+        return { bb: this.money(bk.bb), mmr: this.money(bk.mmr), bbLevel: bk.cond[1], mmrLevel: "Grade " + bk.cond[3],
+          condPills: BOOK_CONDS.map(([k, l]) => { const on = bk.cond[0] === k; return { label: l, on, locked,
+            pick: () => { if (!locked) this.setState(st => ({ bookCond: { ...(st.bookCond || {}), [a.id]: k } })); },
+            style: "height:26px;padding:0 10px;border-radius:60px;font-size:13px;font-weight:500;cursor:" + (locked ? "default" : "pointer") + ";border:1px solid " + (on ? "#0d1722;background:#0d1722;color:#fff" : "var(--stroke-secondary-2);background:#fff;color:var(--text-primary)") + (locked && !on ? ";opacity:.5" : "") }; }) }; })(),
+      toComps: () => { if (s.full) { const el = document.querySelector(".ap-comps"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); } else this.setState({ tab: "comps" }); },
+      toCalc: () => { if (s.full) { const el = document.getElementById("ap-calc"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); } else this.setState({ tab: "calc" }); },
 
       chips: [
         ...(a.fleet ? [{ label: "Lease/Fleet", style: chipRed }] : []),
